@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · Vademecum — the clinician&apos;s library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+  --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+  --ink: oklch(0.18 0.026 255); --ink-2: oklch(0.32 0.022 255); --ink-3: oklch(0.42 0.020 252); --ink-4: oklch(0.58 0.014 248);
+  --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+  --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+  --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+  --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+  --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75); --amber-deep: oklch(0.55 0.080 75);
+  --signal: oklch(0.56 0.13 25); --signal-soft: oklch(0.96 0.030 25); --signal-deep: oklch(0.40 0.13 25);
+  --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+  --max: 1180px;
+}
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; }
+body {
+  background:
+    radial-gradient(56% 38% at 100% -6%, oklch(0.94 0.024 290 / 0.4), transparent 65%),
+    radial-gradient(50% 32% at -4% 100%, oklch(0.94 0.022 158 / 0.3), transparent 62%),
+    var(--porcelain);
+  color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6; font-weight: 420;
+  -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+}
+body::before {
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:0.03; mix-blend-mode: multiply; z-index:1;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+a { color: inherit; text-decoration: none; }
+.serif { font-family: var(--serif); font-weight: 400; }
+.serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+
+.topbar { display:flex; align-items:center; justify-content:space-between; padding: 18px max(22px, 3vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.85); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand-mark { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 5px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); animation: breathe 4.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: translateY(-2px) scale(1.07); } }
+.brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.028em; }
+.brand-sub { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+.crumbs { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.12em; }
+
+.shell { max-width: var(--max); margin: 0 auto; padding: 36px max(22px, 4vw) 100px; position: relative; z-index: 2; }
+
+/* Header row */
+.head-row { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: end; margin-bottom: 28px; }
+.head-row h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 5vw, 58px); line-height: 1.0; letter-spacing: -0.030em; margin: 12px 0 0; font-variation-settings: "opsz" 144; }
+.head-row h1 em { font-style: italic; color: var(--lavender-deep); }
+.head-row .sub { font-family: var(--serif); font-size: 17px; color: var(--ink-2); margin: 16px 0 0; max-width: 60ch; font-weight: 420; }
+
+/* Country toggle */
+.country-toggle {
+  display: inline-flex; gap: 4px; padding: 4px;
+  background: oklch(from var(--mist) l c h / 0.7);
+  border: 1px solid var(--line); border-radius: 999px;
+}
+.country-toggle button {
+  padding: 10px 18px; border: none; border-radius: 999px;
+  background: transparent; cursor: pointer;
+  font-family: var(--sans); font-size: 13.5px; font-weight: 600;
+  color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px;
+  transition: background .2s, color .2s;
+}
+.country-toggle button.is-on { background: var(--ink); color: var(--porcelain); }
+.country-toggle .flag { width: 16px; height: 12px; border-radius: 2px; display: inline-block; }
+.country-toggle .flag.de { background: linear-gradient(to bottom, #000 0 33%, #DD0000 33% 66%, #FFCE00 66% 100%); }
+.country-toggle .flag.ch { background: #DA291C; position: relative; }
+.country-toggle .flag.ch::before, .country-toggle .flag.ch::after { content: ""; position: absolute; background: #fff; }
+.country-toggle .flag.ch::before { top: 30%; bottom: 30%; left: 25%; right: 25%; }
+.country-toggle .flag.ch::after { left: 35%; right: 35%; top: 20%; bottom: 20%; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 28px 0 0; overflow-x: auto; }
+.tab {
+  padding: 14px 20px 16px;
+  font-family: var(--sans); font-size: 14.5px; font-weight: 600;
+  color: var(--ink-3); border: none; background: transparent; cursor: pointer;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+.tab.is-on { color: var(--ink); border-bottom-color: var(--lavender-deep); }
+.tab:hover { color: var(--ink); }
+.tab .ct { font-family: var(--mono); font-size: 10.5px; color: var(--ink-4); margin-left: 6px; }
+
+.pane { display: none; padding: 28px 0 0; }
+.pane.is-on { display: block; }
+
+/* Drug card */
+.drug-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.drug-card { padding: 22px 24px; background: oklch(from var(--porcelain) l c h / 0.95); border: 1px solid var(--line); border-radius: 16px; }
+.drug-card h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 0; font-variation-settings: "opsz" 144; }
+.drug-card .inn { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px; font-weight: 600; }
+.drug-card .brands { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 12px; padding: 12px 14px; background: oklch(from var(--mist) l c h / 0.5); border-radius: 10px; }
+.drug-card .brand-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; font-size: 14px; font-family: var(--serif); font-weight: 420; }
+.drug-card .brand-row .b { color: var(--ink); font-weight: 500; }
+.drug-card .brand-row .mfg { color: var(--ink-3); font-size: 12.5px; }
+.drug-card .brand-row .price { font-family: var(--mono); font-size: 12px; color: var(--ink-2); font-weight: 600; }
+.drug-card .dose { font-family: var(--serif); font-size: 14.5px; color: var(--ink-2); margin: 0; font-weight: 420; }
+.drug-card .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.drug-card .meta .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; background: var(--moss-soft); color: var(--moss-deep); }
+.drug-card .meta .pill.warn { background: var(--amber-soft); color: var(--amber-deep); }
+.drug-card .meta .pill.lav { background: var(--lavender-soft); color: var(--lavender-deep); }
+
+/* Guidelines list */
+.gd-list { display: grid; gap: 12px; }
+.gd { display: grid; grid-template-columns: 110px 1fr auto; gap: 18px; padding: 18px 22px; background: oklch(from var(--porcelain) l c h / 0.92); border: 1px solid var(--line); border-radius: 14px; align-items: center; }
+@media (max-width: 720px) { .gd { grid-template-columns: 1fr; } }
+.gd .org { font-family: var(--serif); font-size: 18px; font-weight: 450; color: var(--lavender-deep); }
+.gd .title { font-family: var(--serif); font-size: 16px; font-weight: 420; color: var(--ink); line-height: 1.45; }
+.gd .title .yr { font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.1em; margin-left: 8px; font-weight: 600; }
+.gd .scope { font-family: var(--serif); font-size: 13.5px; color: var(--ink-3); margin-top: 4px; font-weight: 420; }
+.gd .pdf { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+
+/* Regs table */
+.regs { width: 100%; border-collapse: collapse; }
+.regs th, .regs td { padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: left; font-family: var(--serif); font-size: 15px; color: var(--ink-2); font-weight: 420; vertical-align: top; }
+.regs th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; background: oklch(from var(--mist) l c h / 0.5); }
+.regs td .topic { font-family: var(--serif); font-weight: 500; color: var(--ink); font-size: 16px; }
+.regs td .src { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-top: 4px; letter-spacing: 0.06em; }
+.regs .status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+.regs .status.live { background: var(--moss-soft); color: var(--moss-deep); }
+.regs .status.fut { background: var(--amber-soft); color: var(--amber-deep); }
+.regs .status.crit { background: var(--signal-soft); color: var(--signal-deep); }
+
+/* Wearables shortlist */
+.wear-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.wear { padding: 20px 22px; background: oklch(from var(--porcelain) l c h / 0.95); border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
+.wear h3 { font-family: var(--serif); font-weight: 400; font-size: 20px; margin: 0; font-variation-settings: "opsz" 144; }
+.wear .verdict { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-block; align-self: flex-start; }
+.wear .verdict.yes { background: var(--moss-soft); color: var(--moss-deep); }
+.wear .verdict.maybe { background: var(--amber-soft); color: var(--amber-deep); }
+.wear .verdict.no { background: var(--signal-soft); color: var(--signal-deep); }
+.wear .signals { font-family: var(--serif); font-size: 14.5px; color: var(--ink-2); font-weight: 420; line-height: 1.5; margin: 0; }
+.wear .clinical { font-family: var(--mono); font-size: 11px; color: var(--ink-3); padding-top: 10px; border-top: 1px solid var(--line); letter-spacing: 0.06em; }
+
+/* AI Act */
+.ai-footer { margin: 30px 0 0; padding: 18px 22px; border: 1px dashed var(--line-2); border-radius: 14px; background: oklch(from var(--mist) l c h / 0.5); }
+.ai-footer .h { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; margin-bottom: 8px; }
+.ai-footer .g { font-family: var(--serif); font-size: 14px; line-height: 1.55; color: var(--ink-2); margin: 4px 0; padding-left: 18px; position: relative; font-weight: 420; }
+.ai-footer .g::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lavender); position: absolute; left: 4px; top: 8px; }
+
+/* Demo badge */
+.demo-stamp {
+  position: fixed; left: 18px; bottom: 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: oklch(0.16 0.025 255); color: oklch(0.92 0.02 240);
+  padding: 8px 13px 8px 11px; border-radius: 999px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600;
+  box-shadow: 0 8px 22px -8px oklch(0.16 0.04 255 / 0.5);
+  z-index: 40;
+}
+.demo-stamp .gold { width: 8px; height: 8px; border-radius: 50%; background: oklch(0.84 0.14 78); animation: dotPulse 1.7s ease-out infinite; }
+@keyframes dotPulse { 70% { box-shadow: 0 0 0 6px oklch(0.84 0.14 78 / 0); } 100% { box-shadow: 0 0 0 0 oklch(0.84 0.14 78 / 0); } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-name">Liamy</span>
+    <span class="brand-sub">· vademecum</span>
+  </div>
+  <nav class="crumbs">
+    <a href="index.html">← all surfaces</a>
+    &nbsp;·&nbsp;
+    <a href="clinician.html">/clinician</a>
+    &nbsp;·&nbsp;
+    <a href="regulatory.html">/regulatory</a>
+  </nav>
+</header>
+
+<main class="shell">
+
+  <section class="head-row">
+    <div>
+      <div class="eyebrow">Clinician library · Act B.2 · learn before you recommend</div>
+      <h1>Drugs · guidelines · regulations · wearables.<br/><em>One country toggle.</em></h1>
+      <p class="sub">
+        Everything Dr. Voss needs to know that doesn&apos;t live in the patient chart.
+        Country-aware: switch DE ↔ CH and every drug brand, regulator, pharmacy network, and citation rewrites itself.
+      </p>
+    </div>
+    <div class="country-toggle" id="ctry">
+      <button class="ctry-btn is-on" data-c="DE"><span class="flag de"></span>Germany</button>
+      <button class="ctry-btn" data-c="CH"><span class="flag ch"></span>Switzerland</button>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab is-on" data-pane="drugs">Drugs <span class="ct">· 14</span></button>
+    <button class="tab" data-pane="guidelines">Guidelines <span class="ct">· 9</span></button>
+    <button class="tab" data-pane="regs">Regulations <span class="ct">· 11</span></button>
+    <button class="tab" data-pane="wear">Wearables <span class="ct">· 7</span></button>
+  </nav>
+
+  <!-- DRUGS -->
+  <section class="pane is-on" data-pane="drugs">
+    <div class="drug-grid">
+
+      <div class="drug-card">
+        <h3>Transdermal estradiol · patch</h3>
+        <div class="inn">17β-estradiol · TTS</div>
+        <p class="dose">First-line MHT · post-menopausal vasomotor symptoms · low VTE risk profile [NAMS 2022 · BMS 2020]</p>
+        <div class="brands">
+          <div class="brand-row de"><span class="b">Estradot®</span><span class="mfg">Novartis · 25–100 µg/24h</span><span class="price">€11.40</span></div>
+          <div class="brand-row de"><span class="b">Estramon®</span><span class="mfg">Hexal · 50 µg/24h</span><span class="price">€8.90</span></div>
+          <div class="brand-row de"><span class="b">Climara®</span><span class="mfg">Bayer · 50/100 µg/24h</span><span class="price">€12.20</span></div>
+          <div class="brand-row ch" style="display:none"><span class="b">Estradot®</span><span class="mfg">Novartis · 25–100 µg/24h</span><span class="price">CHF 14.50</span></div>
+          <div class="brand-row ch" style="display:none"><span class="b">Climara®</span><span class="mfg">Bayer · 50/100 µg/24h</span><span class="price">CHF 18.20</span></div>
+        </div>
+        <div class="meta">
+          <span class="pill">First-line</span>
+          <span class="pill lav">NAMS · BMS</span>
+          <span class="pill warn">Migraine: caution</span>
+        </div>
+      </div>
+
+      <div class="drug-card">
+        <h3>Estradiol gel · pump</h3>
+        <div class="inn">17β-estradiol · cutaneous</div>
+        <p class="dose">Alternative for patch-intolerant skin · daily dosing · adjustable [NAMS 2022]</p>
+        <div class="brands">
+          <div class="brand-row de"><span class="b">Gynokadin® Gel</span><span class="mfg">Kade · 0.6 mg/g</span><span class="price">€15.40</span></div>
+          <div class="brand-row de"><span class="b">Estreva® Gel</span><span class="mfg">Theramex · 0.1%</span><span class="price">€17.80</span></div>
+          <div class="brand-row ch" style="display:none"><span class="b">Estrogel®</span><span class="mfg">Besins · 0.06%</span><span class="price">CHF 22.40</span></div>
+          <div class="brand-row ch" style="display:none"><span class="b">Sandrena® Gel</span><span class="mfg">Orion · 1 mg/g</span><span class="price">CHF 19.80</span></div>
+        </div>
+        <div class="meta"><span class="pill">First-line alt</span><span class="pill lav">NAMS 2022</span></div>
+      </div>
+
+      <div class="drug-card">
+        <h3>Micronized progesterone</h3>
+        <div class="inn">Progesterone · oral / vaginal</div>
+        <p class="dose">Mandatory for uterus-intact pts on estrogen · 100–200 mg cyclical or continuous [BMS 2020 · IMS 2024]</p>
+        <div class="brands">
+          <div class="brand-row de"><span class="b">Utrogest®</span><span class="mfg">Dr. Kade · 100 mg / 200 mg</span><span class="price">€18.40</span></div>
+          <div class="brand-row de"><span class="b">Progestan®</span><span class="mfg">Hormosan · 100 mg</span><span class="price">€16.20</span></div>
+          <div class="brand-row ch" style="display:none"><span class="b">Utrogestan®</span><span class="mfg">Besins · 100/200 mg</span><span class="price">CHF 28.40</span></div>
+        </div>
+        <div class="meta"><span class="pill">Mandatory · UI+E</span><span class="pill lav">BMS · IMS</span></div>
+      </div>
+
+      <div class="drug-card">
+        <h3>Combined patch · E+P</h3>
+        <div class="inn">17β-estradiol + norethisterone</div>
+        <p class="dose">Convenience option for continuous combined regimen · no separate progesterone needed</p>
+        <div class="brands">
+          <div class="brand-row de"><span class="b">Estalis®</span><span class="mfg">Novartis</span><span class="price">€14.20</span></div>
+          <div class="brand-row ch" style="display:none"><span class="b">Estalis®</span><span class="mfg">Novartis</span><span class="price">CHF 19.80</span></div>
+        </div>
+        <div class="meta"><span class="pill">Convenience</span><span class="pill warn">If irregular bleeding · re-assess</span></div>
+      </div>
+
+      <div class="drug-card">
+        <h3>SSRI · low-dose</h3>
+        <div class="inn">Escitalopram · paroxetine</div>
+        <p class="dose">For VMS in pts with breast-ca history or MHT contraindication · 10 mg escitalopram or 7.5 mg paroxetine [NAMS 2023 non-hormonal]</p>
+        <div class="brands">
+          <div class="brand-row de"><span class="b">Cipralex®</span><span class="mfg">Lundbeck · 10 mg</span><span class="price">€21.40</span></div>
+          <div class="brand-row de"><span class="b">Paroxat®</span><span class="mfg">Hexal · 20 mg</span><span class="price">€12.80</span></div>
+          <div class="brand-row ch" style="display:none"><span class="b">Cipralex®</span><span class="mfg">Lundbeck · 10 mg</span><span class="price">CHF 32.40</span></div>
+          <div class="brand-row ch" style="display:none"><span class="b">Deroxat®</span><span class="mfg">GSK · 20 mg</span><span class="price">CHF 28.60</span></div>
+        </div>
+        <div class="meta"><span class="pill">Non-hormonal</span><span class="pill warn">Tamoxifen interaction · use venlafaxine</span></div>
+      </div>
+
+      <div class="drug-card">
+        <h3>Testosterone gel · ♂ andropause</h3>
+        <div class="inn">Testosterone · cutaneous</div>
+        <p class="dose">For TRT-eligible pts (confirmed hypogonadism, AM TT &lt; 8 nmol/L on 2 occasions) [Endocrine Society 2018]</p>
+        <div class="brands">
+          <div class="brand-row de"><span class="b">Testogel®</span><span class="mfg">Besins · 50 mg/sachet</span><span class="price">€34.80</span></div>
+          <div class="brand-row de"><span class="b">Tostran® Gel</span><span class="mfg">Kyowa Kirin · 2%</span><span class="price">€38.40</span></div>
+          <div class="brand-row ch" style="display:none"><span class="b">Testogel®</span><span class="mfg">Besins · 50 mg/sachet</span><span class="price">CHF 52.40</span></div>
+        </div>
+        <div class="meta"><span class="pill">Andropause</span><span class="pill warn">Hct quarterly</span><span class="pill warn">PSA baseline</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- GUIDELINES -->
+  <section class="pane" data-pane="guidelines">
+    <div class="gd-list">
+
+      <div class="gd">
+        <div class="org">NAMS</div>
+        <div>
+          <div class="title">The 2022 Hormone Therapy Position Statement <span class="yr">2022</span></div>
+          <div class="scope">Menopause · indications · risk-benefit · transdermal vs oral · individualization</div>
+        </div>
+        <div class="pdf">Open PDF →</div>
+      </div>
+
+      <div class="gd">
+        <div class="org">BMS</div>
+        <div>
+          <div class="title">BMS &amp; Women&apos;s Health Concern recommendations on HRT in menopausal women <span class="yr">2020 · upd 2024</span></div>
+          <div class="scope">UK consensus · cardiovascular safety · VTE · breast cancer risk</div>
+        </div>
+        <div class="pdf">Open PDF →</div>
+      </div>
+
+      <div class="gd">
+        <div class="org">IMS</div>
+        <div>
+          <div class="title">International Menopause Society — Recommendations on midlife women&apos;s health <span class="yr">2024</span></div>
+          <div class="scope">Global consensus · prevention focus · GSM · sexual health</div>
+        </div>
+        <div class="pdf">Open PDF →</div>
+      </div>
+
+      <div class="gd">
+        <div class="org">DGGG</div>
+        <div>
+          <div class="title">S3-Leitlinie Peri- und Postmenopause <span class="yr">015-062 · 2023</span></div>
+          <div class="scope">DACH-specific · German Society of Gynecology · binding for KV reimbursement context</div>
+        </div>
+        <div class="pdf">Open PDF →</div>
+      </div>
+
+      <div class="gd">
+        <div class="org">ESC · EAS</div>
+        <div>
+          <div class="title">2019 Guidelines for the management of dyslipidaemias <span class="yr">2019 · upd 2024</span></div>
+          <div class="scope">CV risk stratification · post-menopausal LDL targets · SCORE2-OP</div>
+        </div>
+        <div class="pdf">Open PDF →</div>
+      </div>
+
+      <div class="gd">
+        <div class="org">Endocrine Soc.</div>
+        <div>
+          <div class="title">Testosterone Therapy in Men With Hypogonadism — Clinical Practice Guideline <span class="yr">2018</span></div>
+          <div class="scope">Andropause · diagnostic thresholds · TRT eligibility · monitoring cadence</div>
+        </div>
+        <div class="pdf">Open PDF →</div>
+      </div>
+
+      <div class="gd">
+        <div class="org">ESC</div>
+        <div>
+          <div class="title">2023 Guidelines for the management of acute coronary syndromes <span class="yr">2023</span></div>
+          <div class="scope">Chest pain triage · women &amp; ACS · risk stratification</div>
+        </div>
+        <div class="pdf">Open PDF →</div>
+      </div>
+
+      <div class="gd">
+        <div class="org">NICE</div>
+        <div>
+          <div class="title">NG23 — Menopause: diagnosis and management <span class="yr">2024 update</span></div>
+          <div class="scope">UK-focused · used as reference by DGGG; pragmatic dosing tables</div>
+        </div>
+        <div class="pdf">Open PDF →</div>
+      </div>
+
+      <div class="gd">
+        <div class="org">EMAS</div>
+        <div>
+          <div class="title">European Menopause &amp; Andropause Society — position statements <span class="yr">2024</span></div>
+          <div class="scope">EU-specific consensus · cross-border practice</div>
+        </div>
+        <div class="pdf">Open PDF →</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- REGULATIONS -->
+  <section class="pane" data-pane="regs">
+    <table class="regs">
+      <thead><tr><th>Topic</th><th>What it says · what to do</th><th>Status today</th></tr></thead>
+      <tbody>
+        <tr data-c="DE">
+          <td><div class="topic">MDR Class IIa</div><div class="src">EU 2017/745 · Rule 11 · OLG Hamburg 2024</div></td>
+          <td>Liamy is a clinical-grade midlife device. Class IIa is the floor since OLG Hamburg July 2024 reclassified dermatology software I→IIa under Rule 11. CE mark required before commercial use.</td>
+          <td><span class="status fut">Filing · 60 days</span></td>
+        </tr>
+        <tr data-c="DE">
+          <td><div class="topic">BfArM · DiGA listing</div><div class="src">DiGAV · §139e SGB V</div></td>
+          <td>Optional but valuable: DiGA listing enables Krankenkasse reimbursement (€100–€150/quarter per insured user). Requires 12-mo evidence study.</td>
+          <td><span class="status fut">Q4 2026</span></td>
+        </tr>
+        <tr data-c="DE">
+          <td><div class="topic">GenDG · genetic data</div><div class="src">Gendiagnostikgesetz 2010</div></td>
+          <td>Pharmacogenomic results (CYP2D6 for tamoxifen, etc.) trigger §3 informed-consent + counseling pathway. Liamy must surface GenDG-compliant counsel before showing results.</td>
+          <td><span class="status live">Live</span></td>
+        </tr>
+        <tr data-c="DE">
+          <td><div class="topic">EU AI Act · high-risk</div><div class="src">Reg. (EU) 2024/1689 · Annex III</div></td>
+          <td>Class IIa+ medical AI = high-risk obligations from 2 Aug 2026. Conformity assessment, documentation, oversight, log retention.</td>
+          <td><span class="status fut">Aug 2026</span></td>
+        </tr>
+        <tr data-c="DE">
+          <td><div class="topic">GDPR + BDSG-neu</div><div class="src">Reg. (EU) 2016/679 · BDSG §22</div></td>
+          <td>Health data is special-category · explicit consent · DPIA mandatory. Liamy operates Frankfurt-region only for German pts.</td>
+          <td><span class="status live">Live</span></td>
+        </tr>
+        <tr data-c="DE">
+          <td><div class="topic">e-Rezept (electronic Rx)</div><div class="src">Gematik · §360 SGB V</div></td>
+          <td>All Rx from 2024 must be electronic. Liamy clinician-side issues e-Rezept directly to patient&apos;s pharmacy of choice.</td>
+          <td><span class="status live">Live · integrated</span></td>
+        </tr>
+        <tr data-c="DE">
+          <td><div class="topic">Ärztliche Schweigepflicht</div><div class="src">§203 StGB</div></td>
+          <td>Clinical conversations between Liamy-assisted clinician and patient covered by criminal-law confidentiality. Audit logs encrypted at rest.</td>
+          <td><span class="status live">Live</span></td>
+        </tr>
+
+        <tr data-c="CH" style="display:none">
+          <td><div class="topic">HMG · Heilmittelgesetz</div><div class="src">Bundesgesetz 812.21</div></td>
+          <td>Equivalent regulatory frame to MDR · Swissmedic oversight · CE mark recognized post-MRA-2024 update for Class IIa.</td>
+          <td><span class="status live">CE recognized</span></td>
+        </tr>
+        <tr data-c="CH" style="display:none">
+          <td><div class="topic">Swissmedic · medical devices</div><div class="src">MepV · 812.213</div></td>
+          <td>Notified body must be EU + Swiss-MRA recognized · TÜV SÜD route works. Annual reporting to Swissmedic on incidents.</td>
+          <td><span class="status fut">Filing parallel · 60 days</span></td>
+        </tr>
+        <tr data-c="CH" style="display:none">
+          <td><div class="topic">HGTG · Humangenetik</div><div class="src">Bundesgesetz 810.12</div></td>
+          <td>Swiss equivalent to GenDG. PGx results require licensed clinician counsel and informed consent in writing.</td>
+          <td><span class="status live">Live</span></td>
+        </tr>
+        <tr data-c="CH" style="display:none">
+          <td><div class="topic">DSG · revFADP</div><div class="src">Bundesgesetz 235.1 · in force 2023</div></td>
+          <td>Aligned with GDPR · DPIA equivalent required for health AI. Cross-border data sharing with EU permitted under adequacy decision.</td>
+          <td><span class="status live">Live</span></td>
+        </tr>
+        <tr data-c="CH" style="display:none">
+          <td><div class="topic">e-Rezept · EPD-MA</div><div class="src">Eidg. Elektr. Patientendossier</div></td>
+          <td>Electronic patient dossier integration · cantonal rollout · ZH and BE live, GE catching up. Liamy integrates via STAR-Gateway.</td>
+          <td><span class="status live">ZH/BE live · GE Q3</span></td>
+        </tr>
+        <tr data-c="CH" style="display:none">
+          <td><div class="topic">EU AI Act applicability</div><div class="src">CH–EU 2024 framework recognition</div></td>
+          <td>CH does not adopt the EU AI Act directly but Swiss Federal Council 2024 guidance treats EU high-risk AI as compliant baseline.</td>
+          <td><span class="status fut">Aug 2026 · de facto</span></td>
+        </tr>
+        <tr data-c="CH" style="display:none">
+          <td><div class="topic">KVG · health insurance</div><div class="src">Bundesgesetz 832.10</div></td>
+          <td>Mandatory basic insurance covers physician visits; Liamy-mediated visits billable under TARMED · DigiSanté pilot in progress for AI co-pilots.</td>
+          <td><span class="status fut">Pilot</span></td>
+        </tr>
+
+      </tbody>
+    </table>
+  </section>
+
+  <!-- WEARABLES -->
+  <section class="pane" data-pane="wear">
+    <div class="wear-grid">
+
+      <div class="wear">
+        <h3>Apple Watch Series 10</h3>
+        <span class="verdict yes">Recommend · all pts</span>
+        <p class="signals">HR · HRV · SpO₂ · sleep stages · ECG (single-lead) · cycle tracking. Apple Health export via HealthKit is the most reliable EU-side integration.</p>
+        <div class="clinical">CLINICAL · ECG = MDR Class IIa · AFib detection FDA cleared 2018, CE 2019</div>
+      </div>
+
+      <div class="wear">
+        <h3>Oura Ring (Gen 4)</h3>
+        <span class="verdict yes">Recommend · sleep-focused pts</span>
+        <p class="signals">Sleep stages · HRV · temperature trend (cycle-relevant) · resting HR. Highest signal-to-cost for menopausal sleep tracking. €399 + €5.99/mo.</p>
+        <div class="clinical">CLINICAL · temperature trend correlates with peri-menopausal cycle irregularity</div>
+      </div>
+
+      <div class="wear">
+        <h3>Whoop 5.0</h3>
+        <span class="verdict maybe">Optional · athletic pts</span>
+        <p class="signals">HRV · strain · recovery score · sleep coaching. Subscription-only (€30/mo). Strong for recovery framing — weaker EU integration than Apple Health.</p>
+        <div class="clinical">CLINICAL · recovery score useful as composite "how was last night"</div>
+      </div>
+
+      <div class="wear">
+        <h3>Garmin Venu / Vivoactive</h3>
+        <span class="verdict yes">Recommend · DACH-native pts</span>
+        <p class="signals">Excellent DACH market share · Body Battery · sleep · stress · ECG (Venu 3). Garmin Connect → Apple Health bridge is mature.</p>
+        <div class="clinical">CLINICAL · Body Battery aligns well with andropause-fatigue tracking</div>
+      </div>
+
+      <div class="wear">
+        <h3>Fitbit Charge 6</h3>
+        <span class="verdict maybe">Optional · price-sensitive</span>
+        <p class="signals">Cheaper option · HR · sleep · SpO₂ · ECG. Google ownership = US data routing concerns; not first choice for DACH-residents.</p>
+        <div class="clinical">CLINICAL · GDPR routing notes documented in onboarding</div>
+      </div>
+
+      <div class="wear">
+        <h3>Withings ScanWatch 2</h3>
+        <span class="verdict yes">Recommend · CV-focused pts</span>
+        <p class="signals">French · GDPR-native · ECG + SpO₂ + temperature · Health Mate sync. Strong for cardiovascular focus + EU data residency.</p>
+        <div class="clinical">CLINICAL · CE Class IIa medical device · ECG + AFib detection</div>
+      </div>
+
+      <div class="wear">
+        <h3>Continuous Glucose Monitor (FreeStyle Libre 3+)</h3>
+        <span class="verdict yes">Recommend · pre-diabetic / metabolic pts</span>
+        <p class="signals">€140/month · 14-day patch · pairs to Liamy via Abbott LibreLinkUp. Critical for menopause-related insulin resistance tracking.</p>
+        <div class="clinical">CLINICAL · reimbursable in DE for IFG/diabetes · CH cash-pay only</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- AI Act footer -->
+  <div class="ai-footer">
+    <div class="h">EU AI Act Article 13 · transparency footer</div>
+    <p class="g">All drug · guideline · regulatory · wearable content surfaced here is sourced from named Tier-1 / Tier-2 sources and timestamped at last review (12 May 2026).</p>
+    <p class="g">Country switch (DE ↔ CH) rewrites brand names, pharmacy networks, regulator citations, and reimbursement pathways at runtime.</p>
+    <p class="g">Liamy does not generate clinical recommendations from this library — it surfaces what the clinician asks for and logs which entries the clinician opens.</p>
+  </div>
+
+</main>
+
+<div class="demo-stamp"><span class="gold"></span>Demo data · synthetic patients · not for clinical use</div>
+
+<script>
+  // Tab switcher
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      const p = t.dataset.pane;
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('is-on', x.dataset.pane === p));
+      document.querySelectorAll('.pane').forEach(x => x.classList.toggle('is-on', x.dataset.pane === p));
+    });
+  });
+  // Country toggle
+  document.querySelectorAll('.ctry-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const c = b.dataset.c;
+      document.querySelectorAll('.ctry-btn').forEach(x => x.classList.toggle('is-on', x.dataset.c === c));
+      // brand rows in drugs
+      document.querySelectorAll('.brand-row.de').forEach(x => x.style.display = c === 'DE' ? '' : 'none');
+      document.querySelectorAll('.brand-row.ch').forEach(x => x.style.display = c === 'CH' ? '' : 'none');
+      // regs rows
+      document.querySelectorAll('.regs tr[data-c]').forEach(x => x.style.display = x.dataset.c === c ? '' : 'none');
+    });
+  });
+</script>
+
+</body>
+</html>

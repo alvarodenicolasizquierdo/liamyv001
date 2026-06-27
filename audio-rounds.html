@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · Audio ward-round — hear the brief, hear her</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+  --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+  --ink: oklch(0.18 0.026 255); --ink-2: oklch(0.32 0.022 255); --ink-3: oklch(0.42 0.020 252); --ink-4: oklch(0.58 0.014 248);
+  --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+  --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+  --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+  --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+  --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75); --amber-deep: oklch(0.55 0.080 75);
+  --signal: oklch(0.56 0.13 25); --signal-soft: oklch(0.96 0.030 25); --signal-deep: oklch(0.40 0.13 25);
+  --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+  --max: 1180px;
+}
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; }
+body {
+  background:
+    radial-gradient(58% 38% at 100% -6%, oklch(0.94 0.024 290 / 0.5), transparent 65%),
+    radial-gradient(46% 32% at -4% 100%, oklch(0.94 0.022 158 / 0.35), transparent 62%),
+    var(--porcelain);
+  color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6; font-weight: 420;
+  -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+}
+body::before {
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:0.03; mix-blend-mode: multiply; z-index:1;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+a { color: inherit; text-decoration: none; }
+.serif { font-family: var(--serif); font-weight: 400; }
+.serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+
+.topbar { display:flex; align-items:center; justify-content:space-between; padding: 18px max(22px, 3vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.85); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand-mark { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 5px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); animation: breathe 4.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: translateY(-2px) scale(1.07); } }
+.brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.028em; }
+.brand-sub { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+.crumbs { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.12em; }
+
+.shell { max-width: var(--max); margin: 0 auto; padding: 36px max(22px, 4vw) 100px; position: relative; z-index: 2; }
+
+/* Hero */
+.hero h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 5.5vw, 64px); line-height: 1.02; letter-spacing: -0.030em; margin: 14px 0 0; max-width: 18ch; font-variation-settings: "opsz" 144; }
+.hero h1 em { font-style: italic; color: var(--lavender-deep); }
+.hero .lede { font-family: var(--serif); font-size: 19px; line-height: 1.55; color: var(--ink-2); margin: 22px 0 0; max-width: 62ch; font-weight: 420; }
+
+/* Setup strip */
+.setup {
+  display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+  padding: 16px 22px; margin: 30px 0 0;
+  background: oklch(from var(--mist) l c h / 0.5);
+  border: 1px solid var(--line); border-radius: 14px;
+}
+.setup .icon { font-size: 22px; }
+.setup p { margin: 0; font-family: var(--serif); font-size: 15px; color: var(--ink-2); font-weight: 420; }
+.setup p strong { color: var(--ink); font-weight: 500; }
+.setup .pill { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--moss-deep); background: var(--moss-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+
+/* Two-up player grid */
+.players { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 32px 0 36px; }
+@media (max-width: 880px) { .players { grid-template-columns: 1fr; } }
+
+.player {
+  border-radius: 22px; padding: 28px 30px;
+  position: relative; overflow: hidden;
+  min-height: 460px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.player.narrator {
+  background: oklch(0.16 0.025 255); color: var(--porcelain);
+  box-shadow: 0 22px 60px -22px oklch(0.16 0.04 255 / 0.5);
+}
+.player.patient {
+  background:
+    radial-gradient(70% 60% at 30% 20%, oklch(0.95 0.06 290 / 0.6), transparent 70%),
+    oklch(from var(--lavender-soft) l c h / 0.5);
+  border: 1px solid oklch(0.82 0.04 290);
+}
+
+.p-head { display: flex; align-items: center; gap: 14px; }
+.p-av {
+  width: 64px; height: 64px; border-radius: 50%;
+  background-size: cover; background-position: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 2px oklch(0.95 0.02 290 / 0.4);
+}
+.player.narrator .p-av {
+  background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.85 0.07 75) 60%, oklch(0.62 0.10 75) 100%);
+}
+.player.patient .p-av { background-image: url('photos/margaret.png'); background-color: var(--linen); }
+.p-name {
+  font-family: var(--serif); font-size: 24px; font-weight: 450; letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 144;
+}
+.p-name em { font-style: italic; }
+.player.narrator .p-name em { color: oklch(0.86 0.14 78); }
+.player.patient .p-name em { color: var(--lavender-deep); }
+.p-sub { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 4px; font-weight: 600; }
+.player.narrator .p-sub { color: oklch(0.82 0.04 240); }
+.player.patient .p-sub { color: var(--lavender-deep); }
+
+.p-pitch {
+  font-family: var(--serif); font-size: 16.5px; line-height: 1.55; font-weight: 420;
+}
+.player.narrator .p-pitch { color: oklch(0.88 0.02 240); }
+.player.patient .p-pitch { color: var(--ink-2); }
+.p-pitch strong { font-weight: 500; }
+.player.narrator .p-pitch strong { color: var(--porcelain); }
+
+/* Voice meta */
+.v-meta { display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-top: 8px; }
+.player.narrator .v-meta { color: oklch(0.78 0.04 240); }
+.player.patient .v-meta { color: var(--ink-3); }
+.v-meta .vm { display: inline-flex; align-items: center; gap: 6px; }
+.v-meta .swatch { width: 9px; height: 9px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+
+/* ElevenLabs widget slot */
+.widget-slot {
+  margin-top: auto;
+  background: oklch(0.22 0.025 255 / 0.4);
+  border: 1px dashed oklch(0.40 0.04 255 / 0.6);
+  border-radius: 14px;
+  padding: 16px;
+  min-height: 92px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.player.patient .widget-slot {
+  background: oklch(from var(--porcelain) l c h / 0.7);
+  border-color: oklch(0.85 0.05 290);
+}
+.widget-slot .hint {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
+}
+.player.narrator .widget-slot .hint { color: oklch(0.78 0.04 240); }
+.player.patient .widget-slot .hint { color: var(--ink-3); }
+
+/* Static script (always visible — for the demo when no audio) */
+.script {
+  background: oklch(from var(--porcelain) l c h / 0.95);
+  border: 1px solid var(--line); border-radius: 18px;
+  padding: 28px 32px; margin: 0 0 30px;
+}
+.script h2 { font-family: var(--serif); font-weight: 350; font-size: 26px; letter-spacing: -0.022em; margin: 0 0 6px; font-variation-settings: "opsz" 144; }
+.script h2 em { font-style: italic; color: var(--lavender-deep); }
+.script .sh { font-family: var(--serif); font-size: 15.5px; color: var(--ink-3); margin: 0 0 20px; font-weight: 420; }
+.line { display: grid; grid-template-columns: 78px 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.line:first-of-type { border-top: none; }
+.line .who {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700;
+  padding-top: 3px;
+}
+.line.marcus .who { color: oklch(0.45 0.080 35); }
+.line.margaret .who { color: var(--lavender-deep); }
+.line.beat .who { color: var(--ink-3); }
+.line .said {
+  font-family: var(--serif); font-size: 16.5px; line-height: 1.55; color: var(--ink-2); font-weight: 420;
+}
+.line.margaret .said { font-style: italic; }
+.line .said strong { color: var(--ink); font-weight: 500; }
+.line .said .cite {
+  display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-4); margin-left: 6px; font-weight: 600;
+  vertical-align: 2px;
+}
+
+/* "How this works" strip */
+.how {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0 0 28px;
+}
+@media (max-width: 720px) { .how { grid-template-columns: 1fr; } }
+.how-card {
+  padding: 18px 20px; background: oklch(from var(--porcelain) l c h / 0.92);
+  border: 1px solid var(--line); border-radius: 14px;
+}
+.how-card .n { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; color: var(--lavender-deep); font-weight: 700; }
+.how-card h3 { font-family: var(--serif); font-weight: 400; font-size: 18px; margin: 6px 0 4px; font-variation-settings: "opsz" 144; }
+.how-card p { font-family: var(--serif); font-size: 14.5px; line-height: 1.5; color: var(--ink-2); margin: 0; font-weight: 420; }
+
+/* AI Act footer */
+.ai-footer { margin: 30px 0 0; padding: 18px 22px; border: 1px dashed var(--line-2); border-radius: 14px; background: oklch(from var(--mist) l c h / 0.5); }
+.ai-footer .h { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; margin-bottom: 8px; }
+.ai-footer .g { font-family: var(--serif); font-size: 14px; line-height: 1.55; color: var(--ink-2); margin: 4px 0; padding-left: 18px; position: relative; font-weight: 420; }
+.ai-footer .g::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lavender); position: absolute; left: 4px; top: 8px; }
+
+/* Demo badge */
+.demo-stamp {
+  position: fixed; left: 18px; bottom: 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: oklch(0.16 0.025 255); color: oklch(0.92 0.02 240);
+  padding: 8px 13px 8px 11px; border-radius: 999px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600;
+  box-shadow: 0 8px 22px -8px oklch(0.16 0.04 255 / 0.5);
+  z-index: 40;
+}
+.demo-stamp .gold { width: 8px; height: 8px; border-radius: 50%; background: oklch(0.84 0.14 78); animation: dotPulse 1.7s ease-out infinite; }
+@keyframes dotPulse { 70% { box-shadow: 0 0 0 6px oklch(0.84 0.14 78 / 0); } 100% { box-shadow: 0 0 0 0 oklch(0.84 0.14 78 / 0); } }
+
+/* ElevenLabs widget styling overrides */
+elevenlabs-convai { display: block; min-height: 64px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-name">Liamy</span>
+    <span class="brand-sub">· audio rounds · live voice</span>
+  </div>
+  <nav class="crumbs">
+    <a href="index.html">← all surfaces</a>
+    &nbsp;·&nbsp;
+    <a href="clinician.html">/clinician</a>
+    &nbsp;·&nbsp;
+    <a href="vademecum.html">/vademecum</a>
+  </nav>
+</header>
+
+<main class="shell">
+
+  <section class="hero">
+    <div class="eyebrow">Act B.3 · clinician ward-round · powered by ElevenLabs · live voice agents</div>
+    <h1>Hear the brief.<br/>Then hear <em>her.</em></h1>
+    <p class="lede">
+      Two voice agents, AirPods-friendly, running while Dr. Voss drives to clinic. Marcus reads
+      Margaret&apos;s pre-visit brief — calm, cited, two minutes. Then a tap and Margaret answers
+      directly, in her own voice, the questions the brief couldn&apos;t. Both are live LLM agents, not
+      pre-recorded — interrupt either one any time.
+    </p>
+  </section>
+
+  <div class="setup">
+    <span class="icon">🎧</span>
+    <p><strong>Click the play button on either card below.</strong> Your browser will ask for microphone permission so you can interrupt and ask follow-up questions. <span class="pill">Best on AirPods</span></p>
+  </div>
+
+  <!-- Two-up players -->
+  <section class="players">
+
+    <!-- Marcus (narrator) -->
+    <div class="player narrator">
+      <div class="p-head">
+        <div class="p-av"></div>
+        <div>
+          <div class="p-name">Marcus, <em>the narrator</em></div>
+          <div class="p-sub">Liamy · clinical brief service</div>
+        </div>
+      </div>
+
+      <p class="p-pitch">
+        Marcus reads you the <strong>full pre-visit brief on Margaret Weiss</strong>: chart summary,
+        the Wednesday 03:14 escalation, the open patch-tolerance question, the cited NAMS/BMS context.
+        Interrupt to ask anything in her chart — he&apos;ll answer in real time.
+      </p>
+
+      <div class="v-meta">
+        <span class="vm"><span class="swatch"></span>Voice: George · British · storyteller</span>
+        <span class="vm"><span class="swatch"></span>~2 min brief · live Q&amp;A</span>
+      </div>
+
+      <div class="widget-slot">
+        <div class="hint">▶ Tap the play button — Marcus will greet you and begin</div>
+        <elevenlabs-convai agent-id="agent_8701kshhg475f0baxkvyrvsdphny"></elevenlabs-convai>
+      </div>
+    </div>
+
+    <!-- Margaret -->
+    <div class="player patient">
+      <div class="p-head">
+        <div class="p-av"></div>
+        <div>
+          <div class="p-name">Margaret <em>herself</em></div>
+          <div class="p-sub">57 · Berlin Wedding · post-menopausal</div>
+        </div>
+      </div>
+
+      <p class="p-pitch">
+        For the questions the brief can&apos;t answer — <strong>how the patch actually feels on her skin</strong>,
+        what Wednesday night was really like, whether the dogs are sleeping through the night again —
+        Margaret answers in her own voice. Always with her consent. Never replaces the visit.
+      </p>
+
+      <div class="v-meta">
+        <span class="vm"><span class="swatch"></span>Voice: Lily · British · velvety</span>
+        <span class="vm"><span class="swatch"></span>Consent: standing · revocable</span>
+      </div>
+
+      <div class="widget-slot">
+        <div class="hint">▶ Tap to speak with Margaret — ask her anything she&apos;d know</div>
+        <elevenlabs-convai agent-id="agent_6301kshhgp6be5wagd8e8bvss8x3"></elevenlabs-convai>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- The script (what Marcus will say, also as a transcript that works without audio) -->
+  <section class="script">
+    <h2>The script <em>— what Marcus is reading</em></h2>
+    <p class="sh">Visible alongside the audio so the demo works on mute. Marcus quotes Margaret&apos;s actual words in the moments below — and Margaret&apos;s agent (right card) is the same voice she gave the system on Wednesday night.</p>
+
+    <div class="line beat"><div class="who">00:00</div><div class="said">[soft chime] <strong>Good morning, doctor.</strong> Marcus here. Ready to walk you through Margaret Weiss before her 10 AM.</div></div>
+
+    <div class="line marcus"><div class="who">00:08 · MARCUS</div><div class="said">Margaret is fifty-seven, post-menopausal since fifty-one. Berlin Wedding. Two old terriers, vegetarian. Started Estradot fifty plus Utrogest one hundred, six months ago — and that&apos;s the patch-tolerance question we couldn&apos;t close last cycle. She&apos;s noting a small reddened patch where she wears it.</div></div>
+
+    <div class="line marcus"><div class="who">00:34 · MARCUS</div><div class="said">Family history: father had a myocardial infarction at sixty-one, mother died of breast cancer at sixty-eight — and Margaret&apos;s breast-cancer anxiety is one of the things you want to keep in mind today. Last LDL one-forty-two, March eighteenth. HRV trending eighteen percent below her own baseline. <span class="cite">NAMS 2022 · BMS 2020</span></div></div>
+
+    <div class="line marcus"><div class="who">01:02 · MARCUS</div><div class="said"><strong>And then there was Wednesday.</strong> Three-fourteen AM. She woke with substernal pressure-quality chest pain and recorded a voice note. Liamy triggered Sub-Protocol seven-point-two. <span class="cite">ESC 2023</span></div></div>
+
+    <div class="line margaret"><div class="who">01:18 · MARGARET (recorded)</div><div class="said">&ldquo;Liamy, I&apos;m awake. My chest hurts. It&apos;s like… pressure. Should I be worried?&rdquo;</div></div>
+
+    <div class="line marcus"><div class="who">01:28 · MARCUS</div><div class="said">Vitals at that moment: heart rate one-thirty-eight, blood pressure one-sixty-two over ninety-eight, SpO₂ ninety-six. Ambulance dispatched in eleven seconds. You weren&apos;t paged inside the twenty-second window so Liamy escalated to Dr. Becker — covering MD, Charité Wedding. He was on the phone with Margaret thirty-eight seconds after the voice note.</div></div>
+
+    <div class="line marcus"><div class="who">01:54 · MARCUS</div><div class="said">Final diagnosis was severe panic episode with autonomic surge. Troponin negative three times. Discharged ten-fifteen.</div></div>
+
+    <div class="line margaret"><div class="who">02:03 · MARGARET (post-event note)</div><div class="said">&ldquo;Thank you for calling someone. I would have just lain there.&rdquo;</div></div>
+
+    <div class="line marcus"><div class="who">02:11 · MARCUS</div><div class="said"><strong>So for today.</strong> The patch question is open. The Wednesday episode is closed clinically but probably not emotionally. She&apos;s scared of needles — so if you want repeat lipids, Liamy can route her to a finger-prick partner. <em>That&apos;s the brief. She&apos;s in your ten AM. The full graph is one tap away.</em></div></div>
+  </section>
+
+  <!-- How this works -->
+  <section class="how">
+    <div class="how-card">
+      <div class="n">01 · ARCHITECTURE</div>
+      <h3>Two ElevenLabs ConvAI agents</h3>
+      <p>Marcus runs on voice <span class="mono" style="font-size: 11px;">George</span>; Margaret on <span class="mono" style="font-size: 11px;">Lily</span>. Each agent has its own system prompt grounded in Margaret&apos;s chart. Latency: ~300 ms to first token.</p>
+    </div>
+    <div class="how-card">
+      <div class="n">02 · WHAT THE DOCTOR CAN DO</div>
+      <h3>Interrupt either one</h3>
+      <p>The doctor can break in mid-sentence ("what was her last DEXA?" or "Margaret, did you take the patch off?"). The agents handle interruptions natively — same as a real conversation.</p>
+    </div>
+    <div class="how-card">
+      <div class="n">03 · WHAT THE DOCTOR CAN&apos;T</div>
+      <h3>Margaret never prescribes</h3>
+      <p>Neither agent can recommend a drug, change a dose, or speak for Dr. Voss. Marcus reads cited content; Margaret says what Margaret said. Approval gate intact.</p>
+    </div>
+  </section>
+
+  <!-- AI Act footer -->
+  <div class="ai-footer">
+    <div class="h">EU AI Act Article 13 · transparency footer · voice-agent disclosures</div>
+    <p class="g">Both voices are AI-synthesized via ElevenLabs · this is disclosed to every clinician at first use under AI Act Art. 50 deepfake-disclosure obligations.</p>
+    <p class="g">Marcus reads from Margaret&apos;s longitudinal graph; he does not generate new clinical claims. Citations (NAMS · BMS · ESC) are visible on every clinical assertion.</p>
+    <p class="g">The Margaret agent operates only with Margaret&apos;s standing consent (renewed at every visit) · she can revoke at any time via the patient app.</p>
+    <p class="g">All voice-agent transcripts are written to the audit log within 30 days and reviewable by the patient, the regulator, and the named clinician.</p>
+  </div>
+
+</main>
+
+<div class="demo-stamp"><span class="gold"></span>Demo data · synthetic patients · not for clinical use</div>
+
+<!-- ElevenLabs ConvAI widget loader -->
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+
+</body>
+</html>

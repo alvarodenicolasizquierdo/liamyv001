@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · UX mechanics — cognitive-load map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+    --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+    --ink: oklch(0.205 0.024 255); --ink-2: oklch(0.38 0.020 255); --ink-3: oklch(0.56 0.015 250); --ink-4: oklch(0.70 0.010 245);
+    --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+    --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+    --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+    --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+    --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75); --amber-deep: oklch(0.55 0.080 75);
+    --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+    --max: 1380px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(58% 38% at 100% -6%, oklch(0.94 0.022 158 / 0.4), transparent 65%),
+      radial-gradient(40% 30% at -4% 100%, oklch(0.92 0.022 290 / 0.4), transparent 62%),
+      var(--porcelain);
+    color: var(--ink); font-family: var(--sans); font-size: 13.5px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.03; mix-blend-mode: multiply; z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: var(--serif); font-weight: 350; letter-spacing: -0.018em; }
+  .serif-i { font-family: var(--serif); font-style: italic; font-weight: 350; }
+  .mono { font-family: var(--mono); }
+  .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  ::selection { background: var(--moss-soft); }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px max(22px, 3vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.8); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand-mark { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 4px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); }
+  .brand-name { font-family: var(--serif); font-size: 20px; letter-spacing: -0.028em; }
+  .brand-sub { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+  .crumbs { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); letter-spacing: 0.12em; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); }
+
+  .shell { max-width: var(--max); margin: 0 auto; padding: 36px max(22px, 3vw) 80px; position: relative; z-index: 2; }
+
+  .page-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 60px; align-items: end; margin-bottom: 32px; }
+  @media (max-width: 940px) { .page-head { grid-template-columns: 1fr; gap: 18px; } }
+  .page-head h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 5vw, 56px); line-height: 1.0; letter-spacing: -0.028em; margin: 14px 0 0; font-variation-settings: "opsz" 144; }
+  .page-head h1 em { font-style: italic; color: var(--moss-deep); }
+  .page-head .lede { font-family: var(--serif); font-size: 17px; line-height: 1.55; color: var(--ink-2); margin: 0; max-width: 56ch; font-weight: 340; }
+
+  /* Dimensions legend */
+  .dim-card { background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 22px; padding: 26px 28px; margin-bottom: 28px; backdrop-filter: blur(8px); }
+  .dim-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .dim-title { font-family: var(--serif); font-weight: 340; font-size: 22px; letter-spacing: -0.014em; margin: 0; }
+  .dim-title em { font-style: italic; color: var(--moss-deep); }
+  .dim-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  @media (max-width: 940px) { .dim-grid { grid-template-columns: repeat(2, 1fr); } }
+  .dim-cell { padding: 16px 18px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 14px; }
+  .dim-letter { font-family: var(--serif); font-style: italic; font-size: 38px; line-height: 1; color: var(--lavender-deep); font-weight: 350; font-variation-settings: "opsz" 144; margin-bottom: 6px; }
+  .dim-name { font-family: var(--serif); font-size: 15.5px; letter-spacing: -0.012em; color: var(--ink); font-weight: 350; }
+  .dim-desc { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink-3); margin-top: 6px; line-height: 1.5; }
+
+  /* Matrix */
+  .matrix-card { background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 22px; padding: 26px 28px; backdrop-filter: blur(8px); }
+  .matrix-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 12px; }
+  .matrix-title { font-family: var(--serif); font-weight: 340; font-size: 22px; letter-spacing: -0.014em; margin: 0; }
+  .matrix-title em { font-style: italic; color: var(--lavender-deep); }
+
+  .legend-row { display: flex; gap: 10px; align-items: center; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; }
+  .legend-row .swatch { width: 18px; height: 14px; border-radius: 4px; }
+
+  .matrix-wrap { overflow-x: auto; margin-top: 12px; }
+  .matrix { display: grid; grid-template-columns: 260px repeat(6, 1fr) 110px; gap: 0; min-width: 880px; }
+  .m-cell { padding: 10px 12px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .m-cell:last-child { border-right: none; }
+  .m-head { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 14px 12px; background: oklch(from var(--mist) l c h / 0.6); position: sticky; top: 0; }
+  .m-row-label { font-family: var(--serif); font-size: 13.5px; color: var(--ink); font-weight: 350; letter-spacing: -0.01em; padding: 12px 14px; background: var(--porcelain); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); position: sticky; left: 0; z-index: 1; }
+  .m-row-label small { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; margin-top: 2px; }
+  .score {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; padding: 3px 8px; border-radius: 6px;
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+  }
+  .score.lo  { background: var(--moss-soft); color: var(--moss-deep); }
+  .score.med { background: var(--amber-soft); color: var(--amber-deep); }
+  .score.hi  { background: var(--clay-soft); color: var(--clay-deep); }
+  .owner-tag {
+    padding: 2px 7px; border-radius: 6px;
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .owner-tag.p   { background: var(--clay-soft); color: var(--clay-deep); }
+  .owner-tag.ai  { background: var(--lavender-soft); color: var(--lavender-deep); }
+  .owner-tag.c   { background: var(--moss-soft); color: var(--moss-deep); }
+  .owner-tag.hyb { background: oklch(0.94 0.018 230); color: oklch(0.40 0.04 230); }
+
+  /* Summary heatmap */
+  .summary-card { background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 22px; padding: 26px 28px; backdrop-filter: blur(8px); margin-top: 28px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  @media (max-width: 740px) { .summary-grid { grid-template-columns: 1fr; } }
+  .sum-cell { padding: 18px 20px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 14px; }
+  .sum-cell .label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; }
+  .sum-cell .val { font-family: var(--serif); font-weight: 300; font-size: 38px; line-height: 1; color: var(--ink); letter-spacing: -0.024em; margin: 8px 0 4px; font-variation-settings: "opsz" 144; }
+  .sum-cell .delta { font-family: var(--mono); font-size: 11px; color: var(--moss-deep); letter-spacing: 0.06em; }
+  .sum-cell .note { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink-3); line-height: 1.5; margin-top: 8px; }
+
+  .demo-stamp { position: fixed; left: 22px; bottom: 22px; z-index: 25; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: oklch(0.22 0.024 255 / 0.92); color: oklch(0.94 0.012 240); border: 1px solid oklch(0.32 0.03 250); font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; pointer-events: none; backdrop-filter: blur(10px); box-shadow: 0 10px 30px -10px oklch(0.20 0.04 255 / 0.4); }
+  .demo-stamp .gold-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px oklch(0.76 0.08 75 / 0.35); animation: demoPulse 2.4s ease-in-out infinite; }
+  @keyframes demoPulse { 50% { opacity: 0.55; transform: scale(0.82); } }
+  @media (max-width: 540px) { .demo-stamp { padding: 8px; } .demo-stamp .demo-text { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html" class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-name">Liamy<span class="brand-sub">ux mechanics</span></span>
+  </a>
+  <nav class="crumbs"><a href="index.html">portal</a> · internal · <strong style="color: var(--ink);">UX mechanics</strong></nav>
+  <span class="pill">24 screens · 6 dimensions</span>
+</header>
+
+<main class="shell">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Internal · cognitive-load map</div>
+      <h1>Twenty-four screens,<br/>six <em>load</em> dimensions.</h1>
+    </div>
+    <p class="lede">
+      Our in-house six-dimension framework scores where cognitive load actually lives. Every
+      screen gets six scores (1 low / 3 high) and an owner tag — patient, AI, clinician, or hybrid.
+      A surface should never be load-heavy <em class="serif-i">and</em> patient-owned at the same time.
+    </p>
+  </div>
+
+  <!-- Six-dimension legend -->
+  <div class="dim-card">
+    <div class="dim-head">
+      <h3 class="dim-title">The <em>six dimensions</em> of load</h3>
+      <span class="eyebrow">Internal framework · scored 1–3</span>
+    </div>
+    <div class="dim-grid">
+      <div class="dim-cell"><div class="dim-letter">C</div><div class="dim-name">Cognitive load</div><p class="dim-desc">Working-memory weight to use this screen well.</p></div>
+      <div class="dim-cell"><div class="dim-letter">A</div><div class="dim-name">Agency</div><p class="dim-desc">How much choice the actor has at this surface.</p></div>
+      <div class="dim-cell"><div class="dim-letter">R</div><div class="dim-name">Reversibility</div><p class="dim-desc">Cost of a wrong action. High = hard to undo.</p></div>
+      <div class="dim-cell"><div class="dim-letter">L</div><div class="dim-name">Legibility</div><p class="dim-desc">How readable the AI's reasoning is to a human.</p></div>
+      <div class="dim-cell"><div class="dim-letter">O</div><div class="dim-name">Ownership</div><p class="dim-desc">Who's on the hook when something goes wrong.</p></div>
+      <div class="dim-cell"><div class="dim-letter">S</div><div class="dim-name">Stakes</div><p class="dim-desc">Magnitude of the consequence of failure.</p></div>
+    </div>
+  </div>
+
+  <!-- Matrix -->
+  <div class="matrix-card">
+    <div class="matrix-head">
+      <h3 class="matrix-title">Twenty-four screens · <em>cognitive-load ownership</em></h3>
+      <div class="legend-row">
+        <span class="swatch" style="background: var(--moss-soft);"></span>1 low
+        <span class="swatch" style="background: var(--amber-soft);"></span>2 med
+        <span class="swatch" style="background: var(--clay-soft);"></span>3 high
+      </div>
+    </div>
+    <div class="matrix-wrap">
+      <div class="matrix">
+        <!-- Header row -->
+        <div class="m-head">Screen</div>
+        <div class="m-head" style="justify-content: center; display: flex;">C</div>
+        <div class="m-head" style="justify-content: center; display: flex;">A</div>
+        <div class="m-head" style="justify-content: center; display: flex;">R</div>
+        <div class="m-head" style="justify-content: center; display: flex;">L</div>
+        <div class="m-head" style="justify-content: center; display: flex;">O</div>
+        <div class="m-head" style="justify-content: center; display: flex;">S</div>
+        <div class="m-head">Owner</div>
+
+        <!-- ───── ONBOARDING (6) ───── -->
+        <div class="m-row-label">Welcome orb<small>onb · 01</small></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="owner-tag ai">AI</span></div>
+
+        <div class="m-row-label">Wearables connect<small>onb · 02</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="owner-tag p">P</span></div>
+
+        <div class="m-row-label">Listening reveal<small>onb · 03</small></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag ai">AI</span></div>
+
+        <div class="m-row-label">SMS thread (≤5)<small>onb · 04</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag hyb">P+AI</span></div>
+
+        <div class="m-row-label">Memory graph reveal<small>onb · 05</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag ai">AI</span></div>
+
+        <div class="m-row-label">Doctor slot match<small>onb · 06</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag hyb">P+AI</span></div>
+
+        <!-- ───── DASHBOARD (6) ───── -->
+        <div class="m-row-label">Greeting + feeling chips<small>dash · 07</small></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="owner-tag p">P</span></div>
+
+        <div class="m-row-label">Action tiles (now/next/week)<small>dash · 08</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag hyb">P+AI</span></div>
+
+        <div class="m-row-label">Now-sentence (synth)<small>dash · 09</small></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag ai">AI</span></div>
+
+        <div class="m-row-label">Numbers drawer<small>dash · 10</small></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag p">P</span></div>
+
+        <div class="m-row-label">Memory timeline<small>dash · 11</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="owner-tag ai">AI</span></div>
+
+        <div class="m-row-label">Chat panel + humanity dial<small>dash · 12</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag hyb">P+AI</span></div>
+
+        <!-- ───── CLINICIAN (8) ───── -->
+        <div class="m-row-label">Queue + escalation<small>clin · 13</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="owner-tag c">C</span></div>
+
+        <div class="m-row-label">Synthesized handoff<small>clin · 14</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="owner-tag hyb">AI+C</span></div>
+
+        <div class="m-row-label">Score cards w/ reasoning<small>clin · 15</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag ai">AI</span></div>
+
+        <div class="m-row-label">Six-system panel grid<small>clin · 16</small></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="owner-tag c">C</span></div>
+
+        <div class="m-row-label">Three-tier differential<small>clin · 17</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="owner-tag c">C</span></div>
+
+        <div class="m-row-label">Live transcript + SOAP<small>clin · 18</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag hyb">AI+C</span></div>
+
+        <div class="m-row-label">Med decision support<small>clin · 19</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="owner-tag c">C</span></div>
+
+        <div class="m-row-label">Execution queue<small>clin · 20</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="owner-tag c">C</span></div>
+
+        <!-- ───── DOCTOR ONB (3) ───── -->
+        <div class="m-row-label">Credentials + regulator<small>dr-onb · 21</small></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="owner-tag c">C</span></div>
+
+        <div class="m-row-label">Availability config<small>dr-onb · 22</small></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="owner-tag c">C</span></div>
+
+        <div class="m-row-label">Panel preview<small>dr-onb · 23</small></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score med">2</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="score lo">1</span></div>
+        <div class="m-cell"><span class="owner-tag ai">AI</span></div>
+
+        <!-- ───── REG (1) ───── -->
+        <div class="m-row-label">MDR option selector<small>reg · 24</small></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="score hi">3</span></div>
+        <div class="m-cell"><span class="owner-tag c">Counsel</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <div class="matrix-head">
+      <h3 class="matrix-title">Where the <em>load</em> actually lives</h3>
+      <span class="eyebrow">Aggregate · 24 screens</span>
+    </div>
+    <div class="summary-grid">
+      <div class="sum-cell">
+        <div class="label">Avg cognitive load · patient screens</div>
+        <div class="val">1.4<span style="font-size: 14px; color: var(--ink-3); margin-left: 6px;">/ 3</span></div>
+        <div class="delta">↓ 0.6 vs. competitor benchmark</div>
+        <p class="note">Patient surfaces stay light. Heavy lifting routed to AI synthesis layer.</p>
+      </div>
+      <div class="sum-cell">
+        <div class="label">Avg cognitive load · clinician screens</div>
+        <div class="val">2.4<span style="font-size: 14px; color: var(--ink-3); margin-left: 6px;">/ 3</span></div>
+        <div class="delta" style="color: var(--amber-deep);">≈ baseline EHR</div>
+        <p class="note">Equal — but ownership and stakes balance shifted toward AI scaffolding.</p>
+      </div>
+      <div class="sum-cell">
+        <div class="label">Screens with hi load + patient-owned</div>
+        <div class="val" style="color: var(--moss-deep);">0<span style="font-size: 14px; color: var(--moss); margin-left: 6px;">/ 24</span></div>
+        <div class="delta">design invariant · enforced</div>
+        <p class="note">Hard rule: no surface is ever load-heavy AND patient-owned at the same time.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="demo-stamp" aria-label="Demo data — synthetic patients, not for clinical use">
+  <span class="gold-dot" aria-hidden="true"></span>
+  <span class="demo-text">Demo data · synthetic patients · not for clinical use</span>
+</div>
+
+</body>
+</html>

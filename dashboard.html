@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · How are you, Margaret?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tour.css">
+<style>
+  :root {
+    --porcelain: oklch(0.987 0.004 240);
+    --porcelain-2: oklch(0.972 0.006 240);
+    --mist: oklch(0.948 0.008 240);
+    --linen: oklch(0.924 0.012 245);
+    --shell: oklch(0.895 0.010 245);
+    /* Darker text tokens for 45+ glasses-wearers (was 0.205/0.38/0.56/0.70) */
+    --ink: oklch(0.18 0.026 255);       /* was 0.205 — pushed darker for primary text */
+    --ink-2: oklch(0.32 0.022 255);     /* was 0.38 — secondary text now meets AAA on bone */
+    --ink-3: oklch(0.42 0.020 252);     /* was 0.56 — helper/caption no longer washed out */
+    --ink-4: oklch(0.58 0.014 248);     /* was 0.70 — softest tier still readable */
+    --line: oklch(0.905 0.010 245);
+    --line-2: oklch(0.85 0.012 245);
+    --moss: oklch(0.56 0.058 158);
+    --moss-soft: oklch(0.94 0.022 158);
+    --moss-deep: oklch(0.40 0.055 160);
+    --lavender: oklch(0.62 0.062 290);
+    --lavender-soft: oklch(0.94 0.024 290);
+    --lavender-deep: oklch(0.44 0.062 290);
+    --clay: oklch(0.63 0.075 35);
+    --clay-soft: oklch(0.95 0.024 35);
+    --clay-deep: oklch(0.45 0.080 35);
+    --amber: oklch(0.76 0.080 75);
+    --amber-soft: oklch(0.96 0.024 75);
+    --amber-deep: oklch(0.55 0.080 75);
+    --signal: oklch(0.56 0.13 25);
+    --signal-soft: oklch(0.96 0.030 25);
+    --serif: 'Fraunces', serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background:
+      radial-gradient(60% 45% at 50% 8%, oklch(0.94 0.024 290 / 0.55), transparent 70%),
+      radial-gradient(40% 30% at 90% 110%, oklch(0.94 0.022 158 / 0.4), transparent 65%),
+      var(--porcelain);
+    /* Readability pass: base bumped 15 → 17px, line-height 1.55 → 1.6, body weight raised */
+    color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6;
+    font-weight: 420;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.03; mix-blend-mode: multiply; z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; text-decoration: none; }
+  /* Readability pass: serif body weight bumped 350 → 400, eyebrow + mono 10.5 → 12px */
+  .serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.018em; }
+  .serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); font-weight: 550; }
+  ::selection { background: var(--lavender-soft); color: var(--ink); }
+
+  /* ─── Slim top bar ─── */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px max(20px, 3vw);
+    background: oklch(from var(--porcelain) l c h / 0.7);
+    backdrop-filter: blur(20px);
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand-mark { width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%);
+    box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 4px oklch(0.94 0.024 290 / 0.6);
+    align-self: center; transform: translateY(-1px);
+    animation: breathe 4.6s ease-in-out infinite;
+  }
+  @keyframes breathe { 50% { transform: translateY(-1px) scale(1.07); } }
+  .brand-name { font-family: var(--serif); font-size: 20px; letter-spacing: -0.026em; font-weight: 350; }
+  .me { display: inline-flex; align-items: center; gap: 10px; }
+  .me-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--linen) url("photos/margaret.png") center/cover; box-shadow: inset 0 0 0 1px var(--line); }
+  .me-name { font-family: var(--serif); font-size: 14.5px; color: var(--ink); font-weight: 350; }
+
+  /* ─── Canvas (single column, centered) ─── */
+  .canvas {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(40px, 8vh, 96px) max(20px, 4vw) 200px;
+    position: relative; z-index: 2;
+    min-height: calc(100vh - 60px);
+    display: flex; flex-direction: column;
+  }
+
+  /* ─── The face ─── */
+  .face-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .face {
+    position: relative;
+    width: clamp(140px, 22vh, 200px);
+    aspect-ratio: 1;
+  }
+  .face-ring {
+    position: absolute; inset: -22px;
+    border: 1px solid oklch(0.86 0.04 285 / 0.55);
+    border-radius: 50%;
+    animation: faceRing 8s linear infinite;
+  }
+  .face-ring.r2 { inset: -10px; opacity: 0.55; animation-direction: reverse; animation-duration: 11s; }
+  @keyframes faceRing { to { transform: rotate(360deg); } }
+  .face-body {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, oklch(0.98 0.01 240), oklch(0.92 0.045 285) 50%, oklch(0.74 0.07 290) 100%);
+    box-shadow:
+      inset 0 0 0 2px oklch(0.80 0.04 285 / 0.45),
+      0 0 0 14px oklch(0.94 0.024 290 / 0.55),
+      0 30px 80px -30px oklch(0.50 0.06 290 / 0.5);
+    animation: faceBreathe 4.8s ease-in-out infinite;
+  }
+  @keyframes faceBreathe { 50% { transform: scale(1.04); } }
+  /* Eyes */
+  .eye {
+    position: absolute; top: 44%;
+    width: 8.5%; aspect-ratio: 1;
+    border-radius: 50%;
+    background: oklch(0.20 0.024 255);
+    transform-origin: center;
+    animation: blink 6.4s ease-in-out infinite;
+  }
+  .eye.left  { left: 30%; }
+  .eye.right { left: 62%; animation-delay: 0.04s; }
+  @keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    94%, 96%      { transform: scaleY(0.06); }
+  }
+  /* Subtle smile */
+  .face-smile {
+    position: absolute;
+    left: 50%; top: 64%;
+    transform: translateX(-50%);
+    width: 26%; height: 8%;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    border-bottom: 1.5px solid oklch(0.30 0.024 255 / 0.7);
+    border-left: 1.5px solid transparent;
+    border-right: 1.5px solid transparent;
+    opacity: 0;
+    animation: smile 9s ease-in-out infinite;
+  }
+  @keyframes smile {
+    0%, 80%, 100% { opacity: 0; }
+    20%, 60%      { opacity: 0.85; }
+  }
+
+  .face-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 16px 8px 12px;
+    border-radius: 999px;
+    background: oklch(from var(--porcelain) l c h / 0.85);
+    border: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 13px; letter-spacing: 0.12em;
+    color: var(--ink-2); text-transform: uppercase;
+    backdrop-filter: blur(8px);
+    font-weight: 550;
+  }
+  .face-label .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--moss); box-shadow: 0 0 0 3px oklch(0.56 0.058 158 / 0.2); }
+  .face-label strong { color: var(--ink); font-weight: 500; }
+
+  /* ─── Greeting block ─── */
+  .greet {
+    text-align: center;
+    margin-top: clamp(32px, 6vh, 56px);
+    transition: opacity .55s, transform .55s, font-size .35s;
+  }
+  .greet h1 {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(38px, 5.4vw, 58px);
+    line-height: 1.04; letter-spacing: -0.034em;
+    margin: 0 0 14px; color: var(--ink);
+    font-variation-settings: "opsz" 144;
+  }
+  .greet h1 em { font-style: italic; font-weight: 350; color: var(--lavender-deep); }
+  /* Readability: dropped italic for body (italic at modest size strains 50+ eyes),
+     bumped size, darkened color, more line-height */
+  .greet .when {
+    font-family: var(--serif); font-size: 19px; color: var(--ink-2);
+    margin: 0; max-width: 44ch; margin-left: auto; margin-right: auto;
+    line-height: 1.55;
+    font-weight: 420;
+  }
+
+  /* When we've moved past layer 1, greeting shrinks */
+  .canvas[data-layer="2"] .greet h1,
+  .canvas[data-layer="3"] .greet h1,
+  .canvas[data-layer="4"] .greet h1,
+  .canvas[data-layer="5"] .greet h1,
+  .canvas[data-layer="6"] .greet h1,
+  .canvas[data-layer="7"] .greet h1 { font-size: clamp(22px, 3vw, 28px); }
+  .canvas[data-layer="2"] .greet .when,
+  .canvas[data-layer="3"] .greet .when,
+  .canvas[data-layer="4"] .greet .when,
+  .canvas[data-layer="5"] .greet .when,
+  .canvas[data-layer="6"] .greet .when,
+  .canvas[data-layer="7"] .greet .when { display: none; }
+  .canvas[data-layer="2"] .face,
+  .canvas[data-layer="3"] .face,
+  .canvas[data-layer="4"] .face,
+  .canvas[data-layer="5"] .face,
+  .canvas[data-layer="6"] .face,
+  .canvas[data-layer="7"] .face { width: clamp(90px, 14vh, 120px); }
+
+  /* ─── Layered content (only one visible at a time) ─── */
+  .layer { display: none; animation: layerIn .6s cubic-bezier(.16,1,.3,1) both; }
+  .layer.is-active { display: block; }
+  @keyframes layerIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── Feelings (Layer 1) ─── */
+  .feelings {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    margin: clamp(36px, 6vh, 56px) 0 0;
+  }
+  .feeling {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 26px; /* 44px+ tap target · was 14/22 */
+    border-radius: 999px;
+    background: oklch(from var(--porcelain) l c h / 0.85);
+    border: 1.5px solid var(--line-2); /* stronger border for visibility */
+    backdrop-filter: blur(10px);
+    font-family: var(--sans);
+    font-size: 17px; color: var(--ink); /* was 15px */
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform .2s, background .25s, border-color .25s, color .25s;
+    min-height: 48px;
+  }
+  .feeling:hover { transform: translateY(-1px); background: var(--lavender-soft); border-color: oklch(0.86 0.04 290); }
+  .feeling .glyph { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--lavender-deep); }
+  .feeling:hover .glyph { color: var(--lavender-deep); }
+
+  /* Bottom escape hatch (always available, but quiet) */
+  .escape {
+    text-align: center;
+    margin-top: auto; padding-top: 60px;
+  }
+  .escape a {
+    font-family: var(--mono); font-size: 13px; /* was 10.5px */
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-2); /* was ink-4 (too faded) */
+    border-bottom: 1px dashed var(--line-2);
+    padding-bottom: 4px;
+    transition: color .2s, border-color .2s;
+    font-weight: 550;
+  }
+  .escape a:hover { color: var(--ink); border-color: var(--ink-2); }
+
+  /* ─── AI bubble (Layer 2+) ─── */
+  .ai-bubble {
+    text-align: center;
+    margin: clamp(24px, 4vh, 36px) auto 0;
+    max-width: 56ch;
+  }
+  .ai-bubble .who {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--lavender-deep);
+    margin-bottom: 12px; font-weight: 600;
+  }
+  .ai-bubble p {
+    font-family: var(--serif); font-weight: 420;
+    font-size: clamp(22px, 2.4vw, 28px);
+    line-height: 1.5; color: var(--ink);
+    margin: 0;
+    letter-spacing: -0.012em;
+  }
+  .ai-bubble p em { font-style: italic; color: var(--lavender-deep); font-weight: 450; }
+  .ai-bubble .who.doctor { color: var(--moss-deep); }
+  .ai-bubble .who.doctor + p em { color: var(--moss-deep); }
+
+  /* Options (Layer 2, 3, 4, 5) */
+  .options {
+    display: grid; gap: 10px;
+    max-width: 480px; margin: 28px auto 0;
+  }
+  .opt {
+    text-align: left;
+    padding: 20px 22px; /* was 16/18 — bigger tap target */
+    background: oklch(from var(--porcelain) l c h / 0.85);
+    border: 1.5px solid var(--line-2);
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: transform .18s, border-color .25s, background .25s;
+    display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+    min-height: 56px;
+  }
+  .opt:hover { transform: translateY(-1px); border-color: var(--lavender); background: var(--mist); }
+  .opt .label { font-family: var(--serif); font-size: 18px; color: var(--ink); font-weight: 420; letter-spacing: -0.01em; line-height: 1.4; }
+  .opt .meta { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-top: 6px; display: block; font-weight: 550; }
+  .opt .arrow { color: var(--ink-3); transition: transform .25s, color .25s; }
+  .opt:hover .arrow { transform: translateX(3px); color: var(--ink); }
+  .opt.quiet { background: transparent; border-color: var(--line-2); }
+  .opt.quiet .label { color: var(--ink-2); }
+
+  /* Back button (layer 2+) */
+  .back-row { display: flex; align-items: center; justify-content: center; margin-top: 20px; }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: transparent; border: 1px solid var(--line-2);
+    color: var(--ink-3);
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    cursor: pointer; transition: color .2s, border-color .2s, background .2s;
+  }
+  .back:hover { color: var(--ink); border-color: var(--ink-3); background: var(--mist); }
+
+  /* Single observation (Layer 3) */
+  .obs {
+    margin: 28px auto 0; max-width: 480px;
+    padding: 22px 26px;
+    background: var(--moss-soft);
+    border: 1px solid oklch(0.86 0.04 158);
+    border-radius: 18px;
+    text-align: center;
+  }
+  .obs .when { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--moss-deep); margin-bottom: 10px; font-weight: 600; }
+  .obs .what { font-family: var(--serif); font-size: 21px; line-height: 1.45; color: var(--ink); margin: 0; font-weight: 420; }
+  .obs .what em { font-style: italic; color: var(--moss-deep); font-weight: 450; }
+  .obs .sub { font-family: var(--serif); font-size: 16px; color: var(--ink-2); margin: 10px 0 0; line-height: 1.5; font-weight: 400; }
+
+  /* Sparkline (Layer 4) */
+  .spark-card {
+    margin: 28px auto 0; max-width: 480px;
+    padding: 22px 24px;
+    background: oklch(from var(--porcelain) l c h / 0.8);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    backdrop-filter: blur(8px);
+  }
+  .spark-card .row { display: flex; align-items: baseline; justify-content: space-between; }
+  .spark-card .name { font-family: var(--serif); font-size: 19px; letter-spacing: -0.012em; color: var(--ink); font-weight: 420; }
+  .spark-card .delta { font-family: var(--mono); font-size: 13px; color: var(--moss-deep); letter-spacing: 0.04em; font-weight: 600; }
+  .spark-card .meta { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin: 6px 0 16px; font-weight: 550; }
+  .spark { width: 100%; height: 64px; }
+  .spark-card .framing { font-family: var(--serif); font-size: 16px; color: var(--ink-2); margin: 14px 0 0; text-align: center; font-weight: 400; line-height: 1.5; }
+
+  /* Multiple sparklines (Layer 5) */
+  .spark-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 540px) { .spark-row { grid-template-columns: 1fr; } }
+
+  /* Full data drawer (Layer 6) */
+  .data-grid { display: grid; gap: 16px; margin: 28px auto 0; max-width: 680px; }
+  .data-card {
+    padding: 22px 24px;
+    background: oklch(from var(--porcelain) l c h / 0.8);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    backdrop-filter: blur(8px);
+  }
+  .data-card h3 { font-family: var(--serif); font-size: 21px; letter-spacing: -0.014em; margin: 0 0 14px; font-weight: 420; }
+  .data-card h3 em { font-style: italic; color: var(--lavender-deep); font-weight: 450; }
+  .data-card .sub { font-family: var(--serif); color: var(--ink-2); font-size: 16px; margin: -8px 0 16px; line-height: 1.5; font-weight: 400; }
+  .score-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; }
+  .score-num { font-family: var(--serif); font-weight: 300; font-size: 64px; line-height: 1; letter-spacing: -0.035em; color: var(--ink); font-variation-settings: "opsz" 144; }
+  .score-num .of { font-size: 18px; color: var(--ink-4); margin-left: 6px; }
+  .score-delta { font-family: var(--mono); font-size: 11px; color: var(--moss-deep); letter-spacing: 0.06em; margin-top: 6px; display: block; }
+  .arc { width: 90px; height: 90px; }
+  .arc .track { fill: none; stroke: var(--line-2); stroke-width: 6; }
+  .arc .fill  { fill: none; stroke: var(--moss); stroke-width: 6; stroke-linecap: round; }
+  .breakdown { margin-top: 14px; display: grid; gap: 4px; }
+  .br { display: grid; grid-template-columns: 1fr 36px; gap: 8px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: var(--ink-2); text-transform: uppercase; align-items: center; font-weight: 550; }
+  .br .track { height: 3px; background: var(--mist); border-radius: 999px; overflow: hidden; grid-column: 1 / -1; }
+  .br .fill { height: 100%; background: var(--moss); border-radius: 999px; }
+  .mem-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .mem-item { display: grid; grid-template-columns: 14px 1fr; gap: 12px; align-items: start; cursor: pointer; padding: 6px 8px 6px 0; border-radius: 8px; transition: background .2s; }
+  .mem-item:hover { background: var(--mist); }
+  .mem-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 8px; background: var(--moss); box-shadow: 0 0 0 4px var(--moss-soft); }
+  .mem-dot.clay { background: var(--clay); box-shadow: 0 0 0 4px var(--clay-soft); }
+  .mem-dot.lav  { background: var(--lavender); box-shadow: 0 0 0 4px var(--lavender-soft); }
+  .mem-dot.alert { background: var(--signal); box-shadow: 0 0 0 4px var(--signal-soft); }
+  .mem-when { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; margin-bottom: 4px; font-weight: 600; }
+  .mem-text { font-family: var(--serif); font-size: 17px; color: var(--ink); line-height: 1.5; font-weight: 420; }
+  .visit-when { font-family: var(--serif); font-size: 19px; letter-spacing: -0.014em; color: var(--ink); font-weight: 420; }
+  .visit-with { font-family: var(--serif); font-style: italic; color: var(--ink-3); font-size: 14.5px; margin-top: 4px; }
+  .visit-doc { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line-2); }
+  .doc-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--linen) url("photos/voss.png") center/cover; box-shadow: inset 0 0 0 1px var(--line); }
+  .adherence { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+  .ad-day { text-align: center; padding: 8px 4px; border-radius: 10px; background: var(--mist); }
+  .ad-day .d { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.1em; text-transform: uppercase; }
+  .ad-day .m { font-family: var(--serif); font-size: 17px; line-height: 1; margin-top: 4px; color: var(--moss-deep); }
+  .ad-day.late .m { color: var(--amber); }
+  .ad-day.today { background: var(--lavender-soft); }
+  .ad-day.today .m { color: var(--lavender-deep); }
+
+  /* Layer 7 — single memory entry detail (modal) */
+  .modal-scrim {
+    position: fixed; inset: 0; z-index: 60;
+    background: oklch(0.20 0.024 255 / 0.4);
+    backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center;
+    padding: 22px;
+  }
+  .modal-scrim[data-open="true"] { display: flex; animation: fadeIn .25s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    width: 100%; max-width: 480px;
+    background: var(--porcelain);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 50px 100px -30px oklch(0.20 0.04 255 / 0.5);
+    animation: modalUp .35s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes modalUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-head { display: flex; justify-content: space-between; align-items: start; gap: 18px; margin-bottom: 16px; }
+  .modal-head .eyebrow { color: var(--lavender-deep); }
+  .modal h3 { font-family: var(--serif); font-weight: 420; font-size: 22px; letter-spacing: -0.014em; margin: 6px 0 4px; }
+  .modal h3 em { font-style: italic; color: var(--lavender-deep); }
+  .modal .when { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; }
+  .modal .body { font-family: var(--serif); font-size: 15px; line-height: 1.55; color: var(--ink-2); margin: 16px 0; font-weight: 420; }
+  .modal .body em { font-style: italic; color: var(--ink); }
+  .modal .source { padding: 12px 14px; background: var(--mist); border-radius: 12px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.06em; display: flex; gap: 16px; flex-wrap: wrap; }
+  .modal .source strong { color: var(--ink-2); font-weight: 500; }
+
+  /* ─── Persistent rail ─── */
+  .rail-l, .rail-r {
+    position: fixed; bottom: 22px; z-index: 40;
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 9px 14px 9px 9px;
+    background: oklch(from var(--porcelain) l c h / 0.85);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 20px 50px -22px oklch(0.30 0.04 250 / 0.3);
+    cursor: pointer;
+    transition: transform .2s, background .2s;
+    font-size: 13px;
+  }
+  .rail-l:hover, .rail-r:hover { transform: translateY(-1px); }
+  .rail-l { left: 22px; bottom: 70px; } /* shifted up to clear the demo badge */
+  .rail-r { right: 22px; }
+  @media (max-width: 540px) {
+    .rail-l { left: 14px; bottom: 60px; padding: 7px 12px 7px 7px; }
+    .rail-r { right: 14px; bottom: 14px; padding: 7px 12px 7px 7px; }
+  }
+  .rail-l .num { font-family: var(--serif); font-size: 20px; letter-spacing: -0.018em; line-height: 1; }
+  .rail-l .meta strong { display: block; font-family: var(--serif); font-size: 12px; color: var(--ink); font-weight: 350; line-height: 1.1; }
+  .rail-l .meta small { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; color: var(--moss-deep); }
+  .rail-r .h-orb { width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%);
+    box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.5);
+  }
+  .rail-r .meta strong { display: block; font-family: var(--serif); font-size: 12.5px; color: var(--ink); font-weight: 350; line-height: 1.1; }
+  .rail-r .meta small { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
+
+  /* Chat FAB */
+  .fab {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 40;
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 11px 18px 11px 12px;
+    background: var(--ink); color: var(--porcelain);
+    border: none; border-radius: 999px;
+    cursor: pointer; font-family: var(--sans); font-size: 13.5px;
+    box-shadow: 0 1px 0 oklch(0.30 0.04 250 / 0.4), 0 26px 50px -22px oklch(0.20 0.04 255 / 0.55);
+    transition: transform .2s;
+  }
+  .fab:hover { transform: translateX(-50%) translateY(-2px); }
+  .fab .orb { width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%);
+  }
+
+  /* ─── HUMANITY OVERLAY ─── */
+  .h-scrim {
+    position: fixed; inset: 0; z-index: 55;
+    background: oklch(0.20 0.024 255 / 0.35);
+    backdrop-filter: blur(6px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .35s;
+  }
+  .h-scrim[data-open="true"] { opacity: 1; pointer-events: all; }
+  .h-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 56;
+    width: min(460px, 100vw);
+    background: var(--porcelain);
+    border-left: 1px solid var(--line);
+    box-shadow: -30px 0 80px -22px oklch(0.20 0.04 255 / 0.3);
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform .45s cubic-bezier(.2,1,.3,1);
+    display: flex; flex-direction: column;
+  }
+  .h-panel[data-open="true"] { transform: translateX(0); }
+  .h-head { padding: 28px 28px 22px; border-bottom: 1px solid var(--line); display: flex; gap: 18px; justify-content: space-between; align-items: start; }
+  .h-head h2 { font-family: var(--serif); font-weight: 300; font-size: 28px; line-height: 1.08; letter-spacing: -0.025em; margin: 8px 0 10px; color: var(--ink); font-variation-settings: "opsz" 144; }
+  .h-head h2 em { font-style: italic; color: var(--lavender-deep); }
+  .h-head p { font-family: var(--serif); font-style: italic; font-size: 14.5px; color: var(--ink-3); margin: 0; line-height: 1.55; max-width: 38ch; }
+  .h-close { background: transparent; border: none; color: var(--ink-3); cursor: pointer; padding: 4px; display: inline-flex; }
+  .h-close:hover { color: var(--ink); }
+  .h-body { padding: 24px 28px 32px; display: grid; gap: 16px; }
+
+  .h-opt {
+    text-align: left;
+    display: grid; grid-template-columns: 32px 1fr auto; gap: 16px; align-items: start;
+    padding: 18px 18px 18px 14px;
+    background: var(--porcelain);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform .18s, border-color .2s, background .25s;
+  }
+  .h-opt:hover { transform: translateY(-1px); border-color: var(--line-2); background: var(--mist); }
+  .h-opt.is-on {
+    background: linear-gradient(180deg, var(--lavender-soft), oklch(0.96 0.018 290 / 0.5));
+    border-color: var(--lavender);
+  }
+  .h-opt .n {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--mist); color: var(--ink-3);
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    flex-shrink: 0;
+  }
+  .h-opt.is-on .n { background: var(--lavender-deep); color: var(--porcelain); }
+  .h-opt .body strong { display: block; font-family: var(--serif); font-size: 20px; color: var(--ink); font-weight: 500; letter-spacing: -0.012em; }
+  .h-opt .body .cadence { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); margin: 8px 0 10px; font-weight: 600; }
+  .h-opt .body p { font-family: var(--serif); font-size: 16px; color: var(--ink-2); line-height: 1.55; margin: 0; font-weight: 420; }
+  .h-opt .body p em { font-style: italic; color: var(--lavender-deep); font-weight: 450; }
+  .h-opt .body .impact {
+    display: block;
+    margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-2);
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; color: var(--ink-2); text-transform: uppercase; font-weight: 550;
+  }
+  .h-opt .body .impact strong { display: inline; font-family: var(--mono); font-size: 11.5px; color: var(--ink); letter-spacing: 0.1em; font-weight: 700; }
+  .h-opt .pick { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; align-self: center; }
+  .h-opt.is-on .pick {
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--lavender-deep); color: var(--porcelain);
+  }
+
+  .h-gate {
+    padding: 14px 16px;
+    background: var(--amber-soft);
+    border: 1px solid oklch(0.86 0.06 75);
+    border-radius: 14px;
+    display: flex; gap: 12px; align-items: start;
+  }
+  .h-gate svg { color: var(--amber-deep); flex-shrink: 0; margin-top: 2px; }
+  .h-gate p { font-family: var(--serif); font-size: 16px; line-height: 1.55; color: var(--ink); margin: 0; font-weight: 420; }
+  .h-gate p strong { font-weight: 600; color: var(--amber-deep); }
+
+  .h-trace {
+    padding: 14px 16px;
+    background: var(--mist);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .h-trace .eyebrow { color: var(--ink-3); margin-bottom: 8px; display: block; }
+  .h-trace p { font-family: var(--serif); font-size: 15.5px; line-height: 1.55; color: var(--ink-2); margin: 0; font-weight: 420; }
+  .h-trace p em { font-style: italic; color: var(--ink); font-weight: 450; }
+
+  .h-history {
+    padding: 14px 16px;
+    background: oklch(from var(--porcelain) l c h / 0.5);
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+  }
+  .h-history .eyebrow { display: block; margin-bottom: 10px; }
+  .h-history ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .h-history li {
+    display: grid; grid-template-columns: auto 1fr;
+    gap: 12px; align-items: baseline;
+    font-family: var(--serif); font-size: 13.5px; color: var(--ink-2);
+  }
+  .h-history .ts { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; }
+  .h-history em { font-style: italic; color: var(--lavender-deep); }
+
+  /* ─── Chat panel (slide-up) ─── */
+  .chat-panel {
+    position: fixed; right: 22px; bottom: 90px; z-index: 50;
+    width: 380px; max-width: calc(100vw - 28px); max-height: 70vh;
+    background: oklch(from var(--porcelain) l c h / 0.97);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 30px 70px -22px oklch(0.20 0.04 255 / 0.45);
+    backdrop-filter: blur(20px);
+    display: none; flex-direction: column; overflow: hidden;
+  }
+  .chat-panel[data-open="true"] { display: flex; animation: slideUp .35s cubic-bezier(.2,1,.3,1); }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .chat-head { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
+  .chat-head .orb { width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%);
+    animation: breathe 4.6s ease-in-out infinite;
+  }
+  .chat-head .who { font-family: var(--serif); font-size: 14.5px; color: var(--ink); }
+  .chat-head .who small { display: block; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
+  .chat-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .chat-bubble { max-width: 90%; padding: 11px 14px; border-radius: 14px; font-family: var(--serif); font-size: 14.5px; line-height: 1.45; color: var(--ink); font-weight: 420; }
+  .chat-bubble.ai { background: var(--mist); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .chat-bubble.me { background: var(--lavender-deep); color: var(--porcelain); align-self: flex-end; border-bottom-right-radius: 6px; }
+  .chat-input { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); align-items: center; position: relative; }
+  .chat-input input { flex: 1; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--porcelain); font-family: var(--sans); font-size: 13px; color: var(--ink); outline: none; }
+  .chat-input button { padding: 8px 10px; background: var(--ink); color: var(--porcelain); border: none; border-radius: 999px; cursor: pointer; }
+  .chat-mic {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--lavender-soft); color: var(--lavender-deep);
+    border: 1px solid oklch(0.86 0.04 290);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    transition: transform .18s, background .25s;
+  }
+  .chat-mic:hover { transform: scale(1.05); }
+  .chat-mic .stop-i { display: none; }
+  .chat-mic[data-on="true"] { background: var(--signal); color: var(--porcelain); border-color: var(--signal); box-shadow: 0 0 0 4px oklch(0.56 0.13 25 / 0.25); animation: micPulse 1.4s ease-in-out infinite; }
+  .chat-mic[data-on="true"] .mic-i { display: none; }
+  .chat-mic[data-on="true"] .stop-i { display: block; }
+  @keyframes micPulse { 50% { box-shadow: 0 0 0 8px oklch(0.56 0.13 25 / 0.15); } }
+
+  /* Voice recording overlay */
+  .voice-overlay {
+    position: absolute;
+    left: 0; right: 0; bottom: 60px;
+    background: var(--porcelain);
+    border-top: 1px solid var(--line);
+    padding: 22px 20px;
+    display: none;
+    z-index: 5;
+  }
+  .voice-overlay[data-state="recording"],
+  .voice-overlay[data-state="transcribing"] { display: block; }
+  .voice-overlay .voice-idle,
+  .voice-overlay .voice-recording,
+  .voice-overlay .voice-transcribing { display: none; }
+  .voice-overlay[data-state="recording"] .voice-recording { display: block; text-align: center; }
+  .voice-overlay[data-state="transcribing"] .voice-transcribing { display: block; text-align: center; }
+  .voice-timer {
+    font-family: var(--serif); font-weight: 300;
+    font-size: 30px; line-height: 1; color: var(--signal);
+    letter-spacing: -0.02em; margin-bottom: 14px;
+    font-variation-settings: "opsz" 144;
+  }
+  .voice-wave {
+    display: inline-flex; align-items: center; gap: 3px;
+    height: 32px; margin-bottom: 14px;
+  }
+  .voice-wave span {
+    display: block; width: 3px; height: 6px;
+    background: var(--lavender-deep);
+    border-radius: 999px; transform-origin: center;
+    animation: vWave 1.1s ease-in-out infinite;
+  }
+  .voice-wave span:nth-child(3n)   { animation-delay: 0.08s; animation-duration: 0.9s; }
+  .voice-wave span:nth-child(3n+1) { animation-delay: 0.18s; animation-duration: 1.2s; }
+  .voice-wave span:nth-child(3n+2) { animation-delay: 0.04s; animation-duration: 1.3s; }
+  @keyframes vWave { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(3); } }
+  .voice-prompt strong {
+    display: block; font-family: var(--serif);
+    font-size: 16px; color: var(--ink); font-weight: 500; margin-bottom: 4px;
+  }
+  .voice-prompt span,
+  .voice-prompt em {
+    font-family: var(--serif); font-style: italic;
+    font-size: 13.5px; color: var(--ink-3); line-height: 1.4;
+  }
+  .voice-spinner {
+    width: 28px; height: 28px; margin: 0 auto 14px;
+    border: 3px solid var(--line);
+    border-top-color: var(--lavender);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .iconbtn-close { background: transparent; border: none; color: var(--ink-3); cursor: pointer; padding: 4px; display: inline-flex; }
+  .iconbtn-close:hover { color: var(--ink); }
+
+  /* Demo stamp — canonical bottom-left, dark pill, gold dot · audit trail */
+  .demo-stamp {
+    position: fixed; left: 22px; bottom: 22px; z-index: 25;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px 6px 10px; border-radius: 999px;
+    background: oklch(0.22 0.024 255 / 0.92);
+    color: oklch(0.94 0.012 240);
+    border: 1px solid oklch(0.32 0.03 250);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px -10px oklch(0.20 0.04 255 / 0.4);
+  }
+  .demo-stamp .gold-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 0 3px oklch(0.76 0.08 75 / 0.35);
+    animation: demoPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes demoPulse { 50% { opacity: 0.55; transform: scale(0.82); } }
+  @media (max-width: 540px) {
+    .demo-stamp { padding: 8px; }
+    .demo-stamp .demo-text { display: none; }
+  }
+
+  /* Mode-driven content visibility (humanity affects what shows) */
+  .canvas[data-mode="doctor_only"] .ai-only { display: none !important; }
+  .canvas[data-mode="ai_first"] .doctor-tag { display: none !important; }
+  /* Human-only · AI fully off · hide every Liamy artefact, show banner instead */
+  body.is-human-only .rail-l,
+  body.is-human-only .fab,
+  body.is-human-only .chat-panel,
+  .canvas[data-mode="human_only"] .layer { display: none !important; }
+  .canvas[data-mode="human_only"] #humanOnlyBanner { display: grid !important; }
+  body.is-human-only .rail-r .h-orb { background: oklch(0.85 0.012 245) !important; animation: none !important; }
+  body.is-human-only .rail-r { background: oklch(0.94 0.022 158 / 0.7) !important; border-color: oklch(0.78 0.05 158) !important; }
+  #humanOnlyBanner { display: none; }
+
+  /* ─── EU AI Act Art. 13 transparency footer ─── */
+  .ai-act {
+    margin-top: 16px; padding: 14px 16px;
+    background: oklch(from var(--mist) l c h / 0.6);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .ai-act .eyebrow { color: var(--lavender-deep); display: block; margin-bottom: 8px; }
+  .ai-act ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .ai-act li {
+    font-family: var(--serif); font-size: 16px; line-height: 1.55;
+    color: var(--ink-2); font-weight: 420;
+    position: relative; padding-left: 18px; margin: 0;
+  }
+  .ai-act li .g { position: absolute; left: 0; top: 6px; color: var(--moss); font-size: 12px; }
+  .ai-act li strong { font-family: var(--serif); font-weight: 600; font-style: normal; color: var(--ink); }
+
+  /* ─── What Liamy actually measures ─── */
+  .measures-card {
+    background: linear-gradient(180deg, oklch(0.97 0.014 290 / 0.6), oklch(from var(--porcelain) l c h / 0.7));
+    border-color: oklch(0.88 0.03 290);
+  }
+  .measures-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  @media (max-width: 540px) { .measures-grid { grid-template-columns: 1fr; } }
+  .measure {
+    display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start;
+    padding: 12px 14px;
+    background: var(--porcelain);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .measure .mz {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--lavender-soft); color: var(--lavender-deep);
+    font-family: var(--serif); font-size: 18px; font-style: italic; font-weight: 350;
+  }
+  .measure strong { display: block; font-family: var(--serif); font-size: 17px; color: var(--ink); font-weight: 500; letter-spacing: -0.01em; }
+  .measure span { display: block; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; color: var(--ink-2); text-transform: uppercase; margin-top: 6px; line-height: 1.5; font-weight: 550; }
+  .measures-foot {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 16px; padding: 14px 16px;
+    background: oklch(from var(--lavender-soft) l c h / 0.5);
+    border-radius: 12px;
+  }
+  @media (max-width: 540px) { .measures-foot { grid-template-columns: 1fr; gap: 12px; } }
+  .mf-stat { text-align: center; }
+  .mf-num {
+    font-family: var(--serif); font-weight: 300; font-size: 38px;
+    line-height: 1; color: var(--lavender-deep); letter-spacing: -0.028em;
+    font-variation-settings: "opsz" 144;
+  }
+  .mf-num .pct { font-size: 18px; color: var(--lavender); margin-left: 2px; }
+  .mf-lbl { font-family: var(--serif); font-size: 14.5px; color: var(--ink-2); margin-top: 8px; line-height: 1.5; font-weight: 400; }
+  .moat {
+    margin: 16px 0 0; padding: 18px 20px;
+    background: var(--moss-soft);
+    border-left: 4px solid var(--moss);
+    border-radius: 0 12px 12px 0;
+    font-family: var(--serif); font-size: 19px; line-height: 1.5; color: var(--ink); font-weight: 420;
+    text-align: center;
+  }
+  .moat em { font-style: italic; color: var(--moss-deep); font-weight: 450; }
+</style>
+</head>
+<body>
+
+<!-- ─── SLIM TOP BAR ─── -->
+<header class="topbar">
+  <a href="index.html" class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Liamy</span>
+  </a>
+  <div class="me">
+    <div class="me-avatar" aria-hidden="true"></div>
+    <span class="me-name">Margaret</span>
+  </div>
+</header>
+
+<div class="demo-stamp" aria-label="Demo data — synthetic patients, not for clinical use">
+  <span class="gold-dot" aria-hidden="true"></span>
+  <span class="demo-text">Demo data · synthetic patients · not for clinical use</span>
+</div>
+
+<!-- ─── CANVAS ─── -->
+<main class="canvas" id="canvas" data-layer="1" data-mode="hybrid">
+
+  <!-- ═══════ HUMAN-ONLY BANNER (shown only when AI is off) ═══════ -->
+  <section id="humanOnlyBanner" style="
+    display: none;
+    grid-template-columns: 1fr 1fr; gap: 18px;
+    margin: 24px max(22px, 4vw); padding: 32px;
+    background: oklch(from var(--moss-soft) l c h / 0.4);
+    border: 1px solid oklch(0.78 0.05 158); border-radius: 18px;
+    align-items: stretch;
+  ">
+    <div style="grid-column: 1 / -1; padding-bottom: 18px; border-bottom: 1px solid oklch(0.85 0.04 158);">
+      <div style="font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--moss-deep); font-weight: 700;">AI is off · Human-only mode · since today</div>
+      <h1 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 4vw, 40px); margin: 8px 0 4px; letter-spacing: -0.024em; color: var(--ink); font-variation-settings: 'opsz' 144;">Hello Margaret. <em style="color: var(--moss-deep); font-style: italic;">Just you and Dr. Voss.</em></h1>
+      <p style="font-family: var(--serif); font-size: 17px; color: var(--ink-2); margin: 6px 0 0; max-width: 60ch; font-weight: 420;">Liamy is fully off. Your wearable data is stored on your device but never read by AI. The only two things this screen does: <strong>send a message to Dr. Voss</strong>, or <strong>book time with her</strong>.</p>
+    </div>
+    <a href="#" style="display: flex; flex-direction: column; gap: 8px; padding: 22px 24px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: inherit;">
+      <span style="font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); font-weight: 700;">01 · Send a message</span>
+      <span style="font-family: var(--serif); font-size: 22px; font-weight: 400; color: var(--ink); font-variation-settings: 'opsz' 144;">Write to <em style="color: var(--moss-deep); font-style: italic;">Dr. Voss</em></span>
+      <span style="font-family: var(--serif); font-size: 14.5px; color: var(--ink-3); font-weight: 420;">Same-day reply window. No AI in between. No summary, no formatting &mdash; just your words and hers.</span>
+    </a>
+    <a href="#" style="display: flex; flex-direction: column; gap: 8px; padding: 22px 24px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: inherit;">
+      <span style="font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); font-weight: 700;">02 · Book time</span>
+      <span style="font-family: var(--serif); font-size: 22px; font-weight: 400; color: var(--ink); font-variation-settings: 'opsz' 144;">See Dr. Voss <em style="color: var(--moss-deep); font-style: italic;">in person or video</em></span>
+      <span style="font-family: var(--serif); font-size: 14.5px; color: var(--ink-3); font-weight: 420;">Next available: <strong>Thu 28 May · 09:40 CET</strong>. In-person Charit&eacute; or video — your pick.</span>
+    </a>
+    <div style="grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid oklch(0.85 0.04 158); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+      <span style="font-family: var(--serif); font-size: 14.5px; color: var(--ink-3); font-weight: 420;">Want Liamy back? <button onclick="openHumanity()" style="background: none; border: none; color: var(--lavender-deep); font: inherit; cursor: pointer; text-decoration: underline; padding: 0;">Change humanity mode →</button></span>
+      <span style="font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); font-weight: 600;">EU AI Act Art. 13 · this state logged · audit-visible</span>
+    </div>
+  </section>
+
+
+  <!-- The face -->
+  <div class="face-wrap">
+    <div class="face" aria-hidden="true">
+      <span class="face-ring"></span>
+      <span class="face-ring r2"></span>
+      <span class="face-body"></span>
+      <span class="eye left"></span>
+      <span class="eye right"></span>
+      <span class="face-smile"></span>
+    </div>
+    <div class="face-label">
+      <span class="dot"></span>
+      <span id="faceLabel"><strong>Liamy</strong> · with Dr. Voss</span>
+    </div>
+  </div>
+
+  <!-- Greeting · trimmed for minimum-necessary -->
+  <div class="greet">
+    <h1 id="greetH1">How are you today, <em>Margaret?</em></h1>
+    <p class="when" id="greetWhen" style="display: none;">It's a quiet Tuesday morning.</p>
+  </div>
+
+  <!-- ═══════════ LAYER 1 — feeling chips ═══════════ -->
+  <section class="layer is-active" data-layer="1">
+    <div class="feelings" id="feelings">
+      <button class="feeling" data-feel="good"><span class="glyph">✓</span> Quietly good</button>
+      <button class="feeling" data-feel="ok"><span class="glyph">~</span> Tired but okay</button>
+      <button class="feeling" data-feel="rough"><span class="glyph">!</span> Something feels off</button>
+      <button class="feeling" data-feel="listen"><span class="glyph">…</span> Just want to listen</button>
+      <button class="feeling" data-feel="improving"><span class="glyph">↗</span> What's improving?</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ LAYER 2 — Liamy responds, suggestions ═══════════ -->
+  <section class="layer" data-layer="2">
+    <div class="ai-bubble">
+      <div class="who" id="aiWho">Liamy</div>
+      <p id="aiLine">"Tired but okay" — okay. I noticed last night was <em>a little warm</em>. Where do you want to start?</p>
+    </div>
+    <div class="options" id="layer2Opts">
+      <button class="opt" onclick="goLayer(3, 'lastnight')">
+        <span><span class="label">Want to talk about last night?</span><span class="meta">Two flashes · short · 3 a.m.</span></span>
+        <span class="arrow">→</span>
+      </button>
+      <button class="opt" onclick="goLayer(3, 'watching')">
+        <span><span class="label">Want to know what I&apos;m learning?</span><span class="meta">Six things · so I can help you better</span></span>
+        <span class="arrow">→</span>
+      </button>
+      <button class="opt ai-only" onclick="goLayer(3, 'tonight')">
+        <span><span class="label">What can I do <em class="serif-i">tonight</em>?</span><span class="meta">One thing · five minutes</span></span>
+        <span class="arrow">→</span>
+      </button>
+      <button class="opt quiet" onclick="goLayer(1)">
+        <span class="label">Actually, just be here for a bit.</span>
+        <span class="arrow">←</span>
+      </button>
+    </div>
+    <div class="back-row"><button class="back" onclick="goLayer(1)">← Back</button></div>
+  </section>
+
+  <!-- ═══════════ LAYER 3 — single observation ═══════════ -->
+  <section class="layer" data-layer="3">
+    <div class="ai-bubble">
+      <div class="who">Liamy</div>
+      <p>Here's what your <em>night</em> looked like, in one breath.</p>
+    </div>
+    <div class="obs">
+      <div class="when">Last night · 2 wake-ups</div>
+      <p class="what">Two flashes — at <em>3:08</em> and <em>4:14</em>. Both short. You were back asleep in under a minute.</p>
+      <p class="sub">Mood 7 this morning. Energy 5. Actually steadier than Sunday.</p>
+    </div>
+    <div class="options">
+      <button class="opt" onclick="goLayer(4)">
+        <span><span class="label">Show me the pattern</span><span class="meta">Hot flashes · last 14 days</span></span>
+        <span class="arrow">→</span>
+      </button>
+      <button class="opt" onclick="goLayer(3, 'tonight')">
+        <span><span class="label">What can I do tonight?</span><span class="meta">One thing · cool bedroom</span></span>
+        <span class="arrow">→</span>
+      </button>
+    </div>
+    <div class="back-row"><button class="back" onclick="goLayer(2)">← Back</button></div>
+  </section>
+
+  <!-- ═══════════ LAYER 4 — one sparkline ═══════════ -->
+  <section class="layer" data-layer="4">
+    <div class="ai-bubble">
+      <div class="who">Liamy</div>
+      <p><em>Almost half as many</em> as a week ago. Want to see sleep alongside?</p>
+    </div>
+    <div class="spark-card">
+      <div class="row">
+        <span class="name">Hot flashes</span>
+        <span class="delta">−5 / day · 14 d</span>
+      </div>
+      <div class="meta">events / day · self-report + Oura corroboration</div>
+      <svg class="spark" viewBox="0 0 320 64" preserveAspectRatio="none">
+        <path d="M 0 10 L 22 16 L 44 6 L 66 4 L 88 22 L 110 28 L 132 28 L 154 36 L 176 38 L 198 42 L 220 44 L 242 44 L 264 48 L 286 44 L 308 46"
+          fill="none" stroke="oklch(0.63 0.075 35)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 0 10 L 22 16 L 44 6 L 66 4 L 88 22 L 110 28 L 132 28 L 154 36 L 176 38 L 198 42 L 220 44 L 242 44 L 264 48 L 286 44 L 308 46 L 320 64 L 0 64 Z"
+          fill="oklch(0.92 0.04 35 / 0.45)"/>
+      </svg>
+    </div>
+    <div class="options">
+      <button class="opt" onclick="goLayer(5)">
+        <span><span class="label">Yes — sleep too</span><span class="meta">Side by side</span></span>
+        <span class="arrow">→</span>
+      </button>
+    </div>
+    <div class="back-row"><button class="back" onclick="goLayer(3, 'lastnight')">← Back</button></div>
+  </section>
+
+  <!-- ═══════════ LAYER 5 — two sparklines ═══════════ -->
+  <section class="layer" data-layer="5">
+    <div class="ai-bubble">
+      <div class="who">Liamy</div>
+      <p>Your <em>sleep</em> is settling as the flashes thin out. They're related.</p>
+    </div>
+    <div class="spark-row">
+      <div class="spark-card">
+        <div class="row"><span class="name">Hot flashes</span><span class="delta">−5 / d</span></div>
+        <div class="meta">events / day</div>
+        <svg class="spark" viewBox="0 0 200 56" preserveAspectRatio="none">
+          <path d="M 0 8 L 14 14 L 28 4 L 42 0 L 56 22 L 70 28 L 84 28 L 98 36 L 112 38 L 126 42 L 140 44 L 154 44 L 168 48 L 184 44 L 200 46"
+            fill="none" stroke="oklch(0.63 0.075 35)" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="spark-card">
+        <div class="row"><span class="name">Sleep onset</span><span class="delta">−18 min</span></div>
+        <div class="meta">minutes to sleep</div>
+        <svg class="spark" viewBox="0 0 200 56" preserveAspectRatio="none">
+          <path d="M 0 12 L 14 6 L 28 18 L 42 0 L 56 30 L 70 22 L 84 28 L 98 32 L 112 36 L 126 38 L 140 42 L 154 44 L 168 46 L 184 48 L 200 50"
+            fill="none" stroke="oklch(0.56 0.058 158)" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+    <p style="text-align: center; font-family: var(--serif); font-style: italic; color: var(--ink-3); font-size: 14.5px; margin: 18px auto 0; max-width: 44ch;">
+      Flashes down, onset down. The patch is finding its rhythm.
+    </p>
+    <div class="options">
+      <button class="opt" onclick="goLayer(6)">
+        <span><span class="label">Show me everything</span><span class="meta">Wellness · memory · visit · meds</span></span>
+        <span class="arrow">→</span>
+      </button>
+    </div>
+    <div class="back-row"><button class="back" onclick="goLayer(4)">← Back</button></div>
+  </section>
+
+  <!-- ═══════════ LAYER 6 — full data ═══════════ -->
+  <section class="layer" data-layer="6">
+    <div class="ai-bubble">
+      <div class="who">Liamy</div>
+      <p>Everything I&apos;m learning about you, on one page. Tap any memory to <em>see why</em>.</p>
+    </div>
+    <div class="data-grid">
+      <!-- Wellness -->
+      <div class="data-card">
+        <h3>Wellness</h3>
+        <div class="score-row">
+          <div>
+            <div class="score-num">72<span class="of">/ 100</span></div>
+            <span class="score-delta">↑ +8 vs. last week</span>
+          </div>
+          <svg class="arc" viewBox="0 0 120 120">
+            <circle class="track" cx="60" cy="60" r="48"/>
+            <circle class="fill" cx="60" cy="60" r="48" stroke-dasharray="301.6" stroke-dashoffset="84" transform="rotate(-90 60 60)"/>
+          </svg>
+        </div>
+        <div class="breakdown">
+          <div class="br"><span>Symptom trajectory · 0.30</span><span>74</span></div>
+          <div class="track"><div class="fill" style="width: 74%;"></div></div>
+          <div class="br"><span>Biomarker deviation · 0.25</span><span>78</span></div>
+          <div class="track"><div class="fill" style="width: 78%;"></div></div>
+          <div class="br"><span>Engagement · 0.20</span><span>92</span></div>
+          <div class="track"><div class="fill" style="width: 92%;"></div></div>
+          <div class="br"><span>Lifestyle composite · 0.15</span><span>61</span></div>
+          <div class="track"><div class="fill" style="width: 61%;"></div></div>
+          <div class="br"><span>Memory trajectory · 0.10</span><span>70</span></div>
+          <div class="track"><div class="fill" style="width: 70%;"></div></div>
+        </div>
+
+        <!-- EU AI Act Art. 13 transparency footer -->
+        <div class="ai-act">
+          <span class="eyebrow">EU AI Act · Article 13 transparency</span>
+          <ul>
+            <li><span class="g">●</span> <strong>AI role disclosed</strong> — Liamy synthesizes; the human signs.</li>
+            <li><span class="g">●</span> <strong>Reasoning chain accessible</strong> — every weighted variable, sourced.</li>
+            <li><span class="g">●</span> <strong>Human-in-the-loop</strong> — Dr. Voss always available to override.</li>
+            <li><span class="g">●</span> <strong>Limitations disclosed</strong> — scores are guidance, not a diagnosis.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ─── What Liamy actually measures (plain language) ─── -->
+      <div class="data-card measures-card">
+        <h3>What I'm actually <em>measuring</em></h3>
+        <p class="sub">Plain words for the seven things I look at. The clinical names live on Dr. Voss's side.</p>
+        <div class="measures-grid">
+          <div class="measure"><span class="mz">♀</span><div><strong>Your hormones</strong><span>Estradiol · FSH · thyroid · stress axis</span></div></div>
+          <div class="measure"><span class="mz">♥</span><div><strong>Your heart's future</strong><span>ApoB · Lp(a) · insulin · CAC — not just cholesterol</span></div></div>
+          <div class="measure"><span class="mz">☾</span><div><strong>How you actually sleep</strong><span>Onset · efficiency · deep · REM · overnight HR</span></div></div>
+          <div class="measure"><span class="mz">⚡</span><div><strong>Body + mind, measured</strong><span>VO₂ max · grip · CANTAB cognition</span></div></div>
+          <div class="measure"><span class="mz">∼</span><div><strong>Quiet inflammation</strong><span>hs-CRP · homocysteine · ferritin · vitamin D</span></div></div>
+          <div class="measure"><span class="mz">|</span><div><strong>Your bones over time</strong><span>DXA · CTX · annual baseline · trend</span></div></div>
+          <div class="measure"><span class="mz">⊕</span><div><strong>How you tell us you're doing</strong><span>Mood · energy · symptoms · sleep self-report</span></div></div>
+        </div>
+        <div class="measures-foot">
+          <div class="mf-stat">
+            <div class="mf-num">51</div>
+            <div class="mf-lbl">numbers on file</div>
+          </div>
+          <div class="mf-stat">
+            <div class="mf-num">73<span class="pct">%</span></div>
+            <div class="mf-lbl">from your devices and labs</div>
+          </div>
+          <div class="mf-stat">
+            <div class="mf-num">27<span class="pct">%</span></div>
+            <div class="mf-lbl">from how you tell us you're doing</div>
+          </div>
+        </div>
+        <p class="moat">
+          I check these against the patterns of people who <em>feel great</em> —
+          not the patterns of people who are sick.
+        </p>
+      </div>
+
+      <!-- Visit -->
+      <div class="data-card doctor-tag">
+        <h3>Next visit</h3>
+        <div class="visit-when">Thursday, <em class="serif-i">May 28</em> · 2:40 PM</div>
+        <div class="visit-with">HRT titration · GSM check-in · 25 min</div>
+        <div class="visit-doc">
+          <span class="doc-avatar"></span>
+          <div>
+            <div style="font-family: var(--serif); font-size: 15px;">Dr. Anneli Voss</div>
+            <div style="font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase;">Menopause NP · 14 yrs</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rx -->
+      <div class="data-card">
+        <h3>Estradiol 0.05 mg patch</h3>
+        <div class="sub">Biweekly · same hip, opposite side · refill in 12 days</div>
+        <div class="adherence">
+          <div class="ad-day"><div class="d">Wed</div><div class="m">●</div></div>
+          <div class="ad-day"><div class="d">Thu</div><div class="m">●</div></div>
+          <div class="ad-day"><div class="d">Fri</div><div class="m">●</div></div>
+          <div class="ad-day late"><div class="d">Sat</div><div class="m">◐</div></div>
+          <div class="ad-day"><div class="d">Sun</div><div class="m">●</div></div>
+          <div class="ad-day"><div class="d">Mon</div><div class="m">●</div></div>
+          <div class="ad-day today"><div class="d">Today</div><div class="m">◇</div></div>
+        </div>
+      </div>
+
+      <!-- Memory timeline -->
+      <div class="data-card">
+        <h3>Memory <em>timeline</em></h3>
+        <p class="sub">Tap any entry to see why I kept it.</p>
+        <ul class="mem-list">
+          <li class="mem-item" onclick="openMem('m1')">
+            <span class="mem-dot clay"></span>
+            <div>
+              <div class="mem-when">Today · 7:42 AM</div>
+              <div class="mem-text">Two hot flashes overnight, mood 7, energy 5. Patch on schedule for tomorrow.</div>
+            </div>
+          </li>
+          <li class="mem-item" onclick="openMem('m2')">
+            <span class="mem-dot"></span>
+            <div>
+              <div class="mem-when">Yesterday · 9:18 PM</div>
+              <div class="mem-text">Sleep onset down 18 minutes over two weeks. Your patch is doing its job.</div>
+            </div>
+          </li>
+          <li class="mem-item doctor-tag" onclick="openMem('m3')">
+            <span class="mem-dot alert"></span>
+            <div>
+              <div class="mem-when">Mon · 11:04 AM</div>
+              <div class="mem-text">Tough cluster: 4 flashes in 2 hours. Dr. Voss saw it within nine minutes.</div>
+            </div>
+          </li>
+          <li class="mem-item" onclick="openMem('m4')">
+            <span class="mem-dot"></span>
+            <div>
+              <div class="mem-when">Sun · 6:30 AM</div>
+              <div class="mem-text">Resting HR dropped to 64 bpm — a recovery signal we love to see.</div>
+            </div>
+          </li>
+          <li class="mem-item" onclick="openMem('m5')">
+            <span class="mem-dot lav"></span>
+            <div>
+              <div class="mem-when">Fri, May 16</div>
+              <div class="mem-text">You said you felt "better grounded." Worth remembering on harder days.</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="back-row" style="margin-top: 28px;"><button class="back" onclick="goLayer(5)">← Back to the quieter view</button></div>
+  </section>
+
+  <!-- Always-visible escape hatch (subtle) -->
+  <div class="escape" id="escapeRow">
+    <a href="#" onclick="event.preventDefault(); goLayer(6);">or just show me everything →</a>
+  </div>
+
+</main>
+
+<!-- ═══════════ LAYER 7 · single memory modal ═══════════ -->
+<div class="modal-scrim" id="memScrim" data-open="false" onclick="if(event.target===this) closeMem()">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="eyebrow" id="memEyebrow">Memory</span>
+        <h3 id="memTitle">Two flashes overnight</h3>
+        <span class="when" id="memWhen">Today · 7:42 AM</span>
+      </div>
+      <button class="iconbtn-close" onclick="closeMem()" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="body" id="memBody">
+      You woke at <em>3:08 AM</em> and <em>4:14 AM</em>, both with skin-temp spikes of +0.6°F.
+      Heart rate climbed to 78 briefly, then settled. You logged "tired but okay" at 7:42.
+      I'm holding this as a low-impact night — not a setback. Three weeks ago a night like this
+      would've meant a full wake-up. It didn't.
+    </p>
+    <div class="source" id="memSource">
+      <span><strong>Source</strong> · Oura ring · skin-temp + HR</span>
+      <span><strong>Self-report</strong> · 7:42 AM</span>
+      <span><strong>Weight</strong> · 0.18 in trajectory</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ HUMANITY OVERLAY ═══════════ -->
+<div class="h-scrim" id="hScrim" data-open="false" onclick="closeHumanity()"></div>
+<aside class="h-panel" id="hPanel" data-open="false">
+  <div class="h-head">
+    <div>
+      <span class="eyebrow" style="color: var(--lavender-deep);">Your Liamy · presence</span>
+      <h2>Choose how <em>human</em> this feels.</h2>
+      <p>Four settings. Same medicine underneath. You can change this whenever it feels off &mdash; Liamy adjusts within the hour. <strong>And if you don&apos;t want any AI at all, that&apos;s a real option here.</strong></p>
+    </div>
+    <button class="h-close" onclick="closeHumanity()" aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="h-body">
+
+    <!-- Human-only · NEW · the AI-refusal lane -->
+    <button class="h-opt" data-mode="human_only" onclick="setMode('human_only')">
+      <span class="n">0</span>
+      <div class="body">
+        <strong>Human-only <span style="font-family: var(--mono); font-size: 10.5px; color: var(--moss-deep); background: var(--moss-soft); padding: 2px 8px; border-radius: 999px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; margin-left: 8px; vertical-align: 2px;">No AI</span></strong>
+        <div class="cadence">Async messaging &amp; appointments only · same-day reply window</div>
+        <p>Liamy is <em>off</em>. No reading, no listening, no formatting, no suggestions. Plain messaging with <em>Dr. Voss</em> and a calendar to book her time. Your wearable data is still <em>yours</em> &mdash; stored, never read by AI &mdash; and you can turn the assistant back on anytime.</p>
+        <span class="impact"><strong>You&apos;ll see</strong> · only Dr. Voss&apos;s words · no orb · no scores · book-an-appointment as the home screen</span>
+      </div>
+      <span class="pick">Pick</span>
+    </button>
+
+    <!-- Doctor-led -->
+    <button class="h-opt" data-mode="doctor_only" onclick="setMode('doctor_only')">
+      <span class="n">1</span>
+      <div class="body">
+        <strong>Doctor-led</strong>
+        <div class="cadence">Same-day async · 1 weekly check-in</div>
+        <p>Every reply you read is <em>Dr. Voss&apos;s</em>. Liamy is on quietly in the background: she reads your wearable signals, formats the doctor&apos;s words, and surfaces anything urgent &mdash; but she never speaks <em>to</em> you. The quietest mode. Slower, more deliberate.</p>
+        <span class="impact"><strong>You&apos;ll see</strong> · just her words · no AI suggestions · fewer notifications &nbsp;·&nbsp; <strong>AI is on, silently</strong></span>
+      </div>
+      <span class="pick">Pick</span>
+    </button>
+
+    <!-- Hybrid (default, selected) -->
+    <button class="h-opt is-on" data-mode="hybrid" onclick="setMode('hybrid')">
+      <span class="n">2</span>
+      <div class="body">
+        <strong>Hybrid</strong>
+        <div class="cadence">Continuous · co-signed · default</div>
+        <p>Liamy answers first and asks Dr. Voss when it matters. You always see <em>who's speaking</em>. Suggestions stay gentle — three at a time, never more.</p>
+        <span class="impact"><strong>You'll see</strong> · Liamy's voice + Dr. Voss highlights · three suggestions · soft data</span>
+      </div>
+      <span class="pick">Selected</span>
+    </button>
+
+    <!-- AI-first -->
+    <button class="h-opt" data-mode="ai_first" onclick="setMode('ai_first')">
+      <span class="n">3</span>
+      <div class="body">
+        <strong>AI-first</strong>
+        <div class="cadence">Continuous · clinician signs off async</div>
+        <p>Liamy responds anytime, day or night. <em>Dr. Voss</em> reviews everything in the background and steps in only when something genuinely changes. The most responsive mode.</p>
+        <span class="impact"><strong>You'll see</strong> · more proactive suggestions · faster answers · doctor-review footer</span>
+      </div>
+      <span class="pick">Pick</span>
+    </button>
+
+    <!-- Hard gate -->
+    <div class="h-gate">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+      <p><strong>Hard gate in every mode</strong> — diagnosis and prescribing always require a clinician's sign-off. No exceptions.</p>
+    </div>
+
+    <!-- AI Act trace -->
+    <div class="h-trace">
+      <span class="eyebrow">EU AI Act · Article 13 · transparency trace</span>
+      <p>Your humanity preference is <em>recorded with every automated decision</em> Liamy makes. Dr. Voss sees the setting before she replies. You can ask for the full reasoning chain anytime — tap any memory entry to see why I kept it.</p>
+    </div>
+
+    <!-- History -->
+    <div class="h-history">
+      <span class="eyebrow">Your humanity history</span>
+      <ul>
+        <li><span class="ts">Today</span><span><em>Hybrid</em> · since onboarding · default</span></li>
+        <li><span class="ts">Apr 18</span><span>You briefly tried <em>Doctor-led</em> — switched back after 2 days</span></li>
+        <li><span class="ts">Apr 12</span><span>Onboarding · started in <em>Hybrid</em></span></li>
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<!-- ─── PERSISTENT RAIL ─── -->
+<div class="rail-l" onclick="goLayer(6)" title="Wellness peek">
+  <span class="num">72</span>
+  <div class="meta">
+    <strong>Wellness</strong>
+    <small>+8 this week</small>
+  </div>
+</div>
+
+<button class="fab" id="chatFab" aria-label="Talk to Liamy">
+  <span class="orb"></span>
+  Just talk to Liamy
+</button>
+
+<div class="rail-r" id="humanityPill" onclick="openHumanity()" title="Change how human this feels">
+  <span class="h-orb" aria-hidden="true"></span>
+  <div class="meta">
+    <strong id="pillName">Hybrid</strong>
+    <small id="pillSub">tap to change</small>
+  </div>
+</div>
+
+<!-- ─── CHAT PANEL ─── -->
+<div class="chat-panel" id="chatPanel" data-open="false">
+  <div class="chat-head">
+    <span class="orb"></span>
+    <div class="who">Liamy <small>warm · always here</small></div>
+    <button class="iconbtn-close" style="margin-left: auto;" onclick="document.getElementById('chatPanel').dataset.open='false'" aria-label="Close">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="chat-bubble ai">Hi Margaret. I'm here. No need to start with anything — just say how you are.</div>
+    <div class="chat-bubble me">A bit tired. Last night was warm again.</div>
+    <div class="chat-bubble ai">I felt that on Oura — your skin temp was up half a degree. Two short flashes around 3 and 4. Both passed quickly though, which is new for you.</div>
+    <div class="chat-bubble ai">Want me to nudge your bedroom cool tonight? Or just leave it?</div>
+  </div>
+
+  <!-- Voice-recording overlay — slides over chat-input when mic is held -->
+  <div class="voice-overlay" id="voiceOverlay" data-state="idle">
+    <div class="voice-idle">
+      <div class="voice-prompt">
+        <strong>Talk to Liamy</strong>
+        <span>Press &amp; hold the mic — or tap to start recording</span>
+      </div>
+    </div>
+    <div class="voice-recording">
+      <div class="voice-timer" id="voiceTimer">0:00</div>
+      <div class="voice-wave" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="voice-prompt"><em>Listening… speak naturally. Liamy will transcribe + reply.</em></div>
+    </div>
+    <div class="voice-transcribing">
+      <div class="voice-spinner"></div>
+      <div class="voice-prompt"><em>Transcribing your note…</em></div>
+    </div>
+  </div>
+
+  <div class="chat-input" id="chatInputRow">
+    <button class="chat-mic" id="chatMic" onclick="toggleVoice()" aria-label="Record voice note" title="Tap to start voice note">
+      <svg class="mic-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10a7 7 0 0 1-14 0M12 19v3M8 22h8"/></svg>
+      <svg class="stop-i" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+    </button>
+    <input type="text" placeholder="Tap a chip above, or type…" />
+    <button aria-label="Send">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  // ═══════════ Layered navigation ═══════════
+  const canvas = document.getElementById('canvas');
+  const escapeRow = document.getElementById('escapeRow');
+
+  function goLayer(n, branch) {
+    canvas.dataset.layer = String(n);
+    document.querySelectorAll('.layer').forEach(l => {
+      l.classList.toggle('is-active', Number(l.dataset.layer) === n);
+    });
+    // Hide escape row when not on layer 1, redundant when on 6/7
+    escapeRow.style.display = (n === 1) ? '' : 'none';
+    // Layer 3 has two branches — could swap copy in future
+    if (n === 3 && branch === 'watching') {
+      document.querySelector('.layer[data-layer="3"] .obs .when').textContent = 'Six soft signals';
+      document.querySelector('.layer[data-layer="3"] .obs .what').innerHTML = 'Sleep is <em>settling</em>. Flashes thinning. Mood lifting. Steps still a bit low. Skin temp a touch elevated. Patch on schedule.';
+      document.querySelector('.layer[data-layer="3"] .obs .sub').textContent = 'Three are improving. Two are quiet. One I want to keep an eye on.';
+    } else if (n === 3 && branch === 'tonight') {
+      document.querySelector('.layer[data-layer="3"] .obs .when').textContent = 'Tonight · one tiny thing';
+      document.querySelector('.layer[data-layer="3"] .obs .what').innerHTML = 'Cool the room to <em>under 65°F</em> by 9 PM. Cotton layers, not synthetic.';
+      document.querySelector('.layer[data-layer="3"] .obs .sub').textContent = 'Your only quiet night last week was at your sister\'s — her guest room was 63.';
+    } else if (n === 3 && branch === 'lastnight') {
+      document.querySelector('.layer[data-layer="3"] .obs .when').textContent = 'Last night · 2 wake-ups';
+      document.querySelector('.layer[data-layer="3"] .obs .what').innerHTML = 'Two flashes — at <em>3:08</em> and <em>4:14</em>. Both short. You were back asleep in under a minute.';
+      document.querySelector('.layer[data-layer="3"] .obs .sub').textContent = 'Mood 7 this morning. Energy 5. Actually steadier than Sunday.';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Feeling chip → goes to layer 2 with appropriate AI line
+  document.querySelectorAll('.feeling').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const feel = btn.dataset.feel;
+      const lines = {
+        good:      'Quietly good — that\'s the right kind. Want to hear what your body said overnight, or skip it today?',
+        ok:        '"Tired but okay" — okay. I noticed last night was <em>a little warm</em>. Where do you want to start?',
+        rough:     'Off — okay. We can take it slowly. What\'s the loudest thing today?',
+        listen:    'Here. No interruptions. I\'ll just say what I noticed in three short sentences, and you decide.',
+        improving: 'A lot, actually. Sleep onset down. Flashes nearly halved. Mood lifting. Want to see one?',
+      };
+      document.getElementById('aiLine').innerHTML = lines[feel] || lines.ok;
+      goLayer(2);
+    });
+  });
+
+  // ═══════════ Memory modal (Layer 7) ═══════════
+  const memData = {
+    m1: { ey: 'Memory · today', t: 'Two flashes overnight', w: 'Today · 7:42 AM',
+      b: 'You woke at <em>3:08 AM</em> and <em>4:14 AM</em>, both with skin-temp spikes of +0.6°F. Heart rate climbed to 78 briefly, then settled. You logged "tired but okay" at 7:42. I\'m holding this as a low-impact night — not a setback. Three weeks ago a night like this would\'ve meant a full wake-up. It didn\'t.',
+      s: [['Source', 'Oura ring · skin-temp + HR'], ['Self-report', '7:42 AM'], ['Weight', '0.18 in trajectory']] },
+    m2: { ey: 'Memory · yesterday', t: 'Sleep onset improving', w: 'Yesterday · 9:18 PM',
+      b: 'Over the last 14 nights, your sleep onset dropped from <em>42 min</em> to <em>24 min</em>. The fastest decline came in the last 5 nights — coinciding with adherence holding above 90%. This is patch effect, not noise.',
+      s: [['Source', 'Oura nightly · 14-day rolling'], ['Confidence', 'High · n=14'], ['Weight', '0.32 in trajectory']] },
+    m3: { ey: 'Memory · escalation', t: 'Tough cluster · escalation', w: 'Mon · 11:04 AM',
+      b: '4 flashes in 2 hours, all with skin-temp >+0.8°F. I escalated to Dr. Voss at 11:04. She replied at 11:13 — <em>9 minutes</em>. Confirmed nothing alarming, asked to hold dose, observe through the week. This kind of cluster is on the watchlist.',
+      s: [['Source', 'Oura + self-report'], ['Routed to', 'Dr. Voss · 9 min reply'], ['Tier', '3 · 7-day clinical contact']] },
+    m4: { ey: 'Memory · sun', t: 'Resting HR signal', w: 'Sun · 6:30 AM',
+      b: 'Resting heart rate dropped to <em>64 bpm</em> — first time below 65 in three months. After consecutive nights of >7 h sleep. This is a recovery signal, not a one-off.',
+      s: [['Source', 'Oura nightly'], ['Baseline', '67 bpm · 90d'], ['Weight', '0.22 in trajectory']] },
+    m5: { ey: 'Memory · pinned', t: 'You said: "better grounded"', w: 'Fri, May 16',
+      b: 'You said "I feel better grounded" in a chat at 4:18 PM, after a walk. I pinned this — when things get harder, the trajectory remembers that this happened. It\'s not just numbers.',
+      s: [['Source', 'You · in chat'], ['Tag', 'Pinned · qualitative'], ['Surfaced on', 'Hard days · next 30d']] },
+  };
+
+  function openMem(id) {
+    const m = memData[id];
+    if (!m) return;
+    document.getElementById('memEyebrow').textContent = m.ey;
+    document.getElementById('memTitle').textContent = m.t;
+    document.getElementById('memWhen').textContent = m.w;
+    document.getElementById('memBody').innerHTML = m.b;
+    document.getElementById('memSource').innerHTML = m.s.map(([k, v]) => `<span><strong>${k}</strong> · ${v}</span>`).join('');
+    document.getElementById('memScrim').dataset.open = 'true';
+  }
+  function closeMem() { document.getElementById('memScrim').dataset.open = 'false'; }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMem(); closeHumanity(); }});
+
+  // ═══════════ Humanity overlay ═══════════
+  function openHumanity() { document.getElementById('hScrim').dataset.open = 'true'; document.getElementById('hPanel').dataset.open = 'true'; }
+  function closeHumanity() { document.getElementById('hScrim').dataset.open = 'false'; document.getElementById('hPanel').dataset.open = 'false'; }
+
+  const modeCopy = {
+    human_only: {
+      label: '<strong>Dr. Voss</strong> · no AI in the loop',
+      pillName: 'Human-only',
+      pillSub: 'AI is off · tap to change',
+      who: 'Dr. Voss',
+      whoClass: 'doctor',
+      greetLine: 'Margaret, this is Dr. Voss. Write when you want — I&apos;ll reply today.',
+      greetWhen: 'AI is off. Wearable data is stored but not read. You can switch back anytime.',
+    },
+    doctor_only: {
+      label: '<strong>Dr. Voss</strong> · routed through Liamy',
+      pillName: 'Doctor-led',
+      pillSub: 'tap to change',
+      who: 'Dr. Voss',
+      whoClass: 'doctor',
+      greetLine: 'Margaret, this is Dr. Voss. How is today?',
+      greetWhen: 'Liamy will format my reply within the hour. Take your time.',
+    },
+    hybrid: {
+      label: '<strong>Liamy</strong> · with Dr. Voss',
+      pillName: 'Hybrid',
+      pillSub: 'tap to change',
+      who: 'Liamy',
+      whoClass: '',
+      greetLine: 'How are you today, <em>Margaret?</em>',
+      greetWhen: 'It\'s a quiet Tuesday morning. Take your time — there\'s nothing to do here.',
+    },
+    ai_first: {
+      label: '<strong>Liamy</strong> · Dr. Voss reviewed yesterday',
+      pillName: 'AI-first',
+      pillSub: 'doctor signs off async',
+      who: 'Liamy',
+      whoClass: '',
+      greetLine: 'Morning, <em>Margaret.</em> I have three things for you.',
+      greetWhen: 'Dr. Voss reviewed your week yesterday at 4:18 PM. Nothing flagged.',
+    },
+  };
+
+  function setMode(mode) {
+    canvas.dataset.mode = mode;
+    document.body.classList.toggle('is-human-only', mode === 'human_only');
+    document.querySelectorAll('.h-opt').forEach(o => {
+      const on = o.dataset.mode === mode;
+      o.classList.toggle('is-on', on);
+      o.querySelector('.pick').textContent = on ? 'Selected' : 'Pick';
+    });
+    const m = modeCopy[mode];
+    const faceLabel = document.getElementById('faceLabel');
+    if (faceLabel) faceLabel.innerHTML = m.label;
+    document.getElementById('pillName').textContent = m.pillName;
+    document.getElementById('pillSub').textContent = m.pillSub;
+    const aiWho = document.getElementById('aiWho');
+    if (aiWho) { aiWho.textContent = m.who; aiWho.className = 'who ' + m.whoClass; }
+    // If we're on layer 1, update the greeting
+    if (canvas.dataset.layer === '1') {
+      const gh = document.getElementById('greetH1');
+      const gw = document.getElementById('greetWhen');
+      if (gh) gh.innerHTML = m.greetLine;
+      if (gw) gw.textContent = m.greetWhen;
+    }
+    // Human-only auto-closes the humanity overlay so user sees the new state immediately
+    if (mode === 'human_only') {
+      setTimeout(() => closeHumanity(), 250);
+    }
+  }
+
+  // Restore persisted humanity preference from onboarding (if any)
+  try {
+    const persisted = sessionStorage.getItem('liamy.mode');
+    if (persisted && ['human_only','doctor_only','hybrid','ai_first'].includes(persisted)) {
+      setMode(persisted);
+    }
+  } catch (e) {}
+
+  // Chat FAB
+  document.getElementById('chatFab').addEventListener('click', () => {
+    const p = document.getElementById('chatPanel');
+    p.dataset.open = p.dataset.open === 'true' ? 'false' : 'true';
+  });
+
+  // ═══════════ Voice note · simulated capture + transcription + reply ═══════════
+  // Tap mic → "recording" with live waveform · tap again → "transcribing" → bubble appears
+  // with the (mock) transcription · then Liamy replies referencing the content.
+  let voiceState = 'idle';
+  let voiceTimer = null;
+  let voiceSecs = 0;
+  const VOICE_LINES = [
+    {
+      patient: "I'm still waking up at 3 most nights. I tried opening the window but Frank got cold and woke up. We compromised on the fan instead.",
+      ai: "I heard that. The fan is a clean middle path — air movement drops perceived skin temp without lowering room temp. <em>Oura should pick it up tonight in the skin-temp delta.</em>"
+    },
+    {
+      patient: "I think the patch is making my left hip itch where I put it on Sunday. It's been four days. Is that normal?",
+      ai: "Some local irritation is normal at the patch site for 24–48 h. Four days in is worth a note. <em>Try the opposite hip on Wednesday's patch</em>, and if redness lasts more than two days I'll route this to Dr. Voss."
+    },
+    {
+      patient: "I had a really good day yesterday. I'm worried that if I say it out loud, I'll jinx it.",
+      ai: "Say it. The good days are evidence too — they show me which days are working. I'm pinning yesterday so we can ask what was different. <em>You're allowed to celebrate the wins.</em>"
+    },
+  ];
+  let voiceIdx = 0;
+
+  function toggleVoice() {
+    if (voiceState === 'idle') startVoice();
+    else if (voiceState === 'recording') stopVoice();
+  }
+
+  function startVoice() {
+    voiceState = 'recording';
+    voiceSecs = 0;
+    document.getElementById('voiceOverlay').dataset.state = 'recording';
+    document.getElementById('chatMic').dataset.on = 'true';
+    updateVoiceTimer();
+    voiceTimer = setInterval(() => {
+      voiceSecs += 1;
+      updateVoiceTimer();
+      // Auto-stop at 30 seconds (sanity guard)
+      if (voiceSecs >= 30) stopVoice();
+    }, 1000);
+  }
+
+  function updateVoiceTimer() {
+    const m = Math.floor(voiceSecs / 60);
+    const s = String(voiceSecs % 60).padStart(2, '0');
+    const el = document.getElementById('voiceTimer');
+    if (el) el.textContent = `${m}:${s}`;
+  }
+
+  function stopVoice() {
+    if (voiceTimer) { clearInterval(voiceTimer); voiceTimer = null; }
+    voiceState = 'transcribing';
+    document.getElementById('voiceOverlay').dataset.state = 'transcribing';
+    document.getElementById('chatMic').dataset.on = 'false';
+    // After 1.5 s, drop the bubble + AI reply
+    setTimeout(() => {
+      const line = VOICE_LINES[voiceIdx % VOICE_LINES.length];
+      voiceIdx++;
+      addVoiceBubble(line.patient);
+      // Liamy reply with brief delay
+      setTimeout(() => {
+        addAiReply(line.ai);
+        voiceState = 'idle';
+        document.getElementById('voiceOverlay').dataset.state = 'idle';
+      }, 1400);
+    }, 1500);
+  }
+
+  function addVoiceBubble(text) {
+    const body = document.getElementById('chatBody');
+    if (!body) return;
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble me';
+    bubble.innerHTML = `<span style="font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: oklch(0.92 0.03 290); text-transform: uppercase; display: block; margin-bottom: 4px; font-weight: 600;">🎙 Voice note · ${voiceSecs}s</span>${text}`;
+    body.appendChild(bubble);
+    body.scrollTop = body.scrollHeight;
+  }
+  function addAiReply(html) {
+    const body = document.getElementById('chatBody');
+    if (!body) return;
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble ai';
+    bubble.innerHTML = html;
+    body.appendChild(bubble);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  // ═══════════ LIAMY SCORE INTEGRITY GUARD ═══════════
+  // Locked weight vector (Decision 1 · 2026-05-26). Mutating any weight here
+  // — or any score-bar label in the DOM — without changing the spec is an
+  // intentional drift and this guard will throw before render.
+  (function assertLiamyWeights() {
+    const LOCKED = {
+      wellness: [
+        ['Symptom trajectory', 0.30],
+        ['Biomarker deviation', 0.25],
+        ['Engagement', 0.20],
+        ['Lifestyle composite', 0.15],
+        ['Memory trajectory', 0.10],
+      ],
+    };
+    const bars = Array.from(document.querySelectorAll('.breakdown .br'))
+      .map(b => {
+        const t = b.querySelector('span:first-child').textContent.trim();
+        const [label, w] = t.split('·').map(s => s.trim());
+        return [label, parseFloat(w)];
+      });
+    const expected = LOCKED.wellness;
+    let ok = bars.length === expected.length;
+    for (let i = 0; ok && i < expected.length; i++) {
+      if (bars[i][0] !== expected[i][0] || bars[i][1] !== expected[i][1]) ok = false;
+    }
+    const sum = bars.reduce((s, [, w]) => s + w, 0);
+    if (!ok || Math.abs(sum - 1.0) > 1e-9) {
+      const msg = `[LIAMY · SCORE GUARD] Wellness weight vector drift detected.\n  Found:    ${JSON.stringify(bars)}\n  Expected: ${JSON.stringify(expected)}\n  Sum:      ${sum}`;
+      console.error(msg);
+      throw new Error(msg);
+    }
+    console.log('[LIAMY · SCORE GUARD] Wellness weights locked · 0.30/0.25/0.20/0.15/0.10 · sum 1.0 ✓');
+  })();
+</script>
+
+<script src="assets/tour.js"></script>
+<script>
+  // ──────── Patient dashboard tour ────────
+  const DASHBOARD_TOUR = [
+    {
+      selector: '.face',
+      title: 'Meet <em>Liamy</em>',
+      body: "Your daily face. She breathes, blinks, sometimes smiles. The label below tells you who's speaking right now — Liamy, Dr. Voss, or both.",
+      placement: 'right',
+    },
+    {
+      selector: '.feelings',
+      title: 'Start with how you <em>feel</em>',
+      body: 'Five chips. No right answer, no scoring. Whatever you tap, Liamy says what she noticed — then suggests three gentle next steps.',
+      placement: 'top',
+    },
+    {
+      selector: '#humanityPill',
+      title: 'Three <em>humanity</em> modes',
+      body: 'Doctor-led · Hybrid · AI-first. The dial actually changes who speaks first and how often. Tap to read the full overlay.',
+      placement: 'left',
+      padding: 8,
+    },
+    {
+      selector: '.rail-l',
+      title: 'Your <em>Wellness</em> score',
+      body: 'Always here, bottom-left. 72 today, +8 this week. Tap to open the full breakdown with EU AI Act transparency footer.',
+      placement: 'top',
+      padding: 8,
+    },
+    {
+      selector: '#chatFab',
+      title: 'Or just <em>talk</em>',
+      body: 'A chat panel slides up with Liamy listening. The same Liamy that drafted everything else on this page.',
+      placement: 'top',
+      padding: 10,
+    },
+    {
+      selector: '.escape',
+      title: 'There\'s <em>seven layers</em> of depth here',
+      body: "Most of this page is hidden by design. Tap a feeling chip to walk through them one at a time — or click this link to jump straight to all the data.",
+      placement: 'top',
+    },
+  ];
+
+  function startDashboardTour() {
+    LiamyTour.start(DASHBOARD_TOUR, {
+      id: 'dashboard',
+      doneLabel: 'Explore →',
+    });
+  }
+  if (window.LiamyTourParam && LiamyTourParam() === 'patient' && !LiamyTour.wasCompleted('dashboard')) {
+    setTimeout(startDashboardTour, 800);
+  }
+  window.addEventListener('liamy-guide-me', startDashboardTour);
+</script>
+
+</body>
+</html>

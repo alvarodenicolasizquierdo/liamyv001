@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · Triage — tell me where it is, I'll show my work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tour.css">
+<style>
+  :root {
+    --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+    --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+    --ink: oklch(0.18 0.026 255); --ink-2: oklch(0.32 0.022 255); --ink-3: oklch(0.42 0.020 252); --ink-4: oklch(0.58 0.014 248);
+    --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+    --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+    --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+    --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+    --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75); --amber-deep: oklch(0.55 0.080 75);
+    --signal: oklch(0.56 0.13 25); --signal-soft: oklch(0.96 0.030 25); --signal-deep: oklch(0.40 0.13 25);
+    --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+    --max: 1200px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(58% 38% at 100% -6%, oklch(0.94 0.024 290 / 0.5), transparent 65%),
+      radial-gradient(46% 32% at -4% 100%, oklch(0.94 0.022 158 / 0.4), transparent 62%),
+      var(--porcelain);
+    color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6; font-weight: 420;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.03; mix-blend-mode: multiply; z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: var(--serif); font-weight: 400; }
+  .serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+
+  /* Top */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px max(22px, 3vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.85); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 5px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); animation: breathe 4.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: translateY(-2px) scale(1.07); } }
+  .brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.028em; }
+  .brand-sub { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+  .crumbs { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.12em; }
+
+  /* Shell */
+  .shell { max-width: var(--max); margin: 0 auto; padding: 36px max(22px, 3vw) 100px; position: relative; z-index: 2; }
+  .page-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: end; margin-bottom: 28px; }
+  @media (max-width: 940px) { .page-head { grid-template-columns: 1fr; gap: 20px; } }
+  .page-head h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 5vw, 56px); line-height: 1.0; letter-spacing: -0.028em; margin: 14px 0 0; font-variation-settings: "opsz" 144; }
+  .page-head h1 em { font-style: italic; color: var(--lavender-deep); }
+  .page-head .lede { font-family: var(--serif); font-size: 18px; line-height: 1.55; color: var(--ink-2); margin: 0; max-width: 56ch; font-weight: 420; }
+
+  /* Stepper */
+  .stepper {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px; background: var(--mist);
+    border: 1px solid var(--line); border-radius: 14px;
+    margin: 28px 0 22px; flex-wrap: wrap;
+  }
+  .step {
+    flex: 1; min-width: 130px;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border-radius: 10px;
+    background: transparent; border: none;
+    font-family: var(--sans); font-size: 13.5px; font-weight: 500;
+    color: var(--ink-3); cursor: pointer; transition: background .25s, color .25s;
+  }
+  .step:hover { color: var(--ink); }
+  .step.active { background: var(--porcelain); color: var(--ink); box-shadow: 0 1px 0 oklch(0.85 0.012 245 / 0.5), 0 6px 16px -10px oklch(0.20 0.04 250 / 0.3); }
+  .step.done { color: var(--moss-deep); }
+  .step .n {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--mist); color: var(--ink-3);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+  }
+  .step.active .n { background: var(--ink); color: var(--porcelain); }
+  .step.done .n { background: var(--moss); color: var(--porcelain); }
+
+  /* Canvas */
+  .canvas { background: oklch(from var(--porcelain) l c h / 0.85); border: 1px solid var(--line); border-radius: 24px; backdrop-filter: blur(8px); box-shadow: 0 1px 0 oklch(0.85 0.012 245 / 0.5), 0 30px 80px -40px oklch(0.20 0.04 255 / 0.25); overflow: hidden; }
+  .pane { display: none; padding: 36px max(28px, 4vw); animation: paneIn .45s cubic-bezier(.16,1,.3,1) both; }
+  .pane.is-active { display: block; }
+  @keyframes paneIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .pane h2 { font-family: var(--serif); font-weight: 320; font-size: clamp(28px, 3.4vw, 38px); letter-spacing: -0.024em; line-height: 1.1; margin: 0 0 10px; font-variation-settings: "opsz" 144; }
+  .pane h2 em { font-style: italic; color: var(--lavender-deep); }
+  .pane .lede { font-family: var(--serif); font-size: 17px; line-height: 1.55; color: var(--ink-2); margin: 0 0 28px; max-width: 56ch; font-weight: 420; }
+
+  /* Two-column phase layout · patient input + AI reasoning */
+  .phase-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 940px) { .phase-grid { grid-template-columns: 1fr; gap: 22px; } }
+
+  /* Symptom chips */
+  .clusters { display: grid; gap: 18px; }
+  .cluster { padding: 16px 18px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 14px; }
+  .cluster h4 { font-family: var(--serif); font-size: 17px; margin: 0 0 12px; font-weight: 500; letter-spacing: -0.012em; color: var(--ink); }
+  .cluster-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sym-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 999px;
+    background: var(--porcelain); border: 1.5px solid var(--line-2);
+    font-family: var(--sans); font-size: 14.5px; font-weight: 500;
+    color: var(--ink); cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .sym-chip:hover { background: var(--mist); }
+  .sym-chip.is-on {
+    background: var(--lavender-deep); color: var(--porcelain);
+    border-color: var(--lavender-deep);
+  }
+  .sym-chip .check {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: transparent; border: 1.5px solid currentColor;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; flex-shrink: 0;
+  }
+  .sym-chip.is-on .check { background: var(--porcelain); color: var(--lavender-deep); border-color: var(--porcelain); }
+
+  /* Context fields */
+  .context-grid { display: grid; gap: 16px; }
+  .field { display: grid; gap: 8px; }
+  .field label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+  .field input, .field select, .field textarea {
+    padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line-2);
+    background: var(--porcelain); font-family: var(--sans); font-size: 16px; color: var(--ink);
+    outline: none; transition: border-color .2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--lavender); }
+
+  /* AI reasoning panel */
+  .reasoning-panel {
+    background: linear-gradient(180deg, oklch(0.97 0.014 290 / 0.6), oklch(from var(--porcelain) l c h / 0.7));
+    border: 1px solid oklch(0.88 0.03 290); border-radius: 18px;
+    padding: 22px 24px;
+    position: sticky; top: 90px;
+  }
+  .rp-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .rp-orb {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.92 0.045 285) 55%, oklch(0.72 0.07 290) 100%);
+    animation: breathe 4.6s ease-in-out infinite;
+  }
+  .rp-head h3 {
+    font-family: var(--serif); font-size: 18px; font-weight: 500;
+    margin: 0; letter-spacing: -0.012em;
+  }
+  .rp-head h3 em { font-style: italic; color: var(--lavender-deep); }
+  .rp-body { display: grid; gap: 14px; }
+  .rp-claim {
+    padding: 12px 14px; background: var(--porcelain);
+    border: 1px solid var(--line); border-radius: 12px;
+    font-family: var(--serif); font-size: 14.5px; line-height: 1.5;
+    color: var(--ink); font-weight: 420;
+  }
+  .rp-claim em { font-style: italic; color: var(--lavender-deep); font-weight: 450; }
+  .rp-claim .tag-row {
+    display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .epi-tag {
+    display: inline-flex; padding: 2px 8px; border-radius: 6px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; font-weight: 700;
+  }
+  .epi-tag.gg  { background: var(--moss-soft); color: var(--moss-deep); }
+  .epi-tag.ceg { background: var(--lavender-soft); color: var(--lavender-deep); }
+  .epi-tag.rfp { background: var(--amber-soft); color: var(--amber-deep); }
+  .epi-tag.spc { background: var(--clay-soft); color: var(--clay-deep); }
+  .epi-tag.ome { background: var(--mist); color: var(--ink-3); }
+  .epi-tag.guideline {
+    background: oklch(0.96 0.014 240); color: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .rp-empty {
+    padding: 18px; text-align: center;
+    font-family: var(--serif); font-style: italic; font-size: 14.5px;
+    color: var(--ink-3); line-height: 1.55;
+  }
+
+  /* Activation card */
+  .activation-card {
+    margin-top: 28px;
+    padding: 28px 30px;
+    background: linear-gradient(180deg, var(--lavender-soft), oklch(0.96 0.018 290 / 0.5));
+    border: 2px solid var(--lavender);
+    border-radius: 20px;
+  }
+  .activation-card .eyebrow { color: var(--lavender-deep); margin-bottom: 8px; display: block; }
+  .activation-card h3 {
+    font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 38px);
+    letter-spacing: -0.024em; line-height: 1.1; margin: 0 0 14px;
+    font-variation-settings: "opsz" 144;
+  }
+  .activation-card h3 em { font-style: italic; color: var(--lavender-deep); }
+  .activation-card .ac-summary {
+    font-family: var(--serif); font-size: 17px; line-height: 1.55;
+    color: var(--ink); margin: 0 0 18px; font-weight: 420;
+  }
+  .activation-rule {
+    background: var(--porcelain); border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px 18px; margin: 14px 0;
+  }
+  .activation-rule .rule-head {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-2); font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .activation-rule ul {
+    list-style: none; padding: 0; margin: 0;
+    display: grid; gap: 8px;
+  }
+  .activation-rule li {
+    font-family: var(--serif); font-size: 15px; line-height: 1.5;
+    color: var(--ink-2); padding-left: 22px; position: relative; font-weight: 420;
+  }
+  .activation-rule li.met::before {
+    content: "✓"; position: absolute; left: 0; top: 1px;
+    color: var(--moss); font-weight: 700; font-family: var(--sans);
+    width: 16px; height: 16px;
+  }
+  .activation-rule li.unmet::before {
+    content: "○"; position: absolute; left: 0; top: 1px;
+    color: var(--ink-4); font-weight: 700; font-family: var(--sans);
+    width: 16px; height: 16px;
+  }
+
+  /* Panel table */
+  .panel-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--porcelain); margin-top: 18px; }
+  .panel-table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 14.5px; min-width: 640px; }
+  .panel-table th {
+    text-align: left; padding: 12px 14px; font-family: var(--mono);
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-3); background: oklch(from var(--mist) l c h / 0.5);
+    border-bottom: 1px solid var(--line); font-weight: 600;
+  }
+  .panel-table td {
+    padding: 12px 14px; border-bottom: 1px solid var(--line);
+    color: var(--ink); line-height: 1.45;
+  }
+  .panel-table tbody tr:last-child td { border-bottom: none; }
+  .panel-table .core { background: oklch(from var(--moss-soft) l c h / 0.3); }
+  .panel-table .conditional { background: oklch(from var(--amber-soft) l c h / 0.25); }
+  .panel-table td.name { font-family: var(--serif); font-size: 15.5px; font-weight: 500; }
+  .panel-table td.range { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); font-weight: 550; }
+  .panel-table td.lane {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-3); font-weight: 600;
+  }
+  .panel-totals {
+    margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  @media (max-width: 740px) { .panel-totals { grid-template-columns: 1fr; } }
+  .panel-total {
+    padding: 14px 18px; background: var(--porcelain);
+    border: 1px solid var(--line); border-radius: 12px;
+  }
+  .panel-total .label { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+  .panel-total .v { font-family: var(--serif); font-weight: 300; font-size: 28px; line-height: 1; color: var(--ink); margin-top: 6px; letter-spacing: -0.022em; font-variation-settings: "opsz" 144; }
+  .panel-total .v em { color: var(--moss-deep); font-style: italic; }
+
+  /* Memory graph node grid */
+  .nodes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+  @media (max-width: 740px) { .nodes-grid { grid-template-columns: 1fr; } }
+  .node-tile {
+    padding: 16px 18px; background: var(--porcelain);
+    border: 1.5px dashed var(--lavender); border-radius: 12px;
+  }
+  .node-tile .nt-type {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--lavender-deep); font-weight: 600;
+  }
+  .node-tile .nt-name {
+    font-family: var(--serif); font-size: 16px; font-weight: 500;
+    color: var(--ink); margin-top: 4px; letter-spacing: -0.012em;
+  }
+  .node-tile .nt-props {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-2);
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-2);
+    line-height: 1.55; font-weight: 550;
+  }
+
+  /* Footer + nav */
+  .canvas-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px max(28px, 4vw); border-top: 1px solid var(--line);
+    background: oklch(from var(--porcelain) l c h / 0.5);
+    flex-wrap: wrap; gap: 14px;
+  }
+  .progress { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+  .progress-bar { width: 180px; height: 4px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--lavender); border-radius: 999px; transition: width .5s cubic-bezier(.2,1,.3,1); }
+  .controls { display: flex; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px; border-radius: 999px;
+    border: 1.5px solid var(--line-2); background: var(--porcelain); color: var(--ink);
+    cursor: pointer; font-family: var(--sans); font-size: 14.5px; font-weight: 500;
+    transition: transform .18s, background .2s;
+  }
+  .btn:hover { transform: translateY(-1px); background: var(--mist); }
+  .btn.primary {
+    background: var(--ink); color: var(--porcelain); border-color: var(--ink);
+    box-shadow: 0 1px 0 oklch(0.30 0.04 250 / 0.4), 0 14px 30px -16px oklch(0.20 0.04 255 / 0.55);
+  }
+  .btn.primary:hover { background: oklch(from var(--ink) calc(l + 0.04) c h); }
+  .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+  /* Trust strip */
+  .trust-strip {
+    margin-top: 28px; padding: 22px 26px;
+    background: oklch(from var(--ink) l c h / 0.94); color: var(--porcelain);
+    border-radius: 18px;
+  }
+  .trust-strip .eyebrow { color: oklch(0.78 0.06 290); display: block; margin-bottom: 10px; }
+  .trust-strip p {
+    font-family: var(--serif); font-size: 16px; line-height: 1.55;
+    color: oklch(0.92 0.012 240); margin: 0; font-weight: 420;
+  }
+  .trust-strip em { color: oklch(0.86 0.06 290); font-style: italic; }
+  .trust-strip strong { font-weight: 500; color: oklch(0.96 0.012 240); }
+
+  /* Demo stamp */
+  .demo-stamp { position: fixed; left: 22px; bottom: 22px; z-index: 25; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: oklch(0.22 0.024 255 / 0.92); color: oklch(0.94 0.012 240); border: 1px solid oklch(0.32 0.03 250); font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; pointer-events: none; backdrop-filter: blur(10px); box-shadow: 0 10px 30px -10px oklch(0.20 0.04 255 / 0.4); }
+  .demo-stamp .gold-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px oklch(0.76 0.08 75 / 0.35); animation: demoPulse 2.4s ease-in-out infinite; }
+  @keyframes demoPulse { 50% { opacity: 0.55; transform: scale(0.82); } }
+  @media (max-width: 540px) { .demo-stamp .demo-text { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html" class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Liamy<span class="brand-sub">symptom triage</span></span>
+  </a>
+  <nav class="crumbs"><a href="index.html">portal</a> · patient · <strong style="color: var(--ink);">triage</strong></nav>
+</header>
+
+<main class="shell">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">First conversation · before any clinician sees you</div>
+      <h1>Tell me where it is.<br/>I'll <em>show my work.</em></h1>
+    </div>
+    <p class="lede">
+      Five short steps. Each one, Liamy says <em class="serif-i">what she heard</em>, <em class="serif-i">what she's inferring</em>, and <em class="serif-i">why</em> — with the named guideline cited. Nothing is decided alone. You see the reasoning chain in real time. <em>EU AI Act Article 13, made tangible.</em>
+    </p>
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper" id="triageStepper">
+    <button class="step active" data-step="1"><span class="n">1</span>Symptoms</button>
+    <button class="step" data-step="2"><span class="n">2</span>Context</button>
+    <button class="step" data-step="3"><span class="n">3</span>What I'm inferring</button>
+    <button class="step" data-step="4"><span class="n">4</span>Recommended panel</button>
+    <button class="step" data-step="5"><span class="n">5</span>What happens next</button>
+  </div>
+
+  <div class="canvas">
+
+    <!-- ═══════════ PHASE 1 · SYMPTOMS ═══════════ -->
+    <section class="pane is-active" data-pane="1">
+      <div class="eyebrow">Step 1 of 5 · Symptoms</div>
+      <h2>What&apos;s been <em>happening</em>?</h2>
+      <p class="lede">Tap anything that&apos;s been true for you in the last few months. There&apos;s no right number &mdash; some, none, all. Liamy listens to what you pick <em>and</em> what you don&apos;t.</p>
+
+      <!-- Skip-to-doctor escape · for patients who don't want AI triage -->
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; margin: 14px 0 18px; background: oklch(from var(--moss-soft) l c h / 0.35); border: 1px solid oklch(0.82 0.04 158); border-radius: 12px;">
+        <span style="font-size: 18px; line-height: 1;">↩</span>
+        <span style="font-family: var(--serif); font-size: 15px; color: var(--ink-2); font-weight: 420; flex: 1; min-width: 240px;">
+          Prefer to skip the AI triage? <strong>Go straight to a doctor &mdash; no chips, no questions.</strong>
+        </span>
+        <a href="dashboard.html#book" onclick="try{sessionStorage.setItem('liamy.mode','human_only');}catch(e){}" style="padding: 9px 16px; background: var(--moss-deep); color: var(--porcelain); border-radius: 999px; font-family: var(--sans); font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap;">
+          Book Dr. Voss directly →
+        </a>
+      </div>
+
+      <div class="phase-grid">
+        <div class="clusters">
+          <div class="cluster">
+            <h4>Sleep & body temperature</h4>
+            <div class="cluster-chips" data-cluster="vms">
+              <button class="sym-chip" data-sym="hot_flashes"><span class="check"></span>Hot flashes during the day</button>
+              <button class="sym-chip is-on" data-sym="night_sweats"><span class="check">✓</span>Night sweats · waking up warm</button>
+              <button class="sym-chip is-on" data-sym="sleep_fragmentation"><span class="check">✓</span>Waking around 2–4 a.m.</button>
+              <button class="sym-chip" data-sym="onset_insomnia"><span class="check"></span>Hard to fall asleep</button>
+              <button class="sym-chip is-on" data-sym="cycle_irregular"><span class="check">✓</span>Cycles getting shorter or irregular</button>
+            </div>
+          </div>
+
+          <div class="cluster">
+            <h4>Mood & cognition</h4>
+            <div class="cluster-chips" data-cluster="mood">
+              <button class="sym-chip is-on" data-sym="mood_lability"><span class="check">✓</span>Mood swings, more than usual</button>
+              <button class="sym-chip" data-sym="anxiety_new"><span class="check"></span>New or worsening anxiety</button>
+              <button class="sym-chip is-on" data-sym="brain_fog"><span class="check">✓</span>"Brain fog" — losing words mid-sentence</button>
+              <button class="sym-chip" data-sym="energy_crash"><span class="check"></span>Afternoon energy crash</button>
+            </div>
+          </div>
+
+          <div class="cluster">
+            <h4>Body composition & joints</h4>
+            <div class="cluster-chips" data-cluster="body">
+              <button class="sym-chip" data-sym="weight_gain"><span class="check"></span>Weight gain · esp. waist</button>
+              <button class="sym-chip is-on" data-sym="joint_stiffness"><span class="check">✓</span>Joint stiffness, morning</button>
+              <button class="sym-chip" data-sym="muscle_loss"><span class="check"></span>Less strength than I used to have</button>
+            </div>
+          </div>
+
+          <div class="cluster">
+            <h4>Intimacy</h4>
+            <div class="cluster-chips" data-cluster="gsm">
+              <button class="sym-chip" data-sym="libido_decline"><span class="check"></span>Lower libido</button>
+              <button class="sym-chip" data-sym="vag_dryness"><span class="check"></span>Vaginal dryness or discomfort</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI reasoning column -->
+        <aside class="reasoning-panel">
+          <div class="rp-head">
+            <span class="rp-orb"></span>
+            <h3>What I'm <em>hearing</em>, so far</h3>
+          </div>
+          <div class="rp-body" id="phase1Reasoning">
+            <div class="rp-claim">
+              You've checked <em>5 symptoms</em> so far. The pattern is leaning toward a <em>perimenopausal cluster</em> — the vasomotor signs (night sweats, 2–4 a.m. waking) and the mood-cognition signs (mood lability, brain fog) are arriving together. Three months of this is a real signal, not a bad week.
+              <div class="tag-row">
+                <span class="epi-tag gg">GG</span>
+                <span class="epi-tag guideline">NAMS 2022</span>
+                <span class="epi-tag guideline">BMS 2020</span>
+              </div>
+            </div>
+            <div class="rp-claim">
+              <em>Two things you didn't pick</em> matter too: no hot flashes during the day, no onset insomnia. That helps me — the night-side dominance is more typical of the <em>early</em> transition, when oestrogen is still spiking and crashing rather than steadily low.
+              <div class="tag-row">
+                <span class="epi-tag ceg">CEG</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ═══════════ PHASE 2 · CONTEXT ═══════════ -->
+    <section class="pane" data-pane="2">
+      <div class="eyebrow">Step 2 of 5 · Context</div>
+      <h2>A few things <em>about you</em>.</h2>
+      <p class="lede">These change which panel I'd recommend. None of them are gates — just inputs.</p>
+
+      <div class="phase-grid">
+        <div class="context-grid">
+          <div class="field">
+            <label>Age</label>
+            <input type="number" value="49" min="35" max="80" />
+          </div>
+          <div class="field">
+            <label>Family history · what runs in your family</label>
+            <select multiple style="min-height: 110px;">
+              <option selected>Maternal osteoporosis</option>
+              <option selected>Paternal heart attack &lt; 65</option>
+              <option>Breast cancer (1st degree)</option>
+              <option>Type 2 diabetes</option>
+              <option>Early menopause &lt; 45</option>
+              <option>Thyroid disorders</option>
+              <option>None of these</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Cycles · what's happening now</label>
+            <select>
+              <option>Still regular</option>
+              <option selected>Getting shorter (28 → 22 d)</option>
+              <option>Getting longer / skipping months</option>
+              <option>Stopped &gt; 12 months ago</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Anything else I should know · in your own words</label>
+            <textarea rows="3" placeholder="e.g. I'm scared of needles, I take care of my mother, I'm vegetarian, …">My husband keeps the bedroom warm. I'm careful about sleep because my mother had insomnia for years.</textarea>
+          </div>
+        </div>
+
+        <aside class="reasoning-panel">
+          <div class="rp-head">
+            <span class="rp-orb"></span>
+            <h3>How that <em>shifts</em> things</h3>
+          </div>
+          <div class="rp-body">
+            <div class="rp-claim">
+              Age 49 + shortening cycles puts you in <em>the textbook activation window</em> for the perimenopausal sub-protocol (40–58 with cycle change). Not a guess — a defined activation rule. You'll see it on the next step.
+              <div class="tag-row">
+                <span class="epi-tag gg">GG</span>
+                <span class="epi-tag guideline">NAMS 2022 §3</span>
+              </div>
+            </div>
+            <div class="rp-claim">
+              Maternal osteoporosis raises the priority on bone-health markers (DXA at baseline, CTX in 6 months if on HRT). Paternal early heart attack raises the priority on <em>ApoB and Lp(a)</em> — the cardiac markers most predictive of your own 10-year risk.
+              <div class="tag-row">
+                <span class="epi-tag gg">GG</span>
+                <span class="epi-tag guideline">ESC/EAS 2019</span>
+              </div>
+            </div>
+            <div class="rp-claim">
+              I'll quietly remember the bedroom-temperature note and the family detail about your mother. Both will show up later as <em>context</em> — Liamy doesn't just store symptoms, she stores the story.
+              <div class="tag-row">
+                <span class="epi-tag ceg">CEG</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ═══════════ PHASE 3 · ACTIVATION ═══════════ -->
+    <section class="pane" data-pane="3">
+      <div class="eyebrow">Step 3 of 5 · Sub-protocol activation</div>
+      <h2>This is <em>what I'm inferring</em> — and why.</h2>
+      <p class="lede">Liamy doesn't guess. She runs your answers against named activation rules. If you don't meet one, the protocol doesn't activate — and you see exactly which condition wasn't met.</p>
+
+      <div class="activation-card">
+        <span class="eyebrow">Activation result</span>
+        <h3>Female perimenopausal sub-protocol · <em>active</em></h3>
+        <p class="ac-summary">
+          All three activation conditions are met. The panel I'm about to recommend, the cadence I'll set, and the trigger thresholds I'll watch all come from this single decision — visible here, not hidden.
+        </p>
+
+        <div class="activation-rule">
+          <div class="rule-head">Rule · perimenopausal sub-protocol (Dr. M · §3.1 · Trigger A)</div>
+          <ul>
+            <li class="met">Woman aged 40–58 · <strong style="color: var(--moss-deep);">✓ you're 49</strong></li>
+            <li class="met">≥ 2 symptoms from the perimenopausal cluster · <strong style="color: var(--moss-deep);">✓ you picked 5: night sweats, 2–4 a.m. waking, cycle change, mood lability, brain fog</strong></li>
+            <li class="met">No competing primary diagnosis · <strong style="color: var(--moss-deep);">✓ thyroid not flagged, no current depression treatment, no acute stressor</strong></li>
+          </ul>
+        </div>
+
+        <p class="ac-summary">
+          What I considered and <em>ruled out:</em> the male andropause sub-protocol (sex), cardiometabolic-first (no metabolic complaint dominant), and "ambiguous / parallel panels" (your symptom cluster is clear enough for a single sub-protocol). I'm showing you the alternatives I didn't pick because that's how transparency actually works.
+        </p>
+
+        <div class="rp-body" style="grid-template-columns: 1fr 1fr 1fr; display: grid; gap: 10px;">
+          <div class="rp-claim" style="font-size: 13.5px;">
+            <strong>Considered:</strong> Male andropause sub-protocol
+            <div style="margin-top: 6px; color: var(--ink-3); font-style: italic;">Not applicable — sex.</div>
+            <div class="tag-row"><span class="epi-tag rfp">RFP</span></div>
+          </div>
+          <div class="rp-claim" style="font-size: 13.5px;">
+            <strong>Considered:</strong> Cardiometabolic-first
+            <div style="margin-top: 6px; color: var(--ink-3); font-style: italic;">Hormone signals dominate. Cardiometabolic panel still gets ordered as standard within the peri protocol.</div>
+            <div class="tag-row"><span class="epi-tag ceg">CEG</span></div>
+          </div>
+          <div class="rp-claim" style="font-size: 13.5px;">
+            <strong>Considered:</strong> Parallel-panel deferred selection
+            <div style="margin-top: 6px; color: var(--ink-3); font-style: italic;">Your cluster is clear enough not to need two parallel panels at first visit.</div>
+            <div class="tag-row"><span class="epi-tag ceg">CEG</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px;">
+        <div class="rp-claim">
+          <strong>Epistemic tag legend</strong> — every clinical claim on this platform carries one. <strong>GG</strong> = guideline-grounded, cite-able. <strong>CEG</strong> = clinical-experience-grounded, defensible but not in a guideline. <strong>RFP</strong> = reasoned from first principles. <strong>SPC</strong> = speculative, review-by-date attached. <strong>OME</strong> = outside my expertise, flagged for human review.
+          <div class="tag-row" style="margin-top: 10px;">
+            <span class="epi-tag gg">GG</span>
+            <span class="epi-tag ceg">CEG</span>
+            <span class="epi-tag rfp">RFP</span>
+            <span class="epi-tag spc">SPC</span>
+            <span class="epi-tag ome">OME</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ PHASE 4 · PANEL ═══════════ -->
+    <section class="pane" data-pane="4">
+      <div class="eyebrow">Step 4 of 5 · Recommended panel</div>
+      <h2>The first visit · <em>core</em> + <em>add-on</em>.</h2>
+      <p class="lede">Two layers. The <strong style="color: var(--moss-deep); font-style: italic;">core 12 tests</strong> are non-negotiable for this sub-protocol. The <strong style="color: var(--amber-deep); font-style: italic;">5 add-ons</strong> are triggered by your specific context (family history, symptoms you picked). Every test shows what's optimal and what's just "in range."</p>
+
+      <div class="panel-table-wrap">
+        <table class="panel-table">
+          <thead>
+            <tr>
+              <th>Test</th>
+              <th>Why it's ordered</th>
+              <th>Optimal range</th>
+              <th>Lane</th>
+              <th>~ Cost (€)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="core">
+              <td class="name">FSH</td>
+              <td>Trajectory marker, not diagnostic on its own</td>
+              <td class="range">variable in transition</td>
+              <td class="lane">core</td>
+              <td>€8–15</td>
+            </tr>
+            <tr class="core">
+              <td class="name">Estradiol (E2)</td>
+              <td>Symptom correlation · cycle phase</td>
+              <td class="range">50–500 pmol/L · cyclic</td>
+              <td class="lane">core</td>
+              <td>€10–18</td>
+            </tr>
+            <tr class="core">
+              <td class="name">TSH + free T4 + TPO antibodies</td>
+              <td>Thyroid mimics menopause · autoimmune risk rises midlife</td>
+              <td class="range">TSH 1.0–2.5 mIU/L</td>
+              <td class="lane">core</td>
+              <td>€25–40</td>
+            </tr>
+            <tr class="core">
+              <td class="name">Lipid panel + ApoB</td>
+              <td>ESC/EAS 2019 risk · ApoB more predictive than LDL-C in this transition</td>
+              <td class="range">ApoB &lt; 0.9 g/L</td>
+              <td class="lane">core</td>
+              <td>€15–30</td>
+            </tr>
+            <tr class="core">
+              <td class="name">Lp(a)</td>
+              <td>Once-in-lifetime · paternal heart history makes this priority</td>
+              <td class="range">&lt; 30 mg/dL</td>
+              <td class="lane">core</td>
+              <td>€25–40</td>
+            </tr>
+            <tr class="core">
+              <td class="name">HbA1c + fasting insulin → HOMA-IR</td>
+              <td>Early insulin resistance · precedes glucose rise by years</td>
+              <td class="range">HbA1c &lt; 5.4% · HOMA-IR &lt; 1.5</td>
+              <td class="lane">core</td>
+              <td>€20–30</td>
+            </tr>
+            <tr class="core">
+              <td class="name">hs-CRP</td>
+              <td>Residual inflammatory risk</td>
+              <td class="range">&lt; 1.0 mg/L</td>
+              <td class="lane">core</td>
+              <td>€8–12</td>
+            </tr>
+            <tr class="core">
+              <td class="name">25-OH vitamin D</td>
+              <td>Bone · mood · immune · depleted at high latitude</td>
+              <td class="range">75–125 nmol/L</td>
+              <td class="lane">core</td>
+              <td>€15–25</td>
+            </tr>
+            <tr class="core">
+              <td class="name">Ferritin + B12 + folate</td>
+              <td>Heavy bleeding common in transition</td>
+              <td class="range">Ferritin 50–150 µg/L</td>
+              <td class="lane">core</td>
+              <td>€25–40</td>
+            </tr>
+            <tr class="core">
+              <td class="name">Total T + SHBG → free T</td>
+              <td>Libido · energy · sarcopenia</td>
+              <td class="range">free T 1.0–2.5 pg/mL</td>
+              <td class="lane">core</td>
+              <td>€20–35</td>
+            </tr>
+            <tr class="core">
+              <td class="name">CBC · creatinine · ALT · AST · GGT</td>
+              <td>Baseline safety</td>
+              <td class="range">standard</td>
+              <td class="lane">core</td>
+              <td>€10–15</td>
+            </tr>
+            <tr class="core">
+              <td class="name">7-day home BP log</td>
+              <td>Single-clinic BP unreliable in this age band</td>
+              <td class="range">mean awake &lt; 130/80</td>
+              <td class="lane">core</td>
+              <td>€0 if you have a cuff</td>
+            </tr>
+            <tr class="conditional">
+              <td class="name">DXA hip + spine</td>
+              <td><em>Triggered by maternal osteoporosis</em></td>
+              <td class="range">T-score &gt; −1.0</td>
+              <td class="lane">add-on</td>
+              <td>€60–100</td>
+            </tr>
+            <tr class="conditional">
+              <td class="name">CTX (bone resorption)</td>
+              <td><em>Triggered by maternal osteoporosis · bone-loss baseline</em></td>
+              <td class="range">premenopausal lower tertile</td>
+              <td class="lane">add-on</td>
+              <td>€25–40</td>
+            </tr>
+            <tr class="conditional">
+              <td class="name">AMH</td>
+              <td><em>Triggered by cycle shortening · ovarian-reserve baseline</em></td>
+              <td class="range">age-stratified</td>
+              <td class="lane">add-on</td>
+              <td>€40–60</td>
+            </tr>
+            <tr class="conditional">
+              <td class="name">Progesterone (mid-luteal)</td>
+              <td><em>Triggered by cycle change · ovulation confirmation</em></td>
+              <td class="range">&gt; 25 nmol/L mid-luteal</td>
+              <td class="lane">add-on</td>
+              <td>€8–15</td>
+            </tr>
+            <tr class="conditional">
+              <td class="name">24-h ambulatory BP</td>
+              <td><em>Triggered by paternal cardiac history</em></td>
+              <td class="range">mean awake &lt; 130/80</td>
+              <td class="lane">add-on</td>
+              <td>€60–120</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-totals">
+        <div class="panel-total">
+          <div class="label">Core panel</div>
+          <div class="v"><em>12 tests</em></div>
+          <div class="mono" style="color: var(--ink-3); margin-top: 4px;">~ €175 self-pay · €0 if covered</div>
+        </div>
+        <div class="panel-total">
+          <div class="label">Add-ons triggered by your context</div>
+          <div class="v">5 tests</div>
+          <div class="mono" style="color: var(--ink-3); margin-top: 4px;">~ €195 additional</div>
+        </div>
+        <div class="panel-total">
+          <div class="label">Total first-visit budget</div>
+          <div class="v">€370</div>
+          <div class="mono" style="color: var(--ink-3); margin-top: 4px;">Cap to <em style="color: var(--moss-deep);">€200</em> drops to 8 core tests · 80% of clinical picture</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px;">
+        <div class="rp-claim">
+          <strong>Why "optimal" is tighter than "in range":</strong> the population reference range includes people with subclinical dysfunction. The optimal range comes from longevity-medicine literature — what people who <em>feel great</em> actually run. Both are visible above so you can see the gap.
+          <div class="tag-row">
+            <span class="epi-tag ceg">CEG</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ PHASE 5 · WHAT HAPPENS NEXT ═══════════ -->
+    <section class="pane" data-pane="5">
+      <div class="eyebrow">Step 5 of 5 · What happens with your answers</div>
+      <h2>The <em>encoding</em>, made visible.</h2>
+      <p class="lede">Your answers don't go into a form. They become structured nodes in a Memory Graph — the same graph that drives every later decision. Below is exactly what gets created.</p>
+
+      <h3 style="font-family: var(--serif); font-weight: 500; font-size: 19px; letter-spacing: -0.012em; margin: 24px 0 8px;">Nodes created from this conversation</h3>
+      <div class="nodes-grid">
+        <div class="node-tile">
+          <div class="nt-type">SymptomEntry × 5</div>
+          <div class="nt-name">night_sweats · cycle_irregular · mood_lability · brain_fog · sleep_fragmentation</div>
+          <div class="nt-props">source: triage<br/>logged_at: now<br/>self_report: true<br/>severity: not_asked</div>
+        </div>
+        <div class="node-tile">
+          <div class="nt-type">SubProtocol</div>
+          <div class="nt-name">Female perimenopausal panel (45–55)</div>
+          <div class="nt-props">activation: Rule A · 3 of 3 conditions<br/>activated_at: now<br/>can_change: clinician override</div>
+        </div>
+        <div class="node-tile">
+          <div class="nt-type">PanelDefinition</div>
+          <div class="nt-name">12 core + 5 add-on tests</div>
+          <div class="nt-props">core: locked by sub-protocol<br/>addon: triggered by family hx<br/>cadence: 6 mo · then adapt</div>
+        </div>
+        <div class="node-tile">
+          <div class="nt-type">EpistemicTag × 9</div>
+          <div class="nt-name">GG: 4 · CEG: 4 · RFP: 1</div>
+          <div class="nt-props">every claim Liamy made<br/>cite: NAMS 2022 · BMS 2020 · ESC/EAS 2019<br/>review_by: not applicable</div>
+        </div>
+        <div class="node-tile">
+          <div class="nt-type">ContextNote × 2</div>
+          <div class="nt-name">"Frank keeps bedroom warm" · "mother had insomnia"</div>
+          <div class="nt-props">type: qualitative<br/>surfaced_to: clinician memory snap<br/>pinned: never goes stale</div>
+        </div>
+        <div class="node-tile">
+          <div class="nt-type">EscalationTrigger × 0</div>
+          <div class="nt-name">No red flags detected</div>
+          <div class="nt-props">checked: chest pain · syncope · severe headache · suicidal ideation · DVT signs<br/>result: none present</div>
+        </div>
+      </div>
+
+      <h3 style="font-family: var(--serif); font-weight: 500; font-size: 19px; letter-spacing: -0.012em; margin: 28px 0 8px;">What happens in the next 7 days</h3>
+      <div class="rp-body">
+        <div class="rp-claim">
+          <strong>Tomorrow:</strong> Your panel order goes to <em>Labor Berlin</em> (or the lab partner in your country — DocMorris and Coop Vitality are the alternatives). You'll get a kit by post or pick a draw appointment. Self-pay: ~€175 for core, ~€370 with add-ons. We'll show you the price before you commit.
+          <div class="tag-row"><span class="epi-tag gg">GG</span><span class="epi-tag guideline">ISO 15189 partners</span></div>
+        </div>
+        <div class="rp-claim">
+          <strong>Within 14 days:</strong> Results land in your dashboard. Liamy interprets each one against your <em>optimal range</em>, not just the lab default. You see the reasoning chain on every interpretation — same epistemic tags, same cite-able guidelines.
+          <div class="tag-row"><span class="epi-tag gg">GG</span></div>
+        </div>
+        <div class="rp-claim">
+          <strong>Within 21 days:</strong> Dr. Voss reviews everything, walks through the panel with you in a 25-min video visit, and either co-signs Liamy's interpretation or marks her own. <em>Diagnosis and prescribing always require her — the hard gate is never bypassable.</em>
+          <div class="tag-row"><span class="epi-tag gg">GG</span><span class="epi-tag guideline">MDR Class IIb · MDCG 2019-11 Rule 11</span></div>
+        </div>
+        <div class="rp-claim">
+          <strong>Then:</strong> The continuous-care thread starts. Three message tiers — Immediate · Medium · Low — each with its own SLA. You can see what's in that thread today by going to <a href="between-visits.html" style="color: var(--lavender-deep); text-decoration: underline;">/between-visits</a>.
+          <div class="tag-row"><span class="epi-tag ceg">CEG</span></div>
+        </div>
+      </div>
+
+      <div class="trust-strip">
+        <span class="eyebrow">The promise · everyday better</span>
+        <p>
+          We don't ask if we can <em>read</em>. We don't guess if we can <em>measure</em>. We don't assume if we can <em>ask</em>. And we never hide <strong>why</strong>. Every claim you've seen on this page has a tag and a citation. Every claim in your record from this day forward will too. <em>That's the moat — and it belongs to you, not us.</em>
+        </p>
+      </div>
+    </section>
+
+    <!-- Foot controls -->
+    <div class="canvas-foot">
+      <div class="progress">
+        <span id="progressLabel">Step 1 of 5</span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 20%;"></div></div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="btnBack" disabled onclick="goPhase(currentPhase - 1)">← Back</button>
+        <button class="btn primary" id="btnNext" onclick="goPhase(currentPhase + 1)">Continue →</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="demo-stamp" aria-label="Demo data — synthetic patients, not for clinical use">
+  <span class="gold-dot" aria-hidden="true"></span>
+  <span class="demo-text">Demo data · synthetic patients · not for clinical use</span>
+</div>
+
+<script src="assets/tour.js"></script>
+<script>
+  // Phase navigation
+  let currentPhase = 1; const total = 5;
+  function goPhase(p) {
+    if (p < 1 || p > total) return;
+    currentPhase = p;
+    document.querySelectorAll('.pane').forEach(el => el.classList.toggle('is-active', Number(el.dataset.pane) === p));
+    document.querySelectorAll('.step').forEach(s => {
+      const n = Number(s.dataset.step);
+      s.classList.toggle('active', n === p);
+      s.classList.toggle('done', n < p);
+    });
+    document.getElementById('btnBack').disabled = p === 1;
+    const next = document.getElementById('btnNext');
+    if (p === total) {
+      next.textContent = 'Open my dashboard →';
+      next.onclick = () => location.href = 'dashboard.html';
+    } else {
+      next.textContent = 'Continue →';
+      next.onclick = () => goPhase(currentPhase + 1);
+    }
+    document.getElementById('progressLabel').textContent = `Step ${p} of ${total}`;
+    document.getElementById('progressFill').style.width = (p / total * 100) + '%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('.step').forEach(s => s.addEventListener('click', () => goPhase(Number(s.dataset.step))));
+
+  // Symptom chip toggling — updates the live reasoning text count
+  document.querySelectorAll('.sym-chip').forEach(c => {
+    c.addEventListener('click', () => {
+      c.classList.toggle('is-on');
+      c.querySelector('.check').textContent = c.classList.contains('is-on') ? '✓' : '';
+      updateReasoningCount();
+    });
+  });
+  function updateReasoningCount() {
+    const onCount = document.querySelectorAll('.sym-chip.is-on').length;
+    const claims = document.querySelectorAll('#phase1Reasoning .rp-claim');
+    if (claims[0]) {
+      const em = claims[0].querySelector('em');
+      // Update the count in the first <em> of the first claim
+      const html = claims[0].innerHTML;
+      claims[0].innerHTML = html.replace(/checked <em>\d+ symptoms<\/em>/, `checked <em>${onCount} symptoms</em>`);
+    }
+  }
+
+  goPhase(1);
+</script>
+
+</body>
+</html>

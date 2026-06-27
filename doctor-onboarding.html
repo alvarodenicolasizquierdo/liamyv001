@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · Clinician sign-on</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tour.css">
+<style>
+  :root {
+    --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+    --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+    --ink: oklch(0.205 0.024 255); --ink-2: oklch(0.38 0.020 255); --ink-3: oklch(0.56 0.015 250); --ink-4: oklch(0.70 0.010 245);
+    --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+    --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+    --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+    --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+    --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75);
+    --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+    --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(50% 35% at 90% -6%, oklch(0.94 0.022 158 / 0.55), transparent 65%),
+      radial-gradient(46% 32% at -4% 100%, oklch(0.92 0.022 290 / 0.45), transparent 60%),
+      var(--porcelain);
+    color: var(--ink); font-family: var(--sans); font-size: 14.5px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.035; mix-blend-mode: multiply; z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: var(--serif); font-weight: 350; letter-spacing: -0.018em; }
+  .serif-i { font-family: var(--serif); font-style: italic; font-weight: 350; }
+  .mono { font-family: var(--mono); }
+  .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  ::selection { background: var(--moss-soft); }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 22px max(22px, 4vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.7); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 5px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); animation: breathe 4.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: translateY(-2px) scale(1.07); } }
+  .brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.028em; }
+  .brand-sub { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+  .crumbs { font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.12em; }
+  .crumbs a:hover { color: var(--ink); }
+
+  /* Stepper */
+  .stepper { max-width: var(--max); margin: 28px auto 0; padding: 0 max(22px, 4vw); display: flex; align-items: center; gap: 8px; position: relative; z-index: 2; }
+  .step { flex: 1; display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 14px; background: oklch(from var(--porcelain) l c h / 0.55); border: 1px solid var(--line); cursor: pointer; transition: background .2s, border-color .2s; }
+  .step:hover { background: var(--mist); }
+  .step.active { background: var(--ink); color: var(--porcelain); border-color: var(--ink); }
+  .step.done { border-color: oklch(0.86 0.04 158); background: var(--moss-soft); }
+  .step-num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; opacity: 0.7; }
+  .step-label { font-family: var(--serif); font-size: 14.5px; letter-spacing: -0.01em; }
+  .step.done .step-label { color: var(--moss-deep); }
+
+  .shell { max-width: var(--max); margin: 0 auto; padding: 36px max(22px, 4vw) 100px; position: relative; z-index: 2; }
+  .canvas { background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 28px; backdrop-filter: blur(8px); box-shadow: 0 1px 0 oklch(0.85 0.012 245 / 0.5), 0 30px 80px -40px oklch(0.20 0.04 255 / 0.25); overflow: hidden; min-height: 560px; display: grid; grid-template-rows: 1fr auto; }
+  .pane { display: none; padding: 52px max(28px, 5vw); animation: rev .55s cubic-bezier(.16,1,.3,1) both; }
+  .pane.is-active { display: block; }
+  @keyframes rev { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .pane h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(32px, 4vw, 46px); line-height: 1.05; letter-spacing: -0.026em; margin: 12px 0 14px; font-variation-settings: "opsz" 144; }
+  .pane h2 em { font-style: italic; color: var(--moss-deep); }
+  .pane .lede { font-family: var(--serif); font-size: 17px; line-height: 1.55; color: var(--ink-2); margin: 0 0 32px; max-width: 60ch; font-weight: 340; }
+
+  /* Welcome */
+  .welcome { display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: center; }
+  @media (max-width: 920px) { .welcome { grid-template-columns: 1fr; } }
+  .welcome .stats { display: grid; gap: 20px; }
+  .splash-secondary {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(22px, 2.4vw, 30px);
+    line-height: 1.2; color: var(--ink-2);
+    margin: 0 0 22px; letter-spacing: -0.018em;
+    font-variation-settings: "opsz" 144;
+  }
+  .splash-secondary em { font-style: italic; color: var(--clay-deep); font-weight: 350; }
+  .stat-card { padding: 22px 24px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 18px; }
+  .stat-card .label { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+  .stat-card .val { font-family: var(--serif); font-weight: 300; font-size: 46px; line-height: 1; color: var(--ink); letter-spacing: -0.03em; margin: 8px 0 6px; font-variation-settings: "opsz" 144; }
+  .stat-card .val em { color: var(--moss-deep); font-style: italic; }
+  .stat-card .blurb { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--ink-3); line-height: 1.5; }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 740px) { .form-grid { grid-template-columns: 1fr; } }
+  .field { display: grid; gap: 6px; }
+  .field label { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+  .field input, .field select {
+    padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--porcelain); font-family: var(--sans); font-size: 14.5px; color: var(--ink);
+    outline: none; transition: border-color .2s, background .2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--lavender); background: var(--porcelain-2); }
+  .field .help { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink-3); }
+
+  /* Regulator panel */
+  .regulator { margin-top: 26px; padding: 20px 24px; background: var(--moss-soft); border: 1px solid oklch(0.86 0.04 158); border-radius: 18px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+  .regulator .flag { width: 48px; height: 32px; border-radius: 6px; background: linear-gradient(180deg, oklch(0.94 0.04 60), oklch(0.85 0.06 60)); display: inline-flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; color: var(--clay-deep); }
+  .regulator .name { font-family: var(--serif); font-size: 16.5px; color: var(--ink); }
+  .regulator .name strong { font-style: italic; color: var(--moss-deep); font-weight: 350; }
+  .regulator .meta { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; color: var(--moss-deep); text-transform: uppercase; }
+
+  /* Availability */
+  .calendar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
+  @media (max-width: 740px) { .calendar-row { grid-template-columns: 1fr; } }
+  .cal-tile { padding: 18px 20px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 16px; cursor: pointer; transition: border-color .2s, background .2s; }
+  .cal-tile:hover { border-color: var(--line-2); background: var(--mist); }
+  .cal-tile.is-on { border-color: var(--moss); background: var(--moss-soft); }
+  .cal-tile .row { display: flex; align-items: center; gap: 12px; }
+  .cal-tile .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--mist); display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-style: italic; color: var(--ink-2); }
+  .cal-tile.is-on .logo { background: var(--moss); color: var(--porcelain); }
+  .cal-tile .name { font-family: var(--serif); font-size: 16.5px; color: var(--ink); }
+  .cal-tile .state { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; }
+  .cal-tile.is-on .state { color: var(--moss-deep); }
+
+  .day-window { margin-top: 22px; padding: 22px 24px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 18px; }
+  .day-window h4 { font-family: var(--serif); font-size: 16.5px; font-weight: 340; margin: 0 0 10px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+  .day { padding: 12px 6px; text-align: center; background: var(--mist); border: 1px solid var(--line); border-radius: 10px; font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .day.is-on { background: var(--ink); color: var(--porcelain); border-color: var(--ink); }
+  .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+  @media (max-width: 740px) { .sliders { grid-template-columns: 1fr; } }
+  .slider { display: grid; gap: 6px; }
+  .slider .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .slider .label { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+  .slider .val { font-family: var(--serif); font-size: 17px; color: var(--ink); }
+  .slider input[type=range] { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--moss) 0 50%, var(--mist) 50% 100%); }
+  .slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); cursor: pointer; box-shadow: 0 4px 12px -4px oklch(0.20 0.04 255 / 0.4); }
+
+  /* Panel preview */
+  .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 740px) { .preview-grid { grid-template-columns: 1fr; } }
+  .preview-tile { padding: 20px 22px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 16px; display: flex; gap: 14px; }
+  .preview-tile .avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--linen) center/cover; flex-shrink: 0; box-shadow: inset 0 0 0 1px var(--line); }
+  .preview-tile h4 { font-family: var(--serif); font-size: 19px; margin: 0; font-weight: 500; letter-spacing: -0.012em; color: var(--ink); }
+  .preview-tile .stage { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; margin: 6px 0 10px; font-weight: 600; }
+  .preview-tile .note { font-family: var(--serif); font-size: 15.5px; color: var(--ink-2); line-height: 1.55; font-weight: 420; margin: 0; }
+
+  /* Done */
+  .done-stage { text-align: center; padding: 30px 20px; }
+  .done-orb { margin: 0 auto 24px; width: 100px; height: 100px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.92 0.045 285) 55%, oklch(0.72 0.07 290) 100%);
+    box-shadow: inset 0 0 0 2px oklch(0.80 0.04 285 / 0.45), 0 0 0 14px oklch(0.94 0.024 290 / 0.55), 0 30px 80px -30px oklch(0.50 0.06 290 / 0.5);
+    animation: breathe-big 4.8s ease-in-out infinite;
+  }
+  @keyframes breathe-big { 50% { transform: scale(1.07); } }
+  .done-stage h2 { margin-bottom: 12px; }
+  .done-stage .lede { margin: 0 auto 32px; max-width: 48ch; }
+  .done-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 30px; max-width: 720px; margin-left: auto; margin-right: auto; }
+  @media (max-width: 740px) { .done-summary { grid-template-columns: repeat(2, 1fr); } }
+  .summary-cell { padding: 18px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 14px; text-align: left; }
+  .summary-cell .label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; margin-bottom: 6px; }
+  .summary-cell .val { font-family: var(--serif); font-size: 17px; letter-spacing: -0.014em; }
+
+  /* Foot controls */
+  .canvas-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px max(28px, 5vw); border-top: 1px solid var(--line); background: oklch(from var(--porcelain) l c h / 0.5); }
+  .progress { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.12em; text-transform: uppercase; }
+  .progress-bar { width: 180px; height: 4px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--moss); border-radius: 999px; transition: width .5s cubic-bezier(.2,1,.3,1); }
+  .controls { display: flex; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--porcelain); color: var(--ink); cursor: pointer; font-family: var(--sans); font-size: 14px; font-weight: 500; transition: transform .18s, background .2s; }
+  .btn:hover { transform: translateY(-1px); background: var(--mist); }
+  .btn.primary { background: var(--ink); color: var(--porcelain); border-color: var(--ink); box-shadow: 0 1px 0 oklch(0.30 0.04 250 / 0.4), 0 14px 30px -16px oklch(0.20 0.04 255 / 0.55); }
+  .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+  .demo-stamp { position: fixed; left: 22px; bottom: 22px; z-index: 25; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: oklch(0.22 0.024 255 / 0.92); color: oklch(0.94 0.012 240); border: 1px solid oklch(0.32 0.03 250); font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; pointer-events: none; backdrop-filter: blur(10px); box-shadow: 0 10px 30px -10px oklch(0.20 0.04 255 / 0.4); }
+  .demo-stamp .gold-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px oklch(0.76 0.08 75 / 0.35); animation: demoPulse 2.4s ease-in-out infinite; }
+  @keyframes demoPulse { 50% { opacity: 0.55; transform: scale(0.82); } }
+  @media (max-width: 540px) { .demo-stamp { padding: 8px; } .demo-stamp .demo-text { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html" class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-name">Liamy<span class="brand-sub">clinician sign-on</span></span>
+  </a>
+  <nav class="crumbs"><a href="index.html">portal</a> · clinician · <strong style="color: var(--ink);">sign-on</strong></nav>
+</header>
+
+<div class="stepper">
+  <button class="step" data-step="1"><span class="step-num">01</span><span class="step-label">Welcome</span></button>
+  <button class="step" data-step="2"><span class="step-num">02</span><span class="step-label">Credentials</span></button>
+  <button class="step" data-step="3"><span class="step-num">03</span><span class="step-label">Availability</span></button>
+  <button class="step" data-step="4"><span class="step-num">04</span><span class="step-label">Panel preview</span></button>
+  <button class="step" data-step="5"><span class="step-num">05</span><span class="step-label">Done</span></button>
+</div>
+
+<main class="shell">
+  <div class="canvas">
+
+    <!-- 1 — Welcome -->
+    <section class="pane is-active" data-pane="1">
+      <div class="welcome">
+        <div>
+          <div class="eyebrow" style="color: var(--clay-deep);">LIAMY · FOR CLINICIANS</div>
+          <h2>Welcome, <em style="color: var(--clay-deep);">doctor</em>.</h2>
+          <p class="splash-secondary">You'll do less <em class="serif-i">paperwork</em> here.</p>
+          <p class="lede">
+            You'll see a queue with the synthesized story already drafted by Liamy. You sign — Liamy handles the
+            cascade. Nine minutes back per visit on average. The patient never starts from scratch.
+            Neither do you.
+          </p>
+          <div class="eyebrow" style="margin-top: 8px;">Five steps · about three minutes</div>
+        </div>
+        <div class="stats">
+          <div class="stat-card"><div class="label">Median time saved per visit</div><div class="val"><em>9</em> min</div><div class="blurb">Across the first 120 visits from the pilot Stockholm cohort.</div></div>
+          <div class="stat-card"><div class="label">Visits where Liamy drafted the SOAP</div><div class="val"><em>87</em>%</div><div class="blurb">Clinician edits ~3 lines on average. Pattern: human voice, factual scaffold.</div></div>
+          <div class="stat-card"><div class="label">Patient-reported "felt heard"</div><div class="val"><em>4.7</em><span style="font-size:18px;color:var(--ink-4); margin-left: 4px;">/ 5</span></div><div class="blurb">Same scale as a referral-style consult; with half the visit length.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 — Credentials -->
+    <section class="pane" data-pane="2">
+      <div class="eyebrow">Step 02 · Credentials</div>
+      <h2>Your <em>credentials</em>. Country-correct.</h2>
+      <p class="lede">We auto-detect your country and surface the right regulator. Your licence number is verified out-of-band — never published.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Full name</label>
+          <input type="text" value="Dr. Anneli Voss" />
+        </div>
+        <div class="field">
+          <label>Specialty</label>
+          <select><option>Menopause-trained NP</option><option>Endocrinologist</option><option>GP</option><option>Andrology</option></select>
+        </div>
+        <div class="field">
+          <label>Country</label>
+          <select id="country" onchange="setRegulator()">
+            <option value="SE">Sweden</option>
+            <option value="DE">Germany</option>
+            <option value="CH">Switzerland</option>
+            <option value="PT">Portugal</option>
+            <option value="ES">Spain</option>
+            <option value="US">United States</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Licence number</label>
+          <input type="text" value="SE-145-72289" />
+          <div class="help">Verified out-of-band via <span id="regBody">Socialstyrelsen</span>. Takes ~24 h.</div>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label>Practice or clinic</label>
+          <input type="text" value="Karolinska Privatvård · Östermalm" />
+        </div>
+      </div>
+
+      <div class="regulator">
+        <div class="flag" id="flagGlyph">SE</div>
+        <div>
+          <div class="name"><strong>Socialstyrelsen</strong> · Sweden's national board of health</div>
+          <div class="meta" id="regMeta">Licence file · live API · 18–24 h verify</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 — Availability -->
+    <section class="pane" data-pane="3">
+      <div class="eyebrow">Step 03 · Availability</div>
+      <h2>When are you <em>free</em>? Liamy will fit slots in.</h2>
+      <p class="lede">We use busy-free only from your calendar — never event content. Patients see the AI-picked slot first, with two alternates.</p>
+
+      <div class="calendar-row">
+        <div class="cal-tile is-on" onclick="this.classList.toggle('is-on')">
+          <div class="row">
+            <span class="logo">G</span>
+            <div>
+              <div class="name">Google Calendar</div>
+              <div class="state">Connected · anneli@karolinska.se · busy-free only</div>
+            </div>
+          </div>
+        </div>
+        <div class="cal-tile" onclick="this.classList.toggle('is-on')">
+          <div class="row">
+            <span class="logo">M</span>
+            <div>
+              <div class="name">Microsoft 365</div>
+              <div class="state">Tap to connect · busy-free only</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-window">
+        <h4>Day window</h4>
+        <p style="font-family: var(--serif); font-style: italic; color: var(--ink-3); font-size: 13.5px; margin: 4px 0 0;">Days of the week and hours when patients can be slotted in.</p>
+        <div class="days">
+          <div class="day is-on">Mon</div>
+          <div class="day is-on">Tue</div>
+          <div class="day is-on">Wed</div>
+          <div class="day is-on">Thu</div>
+          <div class="day is-on">Fri</div>
+          <div class="day">Sat</div>
+          <div class="day">Sun</div>
+        </div>
+        <div class="sliders">
+          <div class="slider">
+            <div class="top"><span class="label">Start of day</span><span class="val">08:30</span></div>
+            <input type="range" min="6" max="12" value="8" />
+          </div>
+          <div class="slider">
+            <div class="top"><span class="label">End of day</span><span class="val">17:45</span></div>
+            <input type="range" min="14" max="22" value="18" />
+          </div>
+          <div class="slider">
+            <div class="top"><span class="label">Visit length default</span><span class="val">25 min</span></div>
+            <input type="range" min="15" max="60" value="25" step="5" />
+          </div>
+          <div class="slider">
+            <div class="top"><span class="label">Escalation SLA</span><span class="val">15 min</span></div>
+            <input type="range" min="5" max="60" value="15" step="5" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 — Panel preview -->
+    <section class="pane" data-pane="4">
+      <div class="eyebrow">Step 04 · Panel preview</div>
+      <h2>This is the <em>panel</em> we'd match you with.</h2>
+      <p class="lede">The things Liamy already knows about each of them — beyond the clinical chart.</p>
+      <div class="preview-grid">
+        <div class="preview-tile">
+          <div class="avatar" style="background-image: url('photos/margaret.png');"></div>
+          <div>
+            <h4>Margaret O., 52</h4>
+            <div class="stage">Brooklyn · Hybrid mode</div>
+            <p class="note">Scared of needles since childhood. Husband Frank keeps the bedroom at 68 °F — every flash data point traces back to that one room temperature.</p>
+          </div>
+        </div>
+        <div class="preview-tile">
+          <div class="avatar" style="background-image: url('photos/yelena.png');"></div>
+          <div>
+            <h4>Yelena R., 49</h4>
+            <div class="stage">Stockholm · Doctor-led mode</div>
+            <p class="note">Lost her mother to breast cancer last spring. Doesn't want HRT — wants the conversation first. Don't lead with a prescription.</p>
+          </div>
+        </div>
+        <div class="preview-tile">
+          <div class="avatar" style="background-image: url('photos/kannika.png');"></div>
+          <div>
+            <h4>Kannika S., 47</h4>
+            <div class="stage">Bangkok · Hybrid mode</div>
+            <p class="note">Still teaches yoga four mornings a week at 6 a.m. — won't take anything that makes her foggy in class. Vegetarian since 17.</p>
+          </div>
+        </div>
+        <div class="preview-tile">
+          <div class="avatar" style="background-image: url('photos/jenniffer.png');"></div>
+          <div>
+            <h4>Jenniffer H., 47</h4>
+            <div class="stage">Manchester · AI-first mode</div>
+            <p class="note">Two old terriers she walks at dawn. Husband passed twenty-two years ago. Just wants to be heard — not "managed."</p>
+          </div>
+        </div>
+      </div>
+      <div class="day-window" style="margin-top: 22px;">
+        <h4>Match estimate</h4>
+        <p style="font-family: var(--serif); font-size: 16px; margin: 6px 0 0;">We expect to fill <strong style="font-style: italic; color: var(--moss-deep);">~14 visits per week</strong> at your day window — comfortably within capacity, with room for one weekly async-only block.</p>
+      </div>
+    </section>
+
+    <!-- 5 — Done -->
+    <section class="pane" data-pane="5">
+      <div class="done-stage">
+        <div class="done-orb"></div>
+        <div class="eyebrow">Welcome aboard</div>
+        <h2>You're <em>signed on,</em> Dr. Voss.</h2>
+        <p class="lede">We'll verify your licence with Socialstyrelsen within 24 hours. Your first patient handoff will land in your queue Tuesday morning. Until then, your dashboard is open.</p>
+        <a id="openClinicianBtn" href="clinician.html" class="btn primary" style="margin: 16px auto 0;">Open my clinician view →</a>
+
+        <div class="done-summary">
+          <div class="summary-cell"><div class="label">Country</div><div class="val">Sweden</div></div>
+          <div class="summary-cell"><div class="label">Regulator</div><div class="val">Socialstyrelsen</div></div>
+          <div class="summary-cell"><div class="label">Day window</div><div class="val">08:30 – 17:45 · Mon–Fri</div></div>
+          <div class="summary-cell"><div class="label">SLA</div><div class="val">15 min · escalations</div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="canvas-foot">
+      <div class="progress">
+        <span id="progressLabel">Step 1 of 5</span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 20%;"></div></div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="btnBack" disabled onclick="go(currentStep - 1)">← Back</button>
+        <button class="btn primary" id="btnNext" onclick="go(currentStep + 1)">Continue →</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="demo-stamp" aria-label="Demo data — synthetic patients, not for clinical use">
+  <span class="gold-dot" aria-hidden="true"></span>
+  <span class="demo-text">Demo data · synthetic patients · not for clinical use</span>
+</div>
+
+<script>
+  let currentStep = 1; const total = 5;
+  function go(step) {
+    if (step < 1 || step > total) return;
+    currentStep = step;
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('is-active', +p.dataset.pane === step));
+    document.querySelectorAll('.step').forEach(s => { const n = +s.dataset.step; s.classList.toggle('active', n === step); s.classList.toggle('done', n < step); });
+    document.getElementById('btnBack').disabled = step === 1;
+    const next = document.getElementById('btnNext');
+    if (step === total) { next.style.display = 'none'; } else { next.style.display = ''; }
+    document.getElementById('progressLabel').textContent = `Step ${step} of ${total}`;
+    document.getElementById('progressFill').style.width = (step / total * 100) + '%';
+  }
+  document.querySelectorAll('.step').forEach(s => s.addEventListener('click', () => go(+s.dataset.step)));
+
+  const regulators = {
+    SE: { name: "Socialstyrelsen", desc: "Sweden's national board of health", meta: "Licence file · live API · 18–24 h verify" },
+    DE: { name: "Bundesärztekammer", desc: "Federal medical chamber, Berlin", meta: "Bundesärzteregister · 24–48 h verify" },
+    CH: { name: "MEBEKO · BAG", desc: "Federal medical professions commission", meta: "Medical register · 24–48 h verify" },
+    PT: { name: "Ordem dos Médicos", desc: "Portuguese medical association", meta: "Cédula profissional · 24 h verify" },
+    ES: { name: "Consejo General de Colegios Oficiales de Médicos", desc: "Spanish national medical council", meta: "Registro colegial · 36–48 h verify" },
+    US: { name: "State Medical Board", desc: "State-by-state (NY default)", meta: "NPDB + state board · 48 h verify" },
+  };
+  function setRegulator() {
+    const c = document.getElementById('country').value;
+    const r = regulators[c];
+    document.querySelector('.regulator .name').innerHTML = `<strong>${r.name}</strong> · ${r.desc}`;
+    document.getElementById('regBody').textContent = r.name;
+    document.getElementById('regMeta').textContent = r.meta;
+    document.getElementById('flagGlyph').textContent = c;
+  }
+  go(1);
+
+  // Preserve ?tour=doctor when navigating to clinician view
+  (function() {
+    const tour = new URLSearchParams(location.search).get('tour');
+    if (tour === 'doctor') {
+      const btn = document.getElementById('openClinicianBtn');
+      if (btn) btn.href = 'clinician.html?tour=doctor';
+    }
+  })();
+</script>
+
+<script src="assets/tour.js"></script>
+<script>
+  // ──────── Doctor sign-on tour ────────
+  const DR_ONBOARDING_TOUR = [
+    {
+      selector: '.stepper',
+      title: 'Five steps · <em>about 3 minutes</em>',
+      body: 'Welcome · credentials · availability · panel preview · done. Then your queue opens with the synthesized story already drafted.',
+      placement: 'bottom',
+    },
+    {
+      selector: '.stats',
+      title: 'What you actually <em>get</em>',
+      body: '9 minutes saved per visit · 87% of SOAPs drafted by Liamy · 4.7/5 "felt heard" from the Stockholm pilot.',
+      placement: 'left',
+    },
+    {
+      selector: '#btnNext',
+      title: 'Walk through · or skip',
+      body: 'Tap <strong>Continue</strong> to enter credentials (country-correct regulator, licence number, specialty). After the five steps, your clinician view opens.',
+      placement: 'top',
+    },
+  ];
+  function startDoctorOnboardingTour() {
+    LiamyTour.start(DR_ONBOARDING_TOUR, { id: 'doctor-onboarding', doneLabel: 'Got it →' });
+  }
+  if (window.LiamyTourParam && LiamyTourParam() === 'doctor' && !LiamyTour.wasCompleted('doctor-onboarding')) {
+    setTimeout(startDoctorOnboardingTour, 700);
+  }
+  window.addEventListener('liamy-guide-me', startDoctorOnboardingTour);
+</script>
+
+</body>
+</html>

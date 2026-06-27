@@ -1,0 +1,90 @@
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self' https://liamyv002.netlify.app"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/photos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, immutable"
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/dashboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/onboarding"
+  to = "/onboarding.html"
+  status = 200
+
+[[redirects]]
+  from = "/clinician"
+  to = "/clinician.html"
+  status = 200
+
+[[redirects]]
+  from = "/doctor-onboarding"
+  to = "/doctor-onboarding.html"
+  status = 200
+
+[[redirects]]
+  from = "/regulatory"
+  to = "/regulatory.html"
+  status = 200
+
+[[redirects]]
+  from = "/inventory"
+  to = "/inventory.html"
+  status = 200
+
+[[redirects]]
+  from = "/ux-mechanics"
+  to = "/ux-mechanics.html"
+  status = 200
+
+[[redirects]]
+  from = "/europe"
+  to = "/europe.html"
+  status = 200
+
+[[redirects]]
+  from = "/between-visits"
+  to = "/between-visits.html"
+  status = 200
+
+[[redirects]]
+  from = "/triage"
+  to = "/triage.html"
+  status = 200
+
+[[redirects]]
+  from = "/emergency"
+  to = "/emergency.html"
+  status = 200
+
+[[redirects]]
+  from = "/memory-graph"
+  to = "/memory-graph.html"
+  status = 200
+
+[[redirects]]
+  from = "/vademecum"
+  to = "/vademecum.html"
+  status = 200
+
+[[redirects]]
+  from = "/business"
+  to = "/business.html"
+  status = 200
+
+[[redirects]]
+  from = "/audio-rounds"
+  to = "/audio-rounds.html"
+  status = 200

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · Entity inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+    --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+    --ink: oklch(0.205 0.024 255); --ink-2: oklch(0.38 0.020 255); --ink-3: oklch(0.56 0.015 250); --ink-4: oklch(0.70 0.010 245);
+    --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+    --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+    --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+    --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+    --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75); --amber-deep: oklch(0.55 0.080 75);
+    --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+    --max: 1340px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(58% 38% at 100% -6%, oklch(0.94 0.022 290 / 0.35), transparent 65%),
+      radial-gradient(46% 32% at -4% 100%, oklch(0.95 0.022 35 / 0.3), transparent 62%),
+      var(--porcelain);
+    color: var(--ink); font-family: var(--sans); font-size: 13.5px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.03; mix-blend-mode: multiply; z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: var(--serif); font-weight: 350; letter-spacing: -0.018em; }
+  .serif-i { font-family: var(--serif); font-style: italic; font-weight: 350; }
+  .mono { font-family: var(--mono); }
+  .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  ::selection { background: var(--lavender-soft); }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px max(22px, 3vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.8); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand-mark { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 4px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); }
+  .brand-name { font-family: var(--serif); font-size: 20px; letter-spacing: -0.028em; }
+  .brand-sub { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+  .crumbs { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); letter-spacing: 0.12em; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); }
+
+  .shell { max-width: var(--max); margin: 0 auto; padding: 36px max(22px, 3vw) 80px; position: relative; z-index: 2; }
+
+  .page-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 60px; align-items: end; margin-bottom: 36px; }
+  @media (max-width: 940px) { .page-head { grid-template-columns: 1fr; gap: 18px; } }
+  .page-head h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 5vw, 56px); line-height: 1.0; letter-spacing: -0.028em; margin: 14px 0 0; font-variation-settings: "opsz" 144; }
+  .page-head h1 em { font-style: italic; color: var(--lavender-deep); }
+  .page-head .lede { font-family: var(--serif); font-size: 17px; line-height: 1.55; color: var(--ink-2); margin: 0; max-width: 56ch; font-weight: 340; }
+
+  /* Triangle */
+  .triangle-card { background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 22px; padding: 28px 32px; margin-bottom: 32px; backdrop-filter: blur(8px); }
+  .triangle-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .triangle-title { font-family: var(--serif); font-weight: 340; font-size: 22px; letter-spacing: -0.014em; margin: 0; }
+  .triangle-title em { font-style: italic; color: var(--moss-deep); }
+  .triangle-grid { display: grid; grid-template-columns: 1fr 0.9fr; gap: 40px; align-items: center; }
+  @media (max-width: 940px) { .triangle-grid { grid-template-columns: 1fr; } }
+  .triangle-svg { width: 100%; height: auto; }
+  .triangle-edges { display: grid; gap: 12px; }
+  .edge { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 14px 16px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 12px; }
+  .edge .arrow { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 8px; background: var(--mist); font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--ink-2); text-transform: uppercase; align-self: center; }
+  .edge .arrow.patient { background: var(--clay-soft); color: var(--clay-deep); }
+  .edge .arrow.ai { background: var(--lavender-soft); color: var(--lavender-deep); }
+  .edge .arrow.clinician { background: var(--moss-soft); color: var(--moss-deep); }
+  .edge .text { font-family: var(--serif); font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+
+  /* Inventory table */
+  .entities-card { background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 22px; padding: 28px 32px; backdrop-filter: blur(8px); }
+  .entities-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 12px; }
+  .entities-title { font-family: var(--serif); font-weight: 340; font-size: 22px; letter-spacing: -0.014em; margin: 0; }
+  .entities-title em { font-style: italic; color: var(--lavender-deep); }
+  .filter-row { display: flex; gap: 6px; }
+  .filter { padding: 5px 11px; border-radius: 999px; background: var(--mist); border: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .filter.is-on { background: var(--ink); color: var(--porcelain); border-color: var(--ink); }
+  .entity-grid { display: grid; gap: 0; margin-top: 14px; border-top: 1px solid var(--line); }
+  .entity-row { display: grid; grid-template-columns: 2fr 1.4fr 1.2fr 1.6fr; gap: 18px; padding: 16px 4px; border-bottom: 1px solid var(--line); align-items: start; }
+  .entity-row.head { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; padding: 12px 4px; background: oklch(from var(--mist) l c h / 0.6); border-radius: 12px 12px 0 0; }
+  @media (max-width: 940px) { .entity-row { grid-template-columns: 1fr; gap: 8px; padding: 14px 4px; } .entity-row.head { display: none; } }
+  .e-name { font-family: var(--serif); font-size: 15.5px; color: var(--ink); font-weight: 350; letter-spacing: -0.01em; }
+  .e-name .id { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; margin-left: 8px; }
+  .e-fields { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+  .e-fields .k { color: var(--ink-2); }
+  .e-where { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--ink-2); }
+  .e-surface { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sf { padding: 2px 8px; border-radius: 6px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .sf.dash { background: var(--clay-soft); color: var(--clay-deep); }
+  .sf.onb { background: var(--lavender-soft); color: var(--lavender-deep); }
+  .sf.clin { background: var(--moss-soft); color: var(--moss-deep); }
+  .sf.docOnb { background: var(--mist); color: var(--ink-2); }
+  .sf.reg { background: var(--amber-soft); color: var(--amber-deep); }
+  .sf.inv { background: oklch(0.94 0.012 250); color: var(--ink-3); }
+
+  /* ─── Phase 1 header chip + version stamp ─── */
+  .phase-chip {
+    display: inline-flex; padding: 4px 10px; border-radius: 999px;
+    background: var(--ink); color: var(--porcelain);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em;
+  }
+  .version-stamp { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; }
+  .version-stamp .mono { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
+
+  /* ─── 24 directed relationships ─── */
+  .relationships-card { background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 22px; padding: 28px 32px; backdrop-filter: blur(8px); margin-top: 22px; }
+  .rel-grid { display: grid; gap: 0; margin-top: 14px; border-top: 1px solid var(--line); }
+  .rel-row { display: grid; grid-template-columns: auto 16px auto 1.5fr 1fr 2fr; gap: 12px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  @media (max-width: 940px) { .rel-row { grid-template-columns: 1fr; gap: 6px; padding: 14px 4px; } .rel-row.head { display: none; } }
+  .rel-row.head { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; padding: 12px 4px; background: oklch(from var(--mist) l c h / 0.6); border-radius: 12px 12px 0 0; grid-template-columns: 1fr 1.5fr 1fr 2fr; }
+  .rel-row.head span:first-child { grid-column: 1 / 4; }
+  .rel-from, .rel-to { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; }
+  .rel-from.p, .rel-to.p { background: var(--clay-soft); color: var(--clay-deep); }
+  .rel-from.ai, .rel-to.ai { background: var(--lavender-soft); color: var(--lavender-deep); }
+  .rel-from.c, .rel-to.c { background: var(--moss-soft); color: var(--moss-deep); }
+  .rel-arrow { color: var(--ink-3); font-family: var(--mono); font-size: 14px; text-align: center; }
+  .rel-name { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--ink); }
+  .rel-cadence { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: var(--ink-3); text-transform: uppercase; padding: 3px 8px; background: var(--mist); border-radius: 6px; display: inline-block; text-align: center; max-width: max-content; }
+  .rel-contract { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+
+  /* ─── Protocol loader spec ─── */
+  .loader-card {
+    background: linear-gradient(180deg, oklch(0.97 0.014 290 / 0.6), oklch(from var(--porcelain) l c h / 0.7));
+    border: 1px solid oklch(0.88 0.03 290);
+    border-radius: 22px;
+    padding: 30px 32px;
+    margin-top: 22px;
+    backdrop-filter: blur(8px);
+  }
+  .loader-head { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; margin-bottom: 24px; }
+  .loader-head h3 { font-family: var(--serif); font-weight: 320; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.02em; line-height: 1.15; margin: 6px 0 0; max-width: 32ch; font-variation-settings: "opsz" 144; }
+  .loader-stamp { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.1em; color: var(--ink-3); }
+  .loader-stamp .mono { color: var(--lavender-deep); }
+
+  .loader-flow {
+    display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap;
+    padding: 18px 20px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 16px;
+    margin-bottom: 22px;
+    overflow-x: auto;
+  }
+  .lf-node {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 12px 14px; min-width: 130px;
+    background: oklch(from var(--mist) l c h / 0.4); border: 1px solid var(--line); border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .lf-node.gate { background: var(--lavender-soft); border-color: oklch(0.78 0.06 290); }
+  .lf-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; }
+  .lf-node strong { font-family: var(--serif); font-size: 14px; color: var(--ink); font-weight: 350; letter-spacing: -0.01em; }
+  .lf-node span:last-child { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: var(--ink-3); }
+  .lf-arrow { color: var(--ink-3); font-family: var(--mono); font-size: 16px; align-self: center; }
+
+  .loader-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 940px) { .loader-cols { grid-template-columns: 1fr; } }
+  .loader-col { padding: 18px 20px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 14px; }
+  .loader-col .eyebrow { display: block; margin-bottom: 12px; }
+  .loader-sheets { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .loader-sheets li { font-family: var(--serif); font-size: 12.5px; color: var(--ink-2); line-height: 1.5; padding-left: 14px; position: relative; }
+  .loader-sheets li::before { content: "·"; position: absolute; left: 4px; top: -2px; color: var(--lavender); font-size: 18px; line-height: 1; }
+  .loader-sheets li .mono { font-family: var(--mono); font-size: 11px; color: var(--ink); padding: 1px 6px; background: var(--mist); border-radius: 4px; margin-right: 4px; }
+
+  .loader-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .lm { padding: 10px 12px; background: oklch(from var(--mist) l c h / 0.4); border: 1px solid var(--line); border-radius: 10px; }
+  .lm.warn { background: var(--amber-soft); border-color: oklch(0.86 0.06 75); grid-column: 1 / -1; }
+  .lm-num { font-family: var(--serif); font-weight: 300; font-size: 24px; line-height: 1; color: var(--ink); letter-spacing: -0.02em; font-variation-settings: "opsz" 144; }
+  .lm.warn .lm-num { color: var(--amber-deep); }
+  .lm-lbl { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; color: var(--ink-3); text-transform: uppercase; margin-top: 4px; line-height: 1.4; }
+  .lm.warn .lm-lbl { text-transform: none; letter-spacing: 0; font-family: var(--serif); font-style: italic; font-size: 12px; color: var(--amber-deep); }
+
+  .loader-code { font-family: var(--mono); font-size: 11px; line-height: 1.7; padding: 14px 16px; background: oklch(0.18 0.02 250); color: oklch(0.85 0.012 240); border-radius: 10px; overflow-x: auto; margin: 0; }
+  .loader-code .kw { color: oklch(0.78 0.10 290); }
+  .loader-code .ok { color: oklch(0.78 0.10 158); }
+  .loader-code .warn { color: oklch(0.85 0.10 75); }
+
+  .loader-foot {
+    padding: 14px 18px; background: var(--ink); color: var(--porcelain);
+    border-radius: 12px;
+    font-family: var(--serif); font-style: italic; font-size: 14.5px;
+    text-align: center; line-height: 1.55;
+  }
+
+  .demo-stamp { position: fixed; left: 22px; bottom: 22px; z-index: 25; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: oklch(0.22 0.024 255 / 0.92); color: oklch(0.94 0.012 240); border: 1px solid oklch(0.32 0.03 250); font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; pointer-events: none; backdrop-filter: blur(10px); box-shadow: 0 10px 30px -10px oklch(0.20 0.04 255 / 0.4); }
+  .demo-stamp .gold-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px oklch(0.76 0.08 75 / 0.35); animation: demoPulse 2.4s ease-in-out infinite; }
+  @keyframes demoPulse { 50% { opacity: 0.55; transform: scale(0.82); } }
+  @media (max-width: 540px) { .demo-stamp { padding: 8px; } .demo-stamp .demo-text { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html" class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-name">Liamy<span class="brand-sub">entity inventory</span></span>
+  </a>
+  <nav class="crumbs"><a href="index.html">portal</a> · internal · <strong style="color: var(--ink);">inventory</strong></nav>
+  <span class="pill">21 entities · 24 edges</span>
+</header>
+
+<main class="shell">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><span class="phase-chip">Phase 1 · Output</span></div>
+      <h1>How <em>Patient</em>, <em>AI agent</em>,<br/>and <em>Clinician</em> connect.</h1>
+      <div class="version-stamp">
+        <span class="mono">v1.0 · Phase 1 deliverable · 25 May 2026</span>
+        <span class="mono">21 entities · 24 relationships · 3 primary actors</span>
+      </div>
+    </div>
+    <p class="lede">
+      Three actors share one continuous story: the patient lives it, Liamy synthesizes it, the
+      clinician signs off on it. Below is every node we persist, every directed contract on every
+      edge of the triangle, and the protocol-loader pipeline that ingests it.
+    </p>
+  </div>
+
+  <!-- Triangle visual -->
+  <div class="triangle-card">
+    <div class="triangle-head">
+      <h3 class="triangle-title">Patient · AI · Clinician — the <em>triangle</em></h3>
+      <span class="eyebrow">Edge contracts · 24 directed</span>
+    </div>
+    <div class="triangle-grid">
+      <svg class="triangle-svg" viewBox="0 0 540 420" fill="none">
+        <defs>
+          <radialGradient id="patientG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="oklch(0.97 0.03 35)"/><stop offset="100%" stop-color="oklch(0.78 0.07 35)"/></radialGradient>
+          <radialGradient id="aiG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="oklch(0.98 0.01 240)"/><stop offset="55%" stop-color="oklch(0.92 0.045 285)"/><stop offset="100%" stop-color="oklch(0.72 0.07 290)"/></radialGradient>
+          <radialGradient id="clinG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="oklch(0.97 0.03 158)"/><stop offset="100%" stop-color="oklch(0.72 0.06 158)"/></radialGradient>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="oklch(0.56 0.015 250)"/></marker>
+        </defs>
+
+        <!-- Triangle outline -->
+        <line x1="100" y1="320" x2="440" y2="320" stroke="oklch(0.85 0.012 245)" stroke-dasharray="3 5"/>
+        <line x1="100" y1="320" x2="270" y2="80"  stroke="oklch(0.85 0.012 245)" stroke-dasharray="3 5"/>
+        <line x1="440" y1="320" x2="270" y2="80"  stroke="oklch(0.85 0.012 245)" stroke-dasharray="3 5"/>
+
+        <!-- Patient bottom-left -->
+        <circle cx="100" cy="320" r="48" fill="url(#patientG)" stroke="oklch(0.55 0.07 35)" stroke-opacity="0.4"/>
+        <text x="100" y="318" text-anchor="middle" font-family="Fraunces" font-size="16" font-style="italic" fill="oklch(0.20 0.024 255)">patient</text>
+        <text x="100" y="338" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="1.5" fill="oklch(0.45 0.080 35)">MARGARET · 52</text>
+
+        <!-- AI top -->
+        <circle cx="270" cy="80" r="52" fill="url(#aiG)" stroke="oklch(0.80 0.04 285)" stroke-opacity="0.5"/>
+        <text x="270" y="78" text-anchor="middle" font-family="Fraunces" font-size="16" font-style="italic" fill="oklch(0.20 0.024 255)">Liamy</text>
+        <text x="270" y="98" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="1.5" fill="oklch(0.44 0.062 290)">AGENT · ALWAYS-ON</text>
+
+        <!-- Clinician bottom-right -->
+        <circle cx="440" cy="320" r="48" fill="url(#clinG)" stroke="oklch(0.55 0.06 158)" stroke-opacity="0.4"/>
+        <text x="440" y="318" text-anchor="middle" font-family="Fraunces" font-size="16" font-style="italic" fill="oklch(0.20 0.024 255)">clinician</text>
+        <text x="440" y="338" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="1.5" fill="oklch(0.40 0.055 160)">DR. VOSS · NP</text>
+
+        <!-- Edges with labels -->
+        <!-- patient -> AI -->
+        <path d="M 140 290 Q 200 195 240 110" stroke="oklch(0.65 0.07 35)" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+        <text x="180" y="200" font-family="JetBrains Mono" font-size="9.5" fill="oklch(0.45 0.080 35)" letter-spacing="1">SYMPTOM · BIOMETRIC</text>
+        <!-- AI -> patient -->
+        <path d="M 250 130 Q 195 235 130 305" stroke="oklch(0.55 0.06 290)" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+        <text x="120" y="225" font-family="JetBrains Mono" font-size="9.5" fill="oklch(0.44 0.062 290)" letter-spacing="1">RITUAL · MICRONOTE</text>
+
+        <!-- AI -> clinician -->
+        <path d="M 295 130 Q 365 200 410 290" stroke="oklch(0.55 0.06 290)" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+        <text x="350" y="200" font-family="JetBrains Mono" font-size="9.5" fill="oklch(0.44 0.062 290)" letter-spacing="1">HANDOFF · DRAFT</text>
+        <!-- clinician -> AI -->
+        <path d="M 405 305 Q 350 230 290 145" stroke="oklch(0.45 0.055 160)" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+        <text x="380" y="230" font-family="JetBrains Mono" font-size="9.5" fill="oklch(0.40 0.055 160)" letter-spacing="1">SIGN-OFF · MEMORY</text>
+
+        <!-- patient -> clinician (rare, via AI usually) -->
+        <path d="M 150 330 L 390 330" stroke="oklch(0.65 0.07 35)" stroke-width="1.4" fill="none" marker-end="url(#arrow)" stroke-dasharray="2 4"/>
+        <text x="220" y="350" font-family="JetBrains Mono" font-size="9.5" fill="oklch(0.45 0.080 35)" letter-spacing="1">DIRECT VISIT (RARE)</text>
+        <!-- clinician -> patient -->
+        <path d="M 390 312 L 150 312" stroke="oklch(0.45 0.055 160)" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+        <text x="250" y="305" font-family="JetBrains Mono" font-size="9.5" fill="oklch(0.40 0.055 160)" letter-spacing="1">RX · ORDER · NOTE</text>
+      </svg>
+
+      <div class="triangle-edges">
+        <div class="edge">
+          <span class="arrow patient">P → AI</span>
+          <span class="text">Symptom self-report, biometric stream, free-text replies, consent toggles, humanity-mode change.</span>
+        </div>
+        <div class="edge">
+          <span class="arrow ai">AI → P</span>
+          <span class="text">Micronote, daily ritual, action tile, score peek, memory entry, escalation acknowledge.</span>
+        </div>
+        <div class="edge">
+          <span class="arrow ai">AI → C</span>
+          <span class="text">Synthesized handoff, draft SOAP, ranked differential, suggested questions, Rx draft, lab order draft, panel snapshot.</span>
+        </div>
+        <div class="edge">
+          <span class="arrow clinician">C → AI</span>
+          <span class="text">Sign-off (Rx, lab, referral), corrections to SOAP, memory pin, escalation acknowledgement, plan-of-care update.</span>
+        </div>
+        <div class="edge">
+          <span class="arrow clinician">C → P</span>
+          <span class="text">Co-signed Rx, lab order, written care plan, async message, sync visit (video).</span>
+        </div>
+        <div class="edge">
+          <span class="arrow patient">P → C</span>
+          <span class="text">Direct visit attendance (sync only — most communication routes via AI).</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Entities table -->
+  <div class="entities-card">
+    <div class="entities-head">
+      <h3 class="entities-title">Twenty-one entities · <em>where they live</em></h3>
+      <div class="filter-row" id="filters">
+        <button class="filter is-on" data-filter="all">All</button>
+        <button class="filter" data-filter="patient">Patient-touched</button>
+        <button class="filter" data-filter="clinician">Clinician-touched</button>
+        <button class="filter" data-filter="ai">AI-only</button>
+      </div>
+    </div>
+    <div class="entity-grid" id="entityGrid">
+      <div class="entity-row head">
+        <span>Entity</span><span>Key fields</span><span>Persisted in</span><span>Surfaces</span>
+      </div>
+
+      <div class="entity-row" data-tag="patient">
+        <div class="e-name">Patient<span class="id">01</span></div>
+        <div class="e-fields"><span class="k">id</span> · name · age · sex_assigned_at_birth · pronouns · stage · humanityPreference · assignedDoctorId · subProtocol · photoSrc</div>
+        <div class="e-where">Postgres · cohort-rooted</div>
+        <div class="e-surface"><span class="sf dash">/dash</span><span class="sf onb">/onb</span><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="clinician">
+        <div class="e-name">Clinician<span class="id">02</span></div>
+        <div class="e-fields"><span class="k">id</span> · fullName · specialty · country · licenseNumber · availability · slaMinutes</div>
+        <div class="e-where">Postgres · per-country</div>
+        <div class="e-surface"><span class="sf clin">/clin</span><span class="sf docOnb">/dr-onb</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="patient">
+        <div class="e-name">Visit<span class="id">03</span></div>
+        <div class="e-fields"><span class="k">id</span> · patient_id · clinician_id · type (sync|async) · when · purpose · minutes · savedMinutes</div>
+        <div class="e-where">Postgres · timeline</div>
+        <div class="e-surface"><span class="sf dash">/dash</span><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="patient">
+        <div class="e-name">SymptomEntry<span class="id">04</span></div>
+        <div class="e-fields"><span class="k">id</span> · patient_id · system · severity (0–10) · self_report · instrument · logged_at</div>
+        <div class="e-where">Postgres · append-only</div>
+        <div class="e-surface"><span class="sf dash">/dash</span><span class="sf onb">/onb</span><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="patient">
+        <div class="e-name">BiometricReading<span class="id">05</span></div>
+        <div class="e-fields"><span class="k">id</span> · patient_id · source (apple|oura|hc|garmin) · metric_type · value · unit · aggregation_window · confidence</div>
+        <div class="e-where">Postgres · timeseries</div>
+        <div class="e-surface"><span class="sf dash">/dash</span><span class="sf onb">/onb</span><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="clinician">
+        <div class="e-name">LabResult<span class="id">06</span></div>
+        <div class="e-fields"><span class="k">id</span> · patient_id · test_id · value · unit · loinc · optimal_range · reference_range · drawn_at · lab_partner</div>
+        <div class="e-where">Postgres · pulled from lab API</div>
+        <div class="e-surface"><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="ai">
+        <div class="e-name">MemoryGraph<span class="id">07</span></div>
+        <div class="e-fields"><span class="k">patient_id</span> · nodes · edges · evidence_layer · cites_edges · epistemic_tags</div>
+        <div class="e-where">jsonb → Apache AGE (v1)</div>
+        <div class="e-surface"><span class="sf onb">/onb</span><span class="sf dash">/dash</span><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="patient">
+        <div class="e-name">WellnessScore<span class="id">08</span></div>
+        <div class="e-fields"><span class="k">patient_id</span> · value · weighted_variables[5] · delta · computed_at</div>
+        <div class="e-where">computed nightly · cached</div>
+        <div class="e-surface"><span class="sf dash">/dash</span><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="clinician">
+        <div class="e-name">ClinicalConcernScore<span class="id">09</span></div>
+        <div class="e-fields"><span class="k">patient_id</span> · value · weighted_variables[5] · delta · computed_at <em style="color: var(--clay-deep);">· clinician-only</em></div>
+        <div class="e-where">computed nightly · cached</div>
+        <div class="e-surface"><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="clinician">
+        <div class="e-name">Differential<span class="id">10</span></div>
+        <div class="e-fields"><span class="k">visit_id</span> · tier (likely|expanded|cant_miss) · dx_text · confidence_pct · rationale</div>
+        <div class="e-where">Postgres · per-visit</div>
+        <div class="e-surface"><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="clinician">
+        <div class="e-name">Decision<span class="id">11</span></div>
+        <div class="e-fields"><span class="k">visit_id</span> · type (drug_start|switch|order|refer|summary) · drug_or_test · rationale · ai_drafted · clinician_signed · executed_at</div>
+        <div class="e-where">Postgres · audit-logged</div>
+        <div class="e-surface"><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="ai">
+        <div class="e-name">EscalationTrigger<span class="id">12</span></div>
+        <div class="e-fields"><span class="k">id</span> · tier (1–6) · sla_minutes · pattern · mdr_class · routing</div>
+        <div class="e-where">YAML → Postgres · option-gated</div>
+        <div class="e-surface"><span class="sf reg">/reg</span><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="patient">
+        <div class="e-name">HumanityPreference<span class="id">13</span></div>
+        <div class="e-fields"><span class="k">patient_id</span> · mode (doctor|hybrid|ai_first) · since</div>
+        <div class="e-where">Postgres · patient-mutable</div>
+        <div class="e-surface"><span class="sf dash">/dash</span><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="ai">
+        <div class="e-name">EpistemicTag<span class="id">14</span></div>
+        <div class="e-fields"><span class="k">claim_id</span> · tag (GG|CEG|RFP|SPC|OME) · guideline_id? · review_by?</div>
+        <div class="e-where">jsonb · on every claim</div>
+        <div class="e-surface"><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="ai">
+        <div class="e-name">EvidenceLink<span class="id">15</span></div>
+        <div class="e-fields"><span class="k">claim_id</span> · guideline_id · citation_status (confirmed|pending|tbd)</div>
+        <div class="e-where">jsonb · pulled to surface</div>
+        <div class="e-surface"><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="patient">
+        <div class="e-name">Prescription<span class="id">16</span></div>
+        <div class="e-fields"><span class="k">decision_id</span> · drug · dose · schedule · remaining · refill_in_days · pgx_informed</div>
+        <div class="e-where">Postgres · ePrescription queue</div>
+        <div class="e-surface"><span class="sf dash">/dash</span><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="patient">
+        <div class="e-name">AdherenceLog<span class="id">17</span></div>
+        <div class="e-fields"><span class="k">rx_id</span> · day · state (taken|late|missed|today)</div>
+        <div class="e-where">Postgres · auto-logged</div>
+        <div class="e-surface"><span class="sf dash">/dash</span><span class="sf clin">/clin</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="patient">
+        <div class="e-name">Ritual<span class="id">18</span></div>
+        <div class="e-fields"><span class="k">patient_id</span> · time · what · why · state</div>
+        <div class="e-where">Postgres · queued per day</div>
+        <div class="e-surface"><span class="sf dash">/dash</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="clinician">
+        <div class="e-name">SubProtocol<span class="id">19</span></div>
+        <div class="e-fields"><span class="k">id</span> · name · cohort · activation_rule · panel_composition</div>
+        <div class="e-where">Postgres · seeded</div>
+        <div class="e-surface"><span class="sf clin">/clin</span><span class="sf inv">/inv</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="clinician">
+        <div class="e-name">PanelDefinition<span class="id">20</span></div>
+        <div class="e-fields"><span class="k">subprotocol_id</span> · system · letter · tests[] · cadence · optimal_ranges</div>
+        <div class="e-where">Postgres · seeded · versioned</div>
+        <div class="e-surface"><span class="sf clin">/clin</span><span class="sf inv">/inv</span></div>
+      </div>
+
+      <div class="entity-row" data-tag="clinician">
+        <div class="e-name">LabPartner<span class="id">21</span></div>
+        <div class="e-fields"><span class="k">id</span> · name · country · lane (routine|pgx) · iso15189 · pricing_jsonb</div>
+        <div class="e-where">Postgres · per-country routing</div>
+        <div class="e-surface"><span class="sf clin">/clin</span><span class="sf inv">/inv</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ──────── 24 directed relationships ──────── -->
+  <div class="relationships-card">
+    <div class="entities-head">
+      <h3 class="entities-title">Twenty-four <em>directed contracts</em></h3>
+      <span class="eyebrow">P → AI · AI → P · AI → C · C → AI · C → P · P → C</span>
+    </div>
+    <div class="rel-grid" id="relGrid">
+      <div class="rel-row head"><span>From → To</span><span>Edge label</span><span>Cadence</span><span>Surface · contract text</span></div>
+
+      <!-- Patient → AI (5) -->
+      <div class="rel-row" data-side="p2ai"><span class="rel-from p">P</span><span class="rel-arrow">→</span><span class="rel-to ai">AI</span><span class="rel-name">symptom_self_report</span><span class="rel-cadence">on-demand</span><span class="rel-contract">/dash · 0–10 slider · self-report labelled</span></div>
+      <div class="rel-row" data-side="p2ai"><span class="rel-from p">P</span><span class="rel-arrow">→</span><span class="rel-to ai">AI</span><span class="rel-name">biometric_stream</span><span class="rel-cadence">continuous</span><span class="rel-contract">/dash · Apple Health · Oura · read-only</span></div>
+      <div class="rel-row" data-side="p2ai"><span class="rel-from p">P</span><span class="rel-arrow">→</span><span class="rel-to ai">AI</span><span class="rel-name">free_text_reply</span><span class="rel-cadence">on-demand</span><span class="rel-contract">/onb · /dash · SMS thread · chip + free-text</span></div>
+      <div class="rel-row" data-side="p2ai"><span class="rel-from p">P</span><span class="rel-arrow">→</span><span class="rel-to ai">AI</span><span class="rel-name">humanity_mode_change</span><span class="rel-cadence">on-demand</span><span class="rel-contract">/dash · 3 modes · persists, audited</span></div>
+      <div class="rel-row" data-side="p2ai"><span class="rel-from p">P</span><span class="rel-arrow">→</span><span class="rel-to ai">AI</span><span class="rel-name">consent_toggle</span><span class="rel-cadence">on-demand</span><span class="rel-contract">/onb · GDPR ledger · scope-by-scope</span></div>
+
+      <!-- AI → Patient (4) -->
+      <div class="rel-row" data-side="ai2p"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to p">P</span><span class="rel-name">micronote</span><span class="rel-cadence">daily</span><span class="rel-contract">/dash · 1-line synthesis, warm voice</span></div>
+      <div class="rel-row" data-side="ai2p"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to p">P</span><span class="rel-name">ritual_nudge</span><span class="rel-cadence">≥ 24h spacing · low</span><span class="rel-contract">/dash · 3 action tiles · today/tomorrow/this week</span></div>
+      <div class="rel-row" data-side="ai2p"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to p">P</span><span class="rel-name">memory_entry</span><span class="rel-cadence">event-triggered</span><span class="rel-contract">/dash · timeline · click → source + weight</span></div>
+      <div class="rel-row" data-side="ai2p"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to p">P</span><span class="rel-name">wellness_score_update</span><span class="rel-cadence">nightly</span><span class="rel-contract">/dash · bottom-left peek · drawer w/ AI Act trace</span></div>
+
+      <!-- AI → Clinician (7) -->
+      <div class="rel-row" data-side="ai2c"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to c">C</span><span class="rel-name">synthesized_handoff</span><span class="rel-cadence">pre-visit</span><span class="rel-contract">/clin · 1-paragraph w/ colour-highlights</span></div>
+      <div class="rel-row" data-side="ai2c"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to c">C</span><span class="rel-name">soap_draft</span><span class="rel-cadence">intra-visit · live</span><span class="rel-contract">/clin · auto-fills as transcript advances</span></div>
+      <div class="rel-row" data-side="ai2c"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to c">C</span><span class="rel-name">differential_ranked</span><span class="rel-cadence">pre + intra</span><span class="rel-contract">/clin · likely/expanded/can't-miss · w/ NAMS cite</span></div>
+      <div class="rel-row" data-side="ai2c"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to c">C</span><span class="rel-name">suggested_questions</span><span class="rel-cadence">pre-visit</span><span class="rel-contract">/clin · 4 prompts · use 1, skip 3</span></div>
+      <div class="rel-row" data-side="ai2c"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to c">C</span><span class="rel-name">rx_draft</span><span class="rel-cadence">post-visit</span><span class="rel-contract">/clin · queued · clinician signs</span></div>
+      <div class="rel-row" data-side="ai2c"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to c">C</span><span class="rel-name">lab_order_draft</span><span class="rel-cadence">post-visit</span><span class="rel-contract">/clin · LOINC + lab partner + price</span></div>
+      <div class="rel-row" data-side="ai2c"><span class="rel-from ai">AI</span><span class="rel-arrow">→</span><span class="rel-to c">C</span><span class="rel-name">escalation_alert</span><span class="rel-cadence">≤ 15 min · Tier 2</span><span class="rel-contract">/clin · banner · auto-routed</span></div>
+
+      <!-- Clinician → AI (5) -->
+      <div class="rel-row" data-side="c2ai"><span class="rel-from c">C</span><span class="rel-arrow">→</span><span class="rel-to ai">AI</span><span class="rel-name">sign_off_rx</span><span class="rel-cadence">post-visit</span><span class="rel-contract">/clin · server-side gate · audit-logged</span></div>
+      <div class="rel-row" data-side="c2ai"><span class="rel-from c">C</span><span class="rel-arrow">→</span><span class="rel-to ai">AI</span><span class="rel-name">soap_correction</span><span class="rel-cadence">intra · post</span><span class="rel-contract">/clin · edges-weight learning loop</span></div>
+      <div class="rel-row" data-side="c2ai"><span class="rel-from c">C</span><span class="rel-arrow">→</span><span class="rel-to ai">AI</span><span class="rel-name">memory_pin</span><span class="rel-cadence">on-demand</span><span class="rel-contract">/clin · marks claim for permanent surfacing</span></div>
+      <div class="rel-row" data-side="c2ai"><span class="rel-from c">C</span><span class="rel-arrow">→</span><span class="rel-to ai">AI</span><span class="rel-name">care_plan_update</span><span class="rel-cadence">post-visit</span><span class="rel-contract">/clin · new triggers · memory graph write</span></div>
+      <div class="rel-row" data-side="c2ai"><span class="rel-from c">C</span><span class="rel-arrow">→</span><span class="rel-to ai">AI</span><span class="rel-name">escalation_ack</span><span class="rel-cadence">≤ SLA</span><span class="rel-contract">/clin · closes Tier-routed alert · audit</span></div>
+
+      <!-- Clinician → Patient (2) -->
+      <div class="rel-row" data-side="c2p"><span class="rel-from c">C</span><span class="rel-arrow">→</span><span class="rel-to p">P</span><span class="rel-name">co_signed_decision</span><span class="rel-cadence">post-visit</span><span class="rel-contract">/dash · Rx · lab · referral · care plan</span></div>
+      <div class="rel-row" data-side="c2p"><span class="rel-from c">C</span><span class="rel-arrow">→</span><span class="rel-to p">P</span><span class="rel-name">video_visit</span><span class="rel-cadence">scheduled</span><span class="rel-contract">/clin intra · sync only · encrypted</span></div>
+
+      <!-- Patient → Clinician (1) -->
+      <div class="rel-row" data-side="p2c"><span class="rel-from p">P</span><span class="rel-arrow">→</span><span class="rel-to c">C</span><span class="rel-name">visit_attendance</span><span class="rel-cadence">scheduled</span><span class="rel-contract">/clin intra · most comms routes via AI</span></div>
+    </div>
+  </div>
+
+  <!-- ──────── Protocol loader spec ──────── -->
+  <div class="loader-card">
+    <div class="loader-head">
+      <div>
+        <span class="eyebrow" style="color: var(--lavender-deep);">Protocol loader · ingestion pipeline</span>
+        <h3>From clinician spreadsheet to <em class="serif-i">Memory Graph nodes</em>, in one command</h3>
+      </div>
+      <span class="loader-stamp">
+        <span class="mono">protocol_loader.py</span> · v1.0 · 25 May 2026
+      </span>
+    </div>
+
+    <div class="loader-flow">
+      <div class="lf-node"><span class="lf-tag">input</span><strong>panel_protocol_template.xlsx</strong><span>12 sheets · clinician-edited</span></div>
+      <span class="lf-arrow">→</span>
+      <div class="lf-node"><span class="lf-tag">step 1</span><strong>parse_triggers()</strong><span>option-gated · A/B/C filter</span></div>
+      <span class="lf-arrow">→</span>
+      <div class="lf-node"><span class="lf-tag">step 2</span><strong>encode_nodes()</strong><span>27 types · 8 clusters</span></div>
+      <span class="lf-arrow">→</span>
+      <div class="lf-node"><span class="lf-tag">step 3</span><strong>encode_edges()</strong><span>28 types · w/ cardinality</span></div>
+      <span class="lf-arrow">→</span>
+      <div class="lf-node gate"><span class="lf-tag">step 4</span><strong>tag_evidence()</strong><span>GG/CEG/RFP/SPC/OME · cited</span></div>
+      <span class="lf-arrow">→</span>
+      <div class="lf-node"><span class="lf-tag">output</span><strong>helen_carlos_graph.cypher</strong><span>load-ready · Neo4j / AGE</span></div>
+    </div>
+
+    <div class="loader-cols">
+      <div class="loader-col">
+        <span class="eyebrow">Spreadsheet inputs · 12 sheets</span>
+        <ul class="loader-sheets">
+          <li><span class="mono">01_Tests_Catalog</span> · analyte · unit · method · LOINC · reference range · optimal range</li>
+          <li><span class="mono">02_Cadence_Rules</span> · per-test interval by sub-protocol</li>
+          <li><span class="mono">03_Symptom_Presentations</span> · triggers test orders</li>
+          <li><span class="mono">04_Sub_Protocols</span> · cohort activation rules</li>
+          <li><span class="mono">05_Panels</span> · system · letter · markers · cadence</li>
+          <li><span class="mono">06_Trigger_Taxonomy</span> · 6 tiers · SLA · MDR class</li>
+          <li><span class="mono">07_Optimal_Ranges</span> · longevity literature</li>
+          <li><span class="mono">08_Composite_Cases</span> · real-clinician template</li>
+          <li><span class="mono">09_Lab_Partners</span> · DE/CH · pricing · LOINC</li>
+          <li><span class="mono">10_Trajectory_Case_Hanna_Y2</span> · 24-month exemplar · escalation @ M8</li>
+          <li><span class="mono">11_Guidelines</span> · 10 named guideline refs (NAMS · BMS · ESC/EAS · Endo Soc · IMS · NICE …)</li>
+          <li><span class="mono">12_Claim_Guideline_Mapping</span> · ~45 mappings · 33 confirmed · 10 pending · 2 tbd</li>
+        </ul>
+      </div>
+
+      <div class="loader-col">
+        <span class="eyebrow">Output graph · current state</span>
+        <div class="loader-metrics">
+          <div class="lm"><div class="lm-num">546</div><div class="lm-lbl">total nodes</div></div>
+          <div class="lm"><div class="lm-num">717</div><div class="lm-lbl">total edges</div></div>
+          <div class="lm"><div class="lm-num">211</div><div class="lm-lbl">EvidenceLink nodes</div></div>
+          <div class="lm"><div class="lm-num">79</div><div class="lm-lbl">CITES edges</div></div>
+          <div class="lm warn"><div class="lm-num">60</div><div class="lm-lbl">GG · still uncited <span class="serif-i">(pending real-clinician interview)</span></div></div>
+        </div>
+        <pre class="loader-code"><span class="kw">$</span> python protocol_loader.py panel_protocol_template.xlsx --verbose
+<span class="ok">✓</span> loaded 12 sheets · option=B
+<span class="ok">✓</span> parsed 320 base nodes + 226 evidence nodes
+<span class="ok">✓</span> encoded 717 edges
+<span class="warn">!</span> 60 GG claims missing citations (run with --strict-evidence to gate)
+<span class="ok">✓</span> wrote helen_carlos_graph.cypher · 1.2 MB</pre>
+      </div>
+    </div>
+
+    <div class="loader-foot">
+      <em class="serif-i">The clinician's expertise → versioned protocol rules → AI pipeline. Reproducible, auditable, transparent.</em>
+    </div>
+  </div>
+
+</main>
+
+<div class="demo-stamp" aria-label="Demo data — synthetic patients, not for clinical use">
+  <span class="gold-dot" aria-hidden="true"></span>
+  <span class="demo-text">Demo data · synthetic patients · not for clinical use</span>
+</div>
+
+<script>
+  document.querySelectorAll('#filters .filter').forEach(f => {
+    f.addEventListener('click', () => {
+      document.querySelectorAll('#filters .filter').forEach(x => x.classList.remove('is-on'));
+      f.classList.add('is-on');
+      const t = f.dataset.filter;
+      document.querySelectorAll('.entity-row[data-tag]').forEach(row => {
+        row.style.display = (t === 'all' || row.dataset.tag === t) ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

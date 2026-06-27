@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · Europe · the operations layer behind every visit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tour.css">
+<style>
+  :root {
+    --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+    --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+    --ink: oklch(0.18 0.026 255); --ink-2: oklch(0.32 0.022 255); --ink-3: oklch(0.42 0.020 252); --ink-4: oklch(0.58 0.014 248);
+    --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+    --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+    --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+    --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+    --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75); --amber-deep: oklch(0.55 0.080 75);
+    --signal: oklch(0.56 0.13 25); --signal-soft: oklch(0.96 0.030 25);
+    --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+    --max: 1320px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(58% 38% at 100% -6%, oklch(0.94 0.022 290 / 0.4), transparent 65%),
+      radial-gradient(46% 32% at -4% 100%, oklch(0.94 0.022 158 / 0.35), transparent 62%),
+      var(--porcelain);
+    color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6; font-weight: 420;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.03; mix-blend-mode: multiply; z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.018em; }
+  .serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+
+  /* Top bar */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px max(22px, 3vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.8); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 5px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); }
+  .brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.028em; }
+  .brand-sub { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+  .crumbs { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.12em; }
+  .crumbs a:hover { color: var(--ink); }
+
+  /* Hero */
+  .shell { max-width: var(--max); margin: 0 auto; padding: 40px max(22px, 3vw) 100px; position: relative; z-index: 2; }
+  .page-head { display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px; align-items: end; margin-bottom: 36px; }
+  @media (max-width: 940px) { .page-head { grid-template-columns: 1fr; gap: 24px; } }
+  .page-head h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 5.5vw, 64px); line-height: 1.0; letter-spacing: -0.03em; margin: 16px 0 0; font-variation-settings: "opsz" 144; }
+  .page-head h1 em { font-style: italic; color: var(--lavender-deep); }
+  .page-head .lede { font-family: var(--serif); font-size: 19px; line-height: 1.55; color: var(--ink-2); margin: 0; max-width: 56ch; font-weight: 420; }
+
+  /* Country switcher · big */
+  .country-big {
+    display: inline-flex; padding: 6px;
+    background: var(--mist); border: 1px solid var(--line);
+    border-radius: 999px; gap: 4px;
+  }
+  .country-big .cb {
+    padding: 12px 22px; border-radius: 999px; border: none; background: transparent;
+    font-family: var(--sans); font-size: 14.5px; font-weight: 500; color: var(--ink-2);
+    cursor: pointer; transition: background .25s, color .25s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .country-big .cb.is-on { background: var(--ink); color: var(--porcelain); box-shadow: 0 6px 16px -10px oklch(0.20 0.04 250 / 0.4); }
+  .country-big .cb .flag { font-size: 18px; }
+
+  /* Section */
+  .sec { margin: 36px 0; }
+  .sec-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 18px; flex-wrap: wrap; }
+  .sec-head h2 { font-family: var(--serif); font-weight: 350; font-size: clamp(28px, 3vw, 36px); line-height: 1.1; letter-spacing: -0.022em; margin: 0; font-variation-settings: "opsz" 144; }
+  .sec-head h2 em { font-style: italic; color: var(--lavender-deep); }
+  .sec-head p { font-family: var(--serif); color: var(--ink-2); margin: 0; max-width: 42ch; font-size: 15.5px; line-height: 1.5; font-weight: 420; }
+
+  /* Grid utilities */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 940px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  .tile {
+    padding: 20px 22px;
+    background: oklch(from var(--porcelain) l c h / 0.85);
+    border: 1px solid var(--line); border-radius: 18px;
+    backdrop-filter: blur(8px);
+  }
+  .tile strong { display: block; font-family: var(--serif); font-size: 19px; font-weight: 500; color: var(--ink); letter-spacing: -0.014em; }
+  .tile .tile-meta { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); letter-spacing: 0.08em; font-weight: 600; margin-top: 6px; text-transform: uppercase; }
+  .tile p { font-family: var(--serif); font-size: 15.5px; color: var(--ink-2); margin: 12px 0 0; line-height: 1.5; font-weight: 420; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+  .tile .tag {
+    display: inline-flex; padding: 4px 10px; border-radius: 999px;
+    background: var(--moss-soft); color: var(--moss-deep);
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 10px; width: max-content;
+  }
+  .tile.premium .tag { background: var(--clay-soft); color: var(--clay-deep); }
+  .tile.premium { border: 1px dashed oklch(0.78 0.06 35); }
+  .tile.lav .tag { background: var(--lavender-soft); color: var(--lavender-deep); }
+  .tile.warn { border-color: oklch(0.86 0.06 75); background: oklch(from var(--amber-soft) l c h / 0.6); }
+  .tile.warn .tag { background: var(--amber-deep); color: var(--porcelain); }
+
+  /* Differentiator strip */
+  .diff-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (max-width: 940px) { .diff-grid { grid-template-columns: 1fr; } }
+  .diff-tile {
+    padding: 22px 24px;
+    background: linear-gradient(180deg, oklch(0.97 0.014 290 / 0.5), oklch(from var(--porcelain) l c h / 0.6));
+    border: 1px solid oklch(0.88 0.03 290); border-radius: 18px;
+    backdrop-filter: blur(8px);
+  }
+  .diff-tile .moat-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--ink); color: var(--porcelain);
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+    text-transform: uppercase; font-weight: 600; margin-bottom: 10px;
+  }
+  .diff-tile h3 {
+    font-family: var(--serif); font-size: 21px; font-weight: 500;
+    letter-spacing: -0.014em; line-height: 1.2;
+    margin: 0 0 10px; color: var(--ink);
+  }
+  .diff-tile h3 em { font-style: italic; color: var(--lavender-deep); }
+  .diff-tile p {
+    font-family: var(--serif); font-size: 15.5px; line-height: 1.5;
+    color: var(--ink-2); margin: 0 0 14px; font-weight: 420;
+  }
+  .diff-tile .vs {
+    padding: 10px 12px; background: oklch(from var(--mist) l c h / 0.6);
+    border-radius: 10px; border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em;
+    color: var(--ink-2); line-height: 1.55; font-weight: 550;
+  }
+  .diff-tile .vs strong { color: var(--ink); font-weight: 700; }
+
+  /* Competitor comparison table */
+  .comp-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--porcelain); }
+  .comp-table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 14px; min-width: 760px; }
+  .comp-table th {
+    text-align: left; padding: 14px 16px; font-family: var(--mono);
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-3); background: oklch(from var(--mist) l c h / 0.6);
+    border-bottom: 1px solid var(--line); font-weight: 600;
+  }
+  .comp-table th.liamy { color: var(--lavender-deep); background: var(--lavender-soft); }
+  .comp-table td {
+    padding: 13px 16px; border-bottom: 1px solid var(--line);
+    color: var(--ink); font-size: 14.5px; line-height: 1.5;
+  }
+  .comp-table td.liamy { background: oklch(from var(--lavender-soft) l c h / 0.4); }
+  .comp-table tbody tr:last-child td { border-bottom: none; }
+  .comp-table td.feat { font-family: var(--serif); font-size: 15.5px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+  .yes { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--moss); color: var(--porcelain); align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+  .no  { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--mist); color: var(--ink-4); align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border: 1px solid var(--line); }
+  .partial { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--amber-soft); color: var(--amber-deep); align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border: 1px solid oklch(0.86 0.06 75); }
+
+  /* Demo stamp */
+  .demo-stamp { position: fixed; left: 22px; bottom: 22px; z-index: 25; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: oklch(0.22 0.024 255 / 0.92); color: oklch(0.94 0.012 240); border: 1px solid oklch(0.32 0.03 250); font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; pointer-events: none; backdrop-filter: blur(10px); box-shadow: 0 10px 30px -10px oklch(0.20 0.04 255 / 0.4); }
+  .demo-stamp .gold-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px oklch(0.76 0.08 75 / 0.35); animation: demoPulse 2.4s ease-in-out infinite; }
+  @keyframes demoPulse { 50% { opacity: 0.55; transform: scale(0.82); } }
+  @media (max-width: 540px) { .demo-stamp .demo-text { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html" class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Liamy<span class="brand-sub">europe operations</span></span>
+  </a>
+  <nav class="crumbs"><a href="index.html">portal</a> · operations · <strong style="color: var(--ink);">DACH</strong></nav>
+</header>
+
+<main class="shell">
+
+  <!-- Hero -->
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Operations layer · DACH-first · then EU</div>
+      <h1>The work <em>behind</em> every visit.</h1>
+    </div>
+    <p class="lede">
+      Labs, pharmacies, wearables, and EU compliance — every partner, every contract, every regulator,
+      one country toggle. Hard things in Europe, surfaced clearly. The moat US entrants would need
+      12&nbsp;– 18&nbsp;months to build.
+    </p>
+  </div>
+
+  <!-- Bain-grade CI validation strip -->
+  <section style="background: oklch(0.16 0.025 255); color: oklch(0.92 0.02 240); border-radius: 18px; padding: 28px 32px; margin: 0 0 36px;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
+      <div>
+        <div class="eyebrow" style="color: oklch(0.84 0.14 78);">Bain-grade CI · 50 competitors · 25 May 2026</div>
+        <h2 style="font-family: var(--serif); font-weight: 350; font-size: 28px; letter-spacing: -0.022em; margin: 8px 0 0; color: var(--porcelain); font-variation-settings: 'opsz' 144;">Validated against the 2026 set.</h2>
+      </div>
+      <div class="mono" style="font-size: 11px; color: oklch(0.78 0.04 240); letter-spacing: 0.12em;">Tier-1/2 sourcing · primary debunk</div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;">
+      <div style="padding: 18px 20px; background: oklch(0.22 0.025 255 / 0.6); border: 1px solid oklch(0.36 0.04 255); border-radius: 12px;">
+        <div style="font-family: var(--serif); font-weight: 300; font-size: 32px; color: oklch(0.86 0.16 158); font-variation-settings: 'opsz' 144;">6</div>
+        <div class="mono" style="font-size: 11px; color: oklch(0.78 0.04 240); letter-spacing: 0.12em; margin-top: 6px;">Genuine moats · validated</div>
+      </div>
+      <div style="padding: 18px 20px; background: oklch(0.22 0.025 255 / 0.6); border: 1px solid oklch(0.36 0.04 255); border-radius: 12px;">
+        <div style="font-family: var(--serif); font-weight: 300; font-size: 32px; color: oklch(0.88 0.10 75); font-variation-settings: 'opsz' 144;">5</div>
+        <div class="mono" style="font-size: 11px; color: oklch(0.78 0.04 240); letter-spacing: 0.12em; margin-top: 6px;">Table-stakes · must ship</div>
+      </div>
+      <div style="padding: 18px 20px; background: oklch(0.22 0.025 255 / 0.6); border: 1px solid oklch(0.36 0.04 255); border-radius: 12px;">
+        <div style="font-family: var(--serif); font-weight: 300; font-size: 32px; color: oklch(0.86 0.14 25); font-variation-settings: 'opsz' 144;">4</div>
+        <div class="mono" style="font-size: 11px; color: oklch(0.78 0.04 240); letter-spacing: 0.12em; margin-top: 6px;">Claims rewritten / removed</div>
+      </div>
+      <div style="padding: 18px 20px; background: oklch(0.22 0.025 255 / 0.6); border: 1px solid oklch(0.36 0.04 255); border-radius: 12px;">
+        <div style="font-family: var(--serif); font-weight: 300; font-size: 32px; color: oklch(0.92 0.045 285); font-variation-settings: 'opsz' 144;">12–24<span style="font-size: 18px; font-style: italic;">mo</span></div>
+        <div class="mono" style="font-size: 11px; color: oklch(0.78 0.04 240); letter-spacing: 0.12em; margin-top: 6px;">EU window before US capital crosses</div>
+      </div>
+    </div>
+
+    <div style="margin-top: 22px; padding-top: 20px; border-top: 1px solid oklch(0.36 0.04 255 / 0.6);">
+      <div class="eyebrow" style="color: oklch(0.86 0.10 25); margin-bottom: 12px;">What we removed from our pitch · primary-source debunked</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+        <div style="font-family: var(--serif); font-size: 14.5px; color: oklch(0.88 0.020 240); padding: 12px 14px; background: oklch(0.36 0.06 25 / 0.18); border-left: 3px solid oklch(0.56 0.13 25); border-radius: 6px;">
+          ✗ <em>"Midi has 45M covered lives"</em> — fabricated. joinmidi.com lists only Aetna/Cigna/Anthem/UHC PPO partnerships. No covered-lives figure exists.
+        </div>
+        <div style="font-family: var(--serif); font-size: 14.5px; color: oklch(0.88 0.020 240); padding: 12px 14px; background: oklch(0.36 0.06 25 / 0.18); border-left: 3px solid oklch(0.56 0.13 25); border-radius: 6px;">
+          ✗ <em>"Midi 85% insurance penetration"</em> — fabricated. Not on any primary source.
+        </div>
+        <div style="font-family: var(--serif); font-size: 14.5px; color: oklch(0.88 0.020 240); padding: 12px 14px; background: oklch(0.40 0.08 75 / 0.18); border-left: 3px solid oklch(0.76 0.08 75); border-radius: 6px;">
+          ↻ <em>"Autonomous AI prescribing"</em> — rewritten. Reframed as <strong>"clinician-supervised AI-assisted prescribing under MDR Class IIa"</strong>. Legion's Utah pilot is 15 SKUs only.
+        </div>
+        <div style="font-family: var(--serif); font-size: 14.5px; color: oklch(0.88 0.020 240); padding: 12px 14px; background: oklch(0.40 0.08 75 / 0.18); border-left: 3px solid oklch(0.76 0.08 75); border-radius: 6px;">
+          ↻ <em>"12% RCM uplift"</em> — rewritten. Quoted as <strong>"Legion CEO self-reports (Nov 2025 podcast)"</strong>; never as benchmark.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Six companies to actually worry about -->
+  <section class="sec" style="margin-bottom: 36px;">
+    <div class="sec-head">
+      <h2>Six companies to <em>actually</em> worry about</h2>
+      <p>Of the 50 surveyed: these six have both capability AND credible EU/DACH trajectory.</p>
+    </div>
+    <div class="grid-3">
+      <div class="tile" style="border-left: 3px solid oklch(0.56 0.13 25);">
+        <span class="tag" style="background: oklch(0.96 0.030 25); color: oklch(0.40 0.13 25);">P1 · weekly watch</span>
+        <strong>Midi Health</strong>
+        <div class="tile-meta">US · $1B valuation · Feb 2026</div>
+        <p>Not in EU today. Well-funded enough to enter at will. <strong>Most likely UK entry Q1–Q2 2027.</strong></p>
+      </div>
+      <div class="tile" style="border-left: 3px solid oklch(0.56 0.13 25);">
+        <span class="tag" style="background: oklch(0.96 0.030 25); color: oklch(0.40 0.13 25);">P1 · weekly watch</span>
+        <strong>Hers (Hims &amp; Hers)</strong>
+        <div class="tile-meta">US/EU · $1B ARR target 2026</div>
+        <p>Already in EU via Hims for ED/weight-loss. Menopause launched Oct 2025. <strong>EU expansion H2 2026 nearly certain.</strong></p>
+      </div>
+      <div class="tile" style="border-left: 3px solid oklch(0.56 0.13 25);">
+        <span class="tag" style="background: oklch(0.96 0.030 25); color: oklch(0.40 0.13 25);">P1 · weekly watch</span>
+        <strong>Function Health</strong>
+        <div class="tile-meta">US · $2.5B · Nov 2025</div>
+        <p>Biomarker-first. Menopause adjacency is small but trivial to add. <strong>Single biggest longevity-flank threat.</strong></p>
+      </div>
+      <div class="tile" style="border-left: 3px solid oklch(0.56 0.13 25);">
+        <span class="tag" style="background: oklch(0.96 0.030 25); color: oklch(0.40 0.13 25);">P1 · bi-weekly</span>
+        <strong>Maven Clinic</strong>
+        <div class="tile-meta">US · $2B+ · employer-first</div>
+        <p>Could win DACH BKK / Krankenkasse pilots if it enters. Watch employer announcements.</p>
+      </div>
+      <div class="tile" style="border-left: 3px solid oklch(0.76 0.08 75);">
+        <span class="tag" style="background: oklch(0.96 0.024 75); color: oklch(0.55 0.080 75);">P2 · bi-weekly</span>
+        <strong>Lojum</strong>
+        <div class="tile-meta">DE · seed · most direct analogue</div>
+        <p>German-language head start. Smaller, slower. <strong>No declared MDR class.</strong> Watch funding announcements.</p>
+      </div>
+      <div class="tile" style="border-left: 3px solid oklch(0.76 0.08 75);">
+        <span class="tag" style="background: oklch(0.96 0.024 75); color: oklch(0.55 0.080 75);">P2 · monthly</span>
+        <strong>Ada Health</strong>
+        <div class="tile-meta">DE · mature · triage</div>
+        <p>Markets "white-box transparent reasoning." If Ada moves toward longitudinal care, it becomes a major threat.</p>
+      </div>
+    </div>
+  </section>
+
+  <div style="display: flex; align-items: center; gap: 18px; margin-bottom: 36px; flex-wrap: wrap;">
+    <span class="eyebrow">Operating region:</span>
+    <div class="country-big" id="euroCountry">
+      <button class="cb is-on" data-cc="DE" onclick="setEuCountry('DE')">
+        <span class="flag">🇩🇪</span> Germany
+      </button>
+      <button class="cb" data-cc="CH" onclick="setEuCountry('CH')">
+        <span class="flag">🇨🇭</span> Switzerland
+      </button>
+    </div>
+    <span class="mono" style="color: var(--ink-3);">UK · FR · NL · IT — next 12 mo</span>
+  </div>
+
+  <!-- Labs section -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Labs · <em>two-lane</em> orchestration</h2>
+      <p>Routine + premium-gated. ISO 15189 enforced on every partner. LOINC + price + TAT on every line.</p>
+    </div>
+    <div class="grid-3">
+      <div class="tile">
+        <span class="tag">Routine · primary</span>
+        <strong id="euLab1">Labor Berlin</strong>
+        <div class="tile-meta">ISO 15189 · 24–48 h TAT</div>
+        <p>Hormones · cardiometabolic · inflammation · thyroid · bone turnover. Default for all sub-protocol baseline draws.</p>
+      </div>
+      <div class="tile">
+        <span class="tag">Routine · backup</span>
+        <strong id="euLab2">SYNLAB Deutschland</strong>
+        <div class="tile-meta">ISO 15189 · 24 h TAT · nationwide</div>
+        <p>Used when primary capacity hits its SLA. Backup keeps clinician promise to patient unchanged.</p>
+      </div>
+      <div class="tile premium">
+        <span class="tag">Premium · gated</span>
+        <strong id="euLab3">Limbach Heidelberg</strong>
+        <div class="tile-meta">CAP-accredited · 10–14 d TAT</div>
+        <p>Pharmacogenomics only. GenDG (DE) / HGTG (CH) written consent required. Clinician-triggered. Never default.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pharmacies section -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Pharmacies · <em>three fulfilment lanes</em></h2>
+      <p>Mail-order via eRezept, alternative cost-driven routing, or click-and-collect at the patient's local Apotheke.</p>
+    </div>
+    <div class="grid-3">
+      <div class="tile lav">
+        <span class="tag">eRezept · primary</span>
+        <strong id="euPharma1">DocMorris</strong>
+        <div class="tile-meta">NL-based · ships DE · GKV-listed</div>
+        <p>24–48 h delivery. Token-based eRezept fulfilment. Default for HRT refills and continuous-use medications.</p>
+      </div>
+      <div class="tile lav">
+        <span class="tag">eRezept · alt</span>
+        <strong id="euPharma2">Shop Apotheke</strong>
+        <div class="tile-meta">EU mail-order · NL/DE warehouses</div>
+        <p>Cost-driven routing. Cold-chain capable for TRT and biologics. Same eRezept token spec.</p>
+      </div>
+      <div class="tile">
+        <span class="tag">Local · pickup</span>
+        <strong id="euPharma3">Patient's local Apotheke</strong>
+        <div class="tile-meta">17,800 partner locations DE</div>
+        <p>Same-day pickup. Pharmacist consultation included. Patient sets default in their dashboard.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wearables section -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Wearables · <em>six sources</em>, source-neutral schema</h2>
+      <p>Apple HealthKit is primary. Oura and Google Health Connect connected. Whoop / Garmin / Withings available on request.</p>
+    </div>
+    <div class="grid-3">
+      <div class="tile">
+        <span class="tag">Connected</span>
+        <strong>Apple HealthKit</strong>
+        <div class="tile-meta">iOS · 8 of 13 data types · 184 d history</div>
+        <p>Sleep · RHR · HRV · steps · active energy · SpO₂ · skin temp · weight.</p>
+      </div>
+      <div class="tile">
+        <span class="tag">Connected</span>
+        <strong>Oura Ring</strong>
+        <div class="tile-meta">Cloud API · nightly · 211 nights</div>
+        <p>Sleep architecture · overnight HR · HRV · readiness · skin-temp delta · cycle predictions.</p>
+      </div>
+      <div class="tile">
+        <span class="tag">Connected</span>
+        <strong>Google Health Connect</strong>
+        <div class="tile-meta">Android · FHIR Medical Records · Feb 2026</div>
+        <p>Cross-vendor aggregator. Pulls Samsung Health, Fitbit, Withings, Polar, Garmin Connect.</p>
+      </div>
+      <div class="tile">
+        <span class="tag" style="background: var(--mist); color: var(--ink-3);">Available</span>
+        <strong>WHOOP</strong>
+        <div class="tile-meta">Clinician-grade · May 2026 · HealthEx EHR sync</div>
+        <p>Strain · recovery · sleep · journal. New "Proactive Check-In" AI features.</p>
+      </div>
+      <div class="tile">
+        <span class="tag" style="background: var(--mist); color: var(--ink-3);">Available</span>
+        <strong>Garmin Connect</strong>
+        <div class="tile-meta">Via Health Connect aggregator</div>
+        <p>Endurance metrics · Body Battery · Pulse Ox · advanced sleep stages.</p>
+      </div>
+      <div class="tile">
+        <span class="tag" style="background: var(--mist); color: var(--ink-3);">Available</span>
+        <strong>Withings</strong>
+        <div class="tile-meta">FR/CH-based · MDR Class IIa cleared</div>
+        <p>ScanWatch ECG · BPM Core blood pressure · Body Cardio scale · Sleep Analyzer mat.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EU Compliance section -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>EU compliance · <em>the hard things, surfaced</em></h2>
+      <p>Eight items that are genuinely hard to do in Europe. Each is a moat against US entrants.</p>
+    </div>
+    <div class="grid-2">
+      <div class="tile">
+        <span class="tag">✓ Live</span>
+        <strong>EU MDR Class IIb</strong>
+        <p>MDCG 2019-11 Rule 11 · Option B selected · counsel sign-off pending Thu 28 May. Above the new <em>OLG Hamburg</em> Class IIa floor (July 2024).</p>
+      </div>
+      <div class="tile">
+        <span class="tag">✓ Live</span>
+        <strong>GDPR · Article 28 DPA</strong>
+        <p>Signed with every lab and pharmacy partner. Processor inventory live. Sub-processor change requires 30-day patient notice.</p>
+      </div>
+      <div class="tile">
+        <span class="tag">✓ Live</span>
+        <strong>eIDAS qualified e-signature</strong>
+        <p>Every prescription Liamy drafts is co-signed by physician via QES per <em>Regulation (EU) 910/2014</em>. Auditable across all 27 member states.</p>
+      </div>
+      <div class="tile">
+        <span class="tag">✓ Live</span>
+        <strong>eRezept (DE) · ZertES (CH)</strong>
+        <p>German national ePrescription · token + QR · gematik connector certified. Swiss equivalent via cantonal pharmacy network and CSA-issued certificates.</p>
+      </div>
+      <div class="tile">
+        <span class="tag">✓ Live</span>
+        <strong>GenDG (DE) · HGTG (CH)</strong>
+        <p>Genetic-testing consent paths. PGx orders gated behind written informed consent + counselling. Direct-to-consumer prohibited in CH.</p>
+      </div>
+      <div class="tile">
+        <span class="tag">✓ Live</span>
+        <strong>EU AI Act · Art. 13 transparency</strong>
+        <p>Reasoning chain accessible on every claim. High-risk obligations ready for <em>August 2026</em> deadline. Compliant ahead of enforcement.</p>
+      </div>
+      <div class="tile">
+        <span class="tag">✓ Live</span>
+        <strong>ISO 15189 · all lab partners</strong>
+        <p>Medical-lab quality standard. Enforced at partner onboarding · annual re-audit. Below this is not a question.</p>
+      </div>
+      <div class="tile warn">
+        <span class="tag">◐ Architecture-ready</span>
+        <strong>EHDS · European Health Data Space</strong>
+        <p>Secondary-use opt-in surface drafted. Awaiting national node go-live (DE) and cantonal coordination (CH). Ready when the regulation activates.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Differentiation section -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>What <em>only Liamy</em> ships today</h2>
+      <p>Mapped against the 50-company competitive intelligence sweep (Bain-grade · 25 May 2026). Each one survived fact-check.</p>
+    </div>
+    <div class="diff-grid">
+      <div class="diff-tile">
+        <span class="moat-tag">Confirmed moat · 1 of 6</span>
+        <h3>Full multi-step <em>LLM reasoning chain</em> exposed to a midlife consumer</h3>
+        <p>Ada Health markets "explainable reasoning." Buoy and K-Health expose simplified probabilistic paths. <strong>No competitor exposes a full multi-step reasoning chain</strong> to a midlife consumer. White space.</p>
+        <div class="vs"><strong>vs. Ada · Buoy · K-Health</strong> · simplified probabilistic only — never multi-step</div>
+      </div>
+      <div class="diff-tile">
+        <span class="moat-tag">Confirmed moat · 2 of 6</span>
+        <h3>Longitudinal <em>Memory Graph</em> + own-voice patient narrative</h3>
+        <p>Function $2.5B, Aware CH 110+ biomarkers — both surface biomarker dashboards. Neither carries the narrative thread: what the patient said three weeks ago, why she said it, and what changed.</p>
+        <div class="vs"><strong>vs. Function · Aware · InsideTracker</strong> · all biomarker-first, no longitudinal narrative</div>
+      </div>
+      <div class="diff-tile">
+        <span class="moat-tag">Confirmed moat · 3 of 6</span>
+        <h3>DACH <em>MDR Class IIb pathway</em> with counsel sign-off</h3>
+        <p>Lojum (DE) and Aware (CH) operate in DACH but at Class IIa. Liamy chose Class IIb deliberately for the wider intended-purpose claim. Document trail visible at <a href="regulatory.html" style="color: var(--lavender-deep); text-decoration: underline;">/regulatory</a>.</p>
+        <div class="vs"><strong>vs. Lojum · Aware · Hers EU</strong> · all IIa or lower — no IIb with public counsel memo</div>
+      </div>
+      <div class="diff-tile">
+        <span class="moat-tag">Confirmed moat · 4 of 6</span>
+        <h3>Three-mode <em>humanity dial</em> — patient sets AI presence</h3>
+        <p>Doctor-led · Hybrid · AI-first. The dial actually changes who speaks first and how often. Maven, Midi, Hers all assume one preset model. Patient agency over the AI-to-human ratio is unique.</p>
+        <div class="vs"><strong>vs. Maven · Midi · Hers</strong> · all preset · no patient-side control over AI presence</div>
+      </div>
+      <div class="diff-tile">
+        <span class="moat-tag">Confirmed moat · 5 of 6</span>
+        <h3>Per-claim <em>epistemic tags</em> + citation chips</h3>
+        <p>Every AI claim carries GG / CEG / RFP / SPC / OME tag plus the named guideline (NAMS 2022, ESC/EAS 2019, Endocrine Society 2018, BMS / WHC 2020). Visible on /clinician differential.</p>
+        <div class="vs"><strong>Nothing in the CI sweep</strong> · per-claim epistemic tagging is unique to Liamy</div>
+      </div>
+      <div class="diff-tile">
+        <span class="moat-tag">Confirmed moat · 6 of 6</span>
+        <h3>Patient <em>story narration</em> with own-voice quotes</h3>
+        <p>The 90-second narrated patient brief on /clinician — AI narrator (opposite-gender) interleaved with the patient's own voice. Lets the doctor walk into a visit knowing the person, not just the chart.</p>
+        <div class="vs"><strong>Nothing in the CI sweep</strong> · own-voice narrated patient briefing is unique to Liamy</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Competitive table -->
+  <section class="sec">
+    <div class="sec-head">
+      <h2>Feature matrix · <em>Liamy</em> vs. nearest 8</h2>
+      <p>Picked from the CI sheet 2 "Feature Matrix" by threat score. Sorted DACH → EU → US.</p>
+    </div>
+    <div class="comp-table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th class="liamy">Liamy</th>
+            <th>Aware <span class="mono" style="color: var(--ink-3);">CH</span></th>
+            <th>Lojum <span class="mono" style="color: var(--ink-3);">DE</span></th>
+            <th>Hers EU <span class="mono" style="color: var(--ink-3);">via ZAVA</span></th>
+            <th>Function <span class="mono" style="color: var(--ink-3);">US</span></th>
+            <th>Midi <span class="mono" style="color: var(--ink-3);">US</span></th>
+            <th>Maven <span class="mono" style="color: var(--ink-3);">US</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feat">Multi-step LLM reasoning chain (consumer-facing)</td>
+            <td class="liamy"><span class="yes">✓</span></td>
+            <td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td>
+          </tr>
+          <tr>
+            <td class="feat">Longitudinal Memory Graph (own-voice narrative)</td>
+            <td class="liamy"><span class="yes">✓</span></td>
+            <td><span class="partial">~</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="partial">~</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td>
+          </tr>
+          <tr>
+            <td class="feat">MDR Class IIb (above OLG Hamburg floor)</td>
+            <td class="liamy"><span class="yes">✓</span></td>
+            <td><span class="partial">IIa</span></td><td><span class="partial">IIa</span></td><td><span class="partial">IIa</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td>
+          </tr>
+          <tr>
+            <td class="feat">eRezept (DE) + ZertES (CH) live</td>
+            <td class="liamy"><span class="yes">✓</span></td>
+            <td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="partial">DE only</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td>
+          </tr>
+          <tr>
+            <td class="feat">GenDG / HGTG genetic-testing consent path</td>
+            <td class="liamy"><span class="yes">✓</span></td>
+            <td><span class="partial">~</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td>
+          </tr>
+          <tr>
+            <td class="feat">EU AI Act · Art. 13 transparency in product</td>
+            <td class="liamy"><span class="yes">✓</span></td>
+            <td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td>
+          </tr>
+          <tr>
+            <td class="feat">Three-mode humanity dial (AI presence control)</td>
+            <td class="liamy"><span class="yes">✓</span></td>
+            <td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td>
+          </tr>
+          <tr>
+            <td class="feat">Per-claim epistemic tags + named-guideline cites</td>
+            <td class="liamy"><span class="yes">✓</span></td>
+            <td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="partial">~</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td>
+          </tr>
+          <tr>
+            <td class="feat">Apple Health + Oura + Health Connect (3 wearables)</td>
+            <td class="liamy"><span class="yes">✓</span></td>
+            <td><span class="partial">2</span></td><td><span class="partial">1</span></td><td><span class="no">·</span></td><td><span class="yes">✓</span></td><td><span class="partial">1</span></td><td><span class="partial">2</span></td>
+          </tr>
+          <tr>
+            <td class="feat">Patient story narration (AI + own voice)</td>
+            <td class="liamy"><span class="yes">✓</span></td>
+            <td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td><td><span class="no">·</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-family: var(--serif); font-size: 14.5px; color: var(--ink-3); margin: 14px 0 0; font-style: italic; line-height: 1.5;">
+      ✓ shipped · ~ partial / claimed but not visible · · not shipped. Source: Liamy_Competitive_Intelligence.xlsx (sheet 2 · 50 companies · prepared 25 May 2026).
+    </p>
+  </section>
+
+  <!-- Closing manifesto -->
+  <section class="sec" style="margin-top: 56px;">
+    <div class="tile" style="background: var(--ink); color: var(--porcelain); border: none; padding: 36px 40px;">
+      <span class="eyebrow" style="color: oklch(0.78 0.06 290);">The strategic line</span>
+      <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.6vw, 40px); margin: 14px 0 18px; line-height: 1.15; color: oklch(0.96 0.012 240); letter-spacing: -0.022em; font-variation-settings: 'opsz' 144;">
+        Anyone can build the symptom tracker. Nobody can build <em style="font-style: italic; color: oklch(0.86 0.06 290);">this</em> in eighteen months — and that's our window.
+      </h2>
+      <p style="font-family: var(--serif); font-size: 16.5px; line-height: 1.55; color: oklch(0.85 0.012 240); max-width: 64ch; margin: 0; font-weight: 420;">
+        Function and Midi have the US capital. Hers has the brand. None of them have an EU MDR Class IIb pathway, eRezept integration, GenDG consent flows, AI Act Art. 13 transparency, ISO 15189 lab contracts, or eIDAS-signed prescription chains. <em>That's the moat.</em>
+        Each of these took 6–12 months to build. They compound. By the time a US entrant decides Europe matters in 2026, we'll be operating in three countries.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<div class="demo-stamp" aria-label="Demo data — synthetic patients, not for clinical use">
+  <span class="gold-dot" aria-hidden="true"></span>
+  <span class="demo-text">Demo data · synthetic patients · not for clinical use</span>
+</div>
+
+<script src="assets/tour.js"></script>
+<script>
+  const EU_DATA = {
+    DE: { lab1: 'Labor Berlin', lab2: 'SYNLAB Deutschland', lab3: 'Limbach Heidelberg',
+          ph1: 'DocMorris', ph2: 'Shop Apotheke', ph3: "Patient's local Apotheke" },
+    CH: { lab1: 'Viollier', lab2: 'Unilabs Suisse', lab3: 'Medica Zürich',
+          ph1: 'Coop Vitality', ph2: 'Amavita', ph3: 'Sun Store · pickup' },
+  };
+  function setEuCountry(cc) {
+    const d = EU_DATA[cc]; if (!d) return;
+    document.querySelectorAll('.cb[data-cc]').forEach(b => b.classList.toggle('is-on', b.dataset.cc === cc));
+    document.getElementById('euLab1').textContent = d.lab1;
+    document.getElementById('euLab2').textContent = d.lab2;
+    document.getElementById('euLab3').textContent = d.lab3;
+    document.getElementById('euPharma1').textContent = d.ph1;
+    document.getElementById('euPharma2').textContent = d.ph2;
+    document.getElementById('euPharma3').textContent = d.ph3;
+  }
+  setEuCountry('DE');
+</script>
+
+</body>
+</html>

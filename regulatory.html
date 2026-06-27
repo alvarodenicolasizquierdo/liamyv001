@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · Regulatory pathway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+    --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+    --ink: oklch(0.205 0.024 255); --ink-2: oklch(0.38 0.020 255); --ink-3: oklch(0.56 0.015 250); --ink-4: oklch(0.70 0.010 245);
+    --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+    --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+    --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+    --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+    --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75); --amber-deep: oklch(0.55 0.080 75);
+    --signal: oklch(0.56 0.13 25); --signal-soft: oklch(0.96 0.030 25); --signal-deep: oklch(0.40 0.13 25);
+    --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+    --max: 1320px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(58% 38% at 100% -6%, oklch(0.94 0.022 290 / 0.4), transparent 65%),
+      radial-gradient(50% 35% at -4% 100%, oklch(0.95 0.022 35 / 0.3), transparent 62%),
+      var(--porcelain);
+    color: var(--ink); font-family: var(--sans); font-size: 13.5px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.03; mix-blend-mode: multiply; z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: var(--serif); font-weight: 350; letter-spacing: -0.018em; }
+  .serif-i { font-family: var(--serif); font-style: italic; font-weight: 350; }
+  .mono { font-family: var(--mono); }
+  .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  ::selection { background: var(--lavender-soft); }
+
+  /* Top bar */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px max(22px, 3vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.8); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand-mark { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 4px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); }
+  .brand-name { font-family: var(--serif); font-size: 20px; letter-spacing: -0.028em; }
+  .brand-sub { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+  .crumbs { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); letter-spacing: 0.12em; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); }
+
+  .shell { max-width: var(--max); margin: 0 auto; padding: 36px max(22px, 3vw) 80px; position: relative; z-index: 2; }
+
+  /* Page head */
+  .page-head { display: grid; grid-template-columns: 1.4fr 1fr; gap: 60px; align-items: end; margin-bottom: 36px; }
+  @media (max-width: 940px) { .page-head { grid-template-columns: 1fr; gap: 18px; } }
+  .page-head h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 5vw, 60px); line-height: 1.0; letter-spacing: -0.028em; margin: 14px 0 0; font-variation-settings: "opsz" 144; }
+  .page-head h1 em { font-style: italic; color: var(--lavender-deep); }
+  .page-head .lede { font-family: var(--serif); font-size: 17px; line-height: 1.55; color: var(--ink-2); margin: 0; max-width: 56ch; font-weight: 340; }
+  .counsel { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-deep); border: 1px solid oklch(0.86 0.06 75); font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 18px; }
+  .counsel .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px oklch(0.76 0.080 75 / 0.25); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; transform: scale(0.8); } }
+
+  /* Framework banner */
+  .framework { padding: 22px 28px; background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 18px; display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; margin-bottom: 32px; }
+  .framework .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--lavender-soft); color: var(--lavender-deep); display: inline-flex; align-items: center; justify-content: center; }
+  .framework h3 { font-family: var(--serif); font-size: 17px; font-weight: 340; margin: 0; letter-spacing: -0.012em; }
+  .framework p { font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--ink-2); margin: 4px 0 0; line-height: 1.5; max-width: 78ch; }
+  .framework .date { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; }
+
+  /* Options grid */
+  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px; }
+  @media (max-width: 940px) { .options { grid-template-columns: 1fr; } }
+  .option {
+    position: relative; padding: 26px 28px;
+    background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 22px;
+    cursor: pointer; transition: border-color .25s, transform .2s, box-shadow .3s;
+    overflow: hidden;
+  }
+  .option:hover { transform: translateY(-2px); border-color: var(--line-2); }
+  .option.is-selected { border-color: var(--ink); box-shadow: 0 1px 0 oklch(0.30 0.04 250 / 0.4), 0 30px 60px -32px oklch(0.20 0.04 255 / 0.5); }
+  .option.recommended::before { content: "Recommended"; position: absolute; top: 14px; right: 14px; padding: 3px 10px; border-radius: 999px; background: var(--moss); color: var(--porcelain); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .option .id { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--ink-3); }
+  .option h3 { font-family: var(--serif); font-weight: 340; font-size: 22px; letter-spacing: -0.014em; margin: 8px 0 4px; }
+  .option .class { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: var(--mist); color: var(--ink-2); font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 14px; }
+  .option.is-selected .class { background: var(--lavender-soft); color: var(--lavender-deep); }
+  .option .tagline { font-family: var(--serif); font-size: 14.5px; font-style: italic; color: var(--ink-3); margin: 0 0 16px; line-height: 1.5; }
+  .option .group { margin-top: 12px; }
+  .option .group h4 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 6px; }
+  .option ul { margin: 0; padding-left: 18px; }
+  .option li { font-family: var(--serif); font-size: 13.5px; color: var(--ink-2); margin-bottom: 4px; line-height: 1.45; }
+  .option .verdict { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line-2); font-family: var(--serif); font-style: italic; font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+  .option .radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-2); position: absolute; top: 28px; right: 28px; background: var(--porcelain); transition: background .25s, border-color .25s; }
+  .option.recommended .radio { top: 50px; }
+  .option.is-selected .radio { background: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 3px var(--porcelain); }
+
+  /* Escalation matrix */
+  .matrix-card { background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 22px; padding: 26px 28px; margin-bottom: 32px; backdrop-filter: blur(8px); }
+  .matrix-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .matrix-title { font-family: var(--serif); font-weight: 340; font-size: 22px; letter-spacing: -0.014em; margin: 0; }
+  .matrix-title em { font-style: italic; color: var(--lavender-deep); }
+  .matrix { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .matrix-row { display: grid; grid-template-columns: 60px 1.8fr 0.8fr 1fr 1fr 1fr 1fr; gap: 14px; align-items: start; padding: 16px 4px; border-bottom: 1px solid var(--line); }
+  .matrix-row.head { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; padding: 12px 4px; background: oklch(from var(--mist) l c h / 0.6); border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--line); }
+  @media (max-width: 1080px) { .matrix-row { grid-template-columns: 50px 2fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr; font-size: 12.5px; } }
+  .tier-id { font-family: var(--serif); font-size: 28px; color: var(--ink); font-weight: 300; letter-spacing: -0.02em; line-height: 1; padding-top: 2px; }
+  .tier-name { font-family: var(--serif); font-size: 14.5px; color: var(--ink); font-weight: 350; letter-spacing: -0.01em; }
+  .tier-sla { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.12em; color: var(--ink-3); margin-top: 4px; text-transform: uppercase; }
+  .tier-pattern { font-family: var(--serif); font-style: italic; font-size: 12.5px; color: var(--ink-3); margin-top: 6px; line-height: 1.5; }
+  .tier-driver { font-family: var(--mono); font-size: 12.5px; color: var(--signal-deep); text-transform: uppercase; letter-spacing: 0.1em; }
+  .tier-cell { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--ink-2); padding: 3px 0; }
+  .tier-cell .state {
+    display: inline-block; padding: 3px 8px; border-radius: 8px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .state.in { background: var(--moss-soft); color: var(--moss-deep); }
+  .state.out { background: var(--mist); color: var(--ink-4); }
+  .state.rescoped { background: var(--amber-soft); color: var(--amber-deep); }
+  .state-class { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--ink); display: block; margin-top: 4px; }
+  .matrix-row.decisive { background: var(--lavender-soft); border-left: 3px solid var(--lavender); border-radius: 8px 0 0 8px; padding-left: 12px; margin-left: -8px; }
+  .matrix-row.decisive .tier-name::after { content: " · decisive"; font-family: var(--mono); font-size: 12px; color: var(--lavender-deep); letter-spacing: 0.14em; text-transform: uppercase; margin-left: 6px; }
+
+  /* Pipeline diagram */
+  .pipeline-card { background: oklch(from var(--ink) l c h / 0.97); color: var(--porcelain); border-radius: 22px; padding: 28px 32px; margin-bottom: 32px; overflow-x: auto; }
+  .pipeline-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .pipeline-head h3 { font-family: var(--serif); font-weight: 340; font-size: 18px; margin: 0; color: var(--porcelain); }
+  .pipeline-head .meta { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; color: oklch(0.7 0.012 240); text-transform: uppercase; }
+  .pipeline-diagram { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+  .pipe-node { padding: 14px 18px; background: oklch(0.30 0.03 250); border: 1px solid oklch(0.40 0.04 250); border-radius: 14px; min-width: 130px; }
+  .pipe-node .label { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: oklch(0.7 0.012 240); text-transform: uppercase; }
+  .pipe-node .name { font-family: var(--serif); font-size: 14.5px; color: var(--porcelain); margin-top: 4px; }
+  .pipe-node.gate { background: oklch(0.40 0.06 290); border-color: oklch(0.55 0.06 290); }
+  .pipe-arrow { color: oklch(0.6 0.04 240); font-family: var(--mono); font-size: 18px; }
+  .pipe-code { padding: 18px 22px; background: oklch(0.16 0.02 250); border: 1px solid oklch(0.28 0.03 250); border-radius: 14px; font-family: var(--mono); font-size: 12px; color: oklch(0.85 0.02 240); line-height: 1.7; overflow-x: auto; }
+  .pipe-code .kw { color: oklch(0.78 0.10 290); }
+  .pipe-code .str { color: oklch(0.78 0.10 158); }
+  .pipe-code .num { color: oklch(0.78 0.10 75); }
+  .pipe-code .com { color: oklch(0.55 0.02 240); font-style: italic; }
+
+  /* Open questions */
+  .questions-card { background: oklch(from var(--porcelain) l c h / 0.7); border: 1px solid var(--line); border-radius: 22px; padding: 26px 28px; }
+  .q-item { display: grid; grid-template-columns: 36px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px dashed var(--line-2); }
+  .q-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .q-num { font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--lavender-deep); line-height: 1; padding-top: 4px; }
+  .q-text { font-family: var(--serif); font-size: 14.5px; color: var(--ink); line-height: 1.55; font-weight: 340; }
+  .q-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--lavender-soft); color: var(--lavender-deep); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; margin-right: 8px; }
+
+  /* ─── Option B status banner ─── */
+  .status-banner {
+    display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center;
+    padding: 22px 28px;
+    background: linear-gradient(135deg, oklch(0.96 0.024 75 / 0.7), oklch(0.94 0.024 290 / 0.5));
+    border: 1px solid oklch(0.78 0.07 75);
+    border-radius: 20px;
+    margin-bottom: 22px;
+  }
+  .status-banner .sb-tag {
+    display: inline-flex; padding: 5px 12px; border-radius: 999px;
+    background: var(--amber-deep); color: var(--porcelain);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .status-banner strong { font-family: var(--serif); font-weight: 350; font-size: 17px; color: var(--ink); letter-spacing: -0.014em; }
+  .status-banner p { font-family: var(--serif); font-size: 13.5px; color: var(--ink-2); line-height: 1.55; margin: 8px 0 0; max-width: 80ch; font-weight: 340; }
+  .status-banner p strong { font-style: italic; font-weight: 350; color: var(--amber-deep); }
+  .sb-dial {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 18px 24px; min-width: 110px;
+    background: var(--porcelain); border: 1px solid var(--line); border-radius: 16px;
+  }
+  .dl-num { font-family: var(--serif); font-weight: 300; font-size: 56px; line-height: 1; color: var(--amber-deep); letter-spacing: -0.04em; font-variation-settings: "opsz" 144; }
+  .dl-lbl { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; }
+
+  /* ─── Counsel memo card ─── */
+  .memo-card {
+    background: oklch(from var(--porcelain) l c h / 0.85);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    backdrop-filter: blur(8px);
+  }
+  .memo-head {
+    display: grid; grid-template-columns: 1fr auto; gap: 28px;
+    align-items: start;
+    padding-bottom: 22px;
+    border-bottom: 1px dashed var(--line-2);
+    margin-bottom: 22px;
+  }
+  .memo-head h3 {
+    font-family: var(--serif); font-weight: 320;
+    font-size: clamp(24px, 2.6vw, 30px);
+    letter-spacing: -0.02em; line-height: 1.15;
+    margin: 8px 0 0; max-width: 28ch;
+    font-variation-settings: "opsz" 144;
+  }
+  .memo-stamp {
+    text-align: right;
+    font-family: var(--mono); font-size: 12.5px;
+    color: var(--ink-3); letter-spacing: 0.1em;
+    line-height: 1.7;
+  }
+  .memo-stamp .ms-from,
+  .memo-stamp .ms-to,
+  .memo-stamp .ms-date { display: block; }
+  .memo-stamp .ms-to { color: var(--ink-2); }
+  .memo-body { display: grid; gap: 18px; }
+  .memo-block { display: grid; grid-template-columns: 36px 1fr; gap: 14px; }
+  .mb-num {
+    font-family: var(--serif); font-weight: 300;
+    font-size: 28px; line-height: 1; color: var(--lavender-deep);
+    letter-spacing: -0.02em; padding-top: 6px;
+    font-variation-settings: "opsz" 144;
+  }
+  .memo-block h4 {
+    font-family: var(--serif); font-weight: 350; font-size: 16px;
+    letter-spacing: -0.012em; color: var(--ink); margin: 0 0 6px;
+  }
+  .memo-block p {
+    font-family: var(--serif); font-size: 14px; line-height: 1.55;
+    color: var(--ink-2); margin: 0 0 6px; font-weight: 340;
+  }
+  .memo-block p strong { font-style: italic; font-weight: 350; color: var(--ink); }
+  .memo-list {
+    list-style: none; padding: 0; margin: 8px 0 0;
+    display: grid; gap: 6px;
+  }
+  .memo-list li {
+    font-family: var(--serif); font-size: 13.5px;
+    color: var(--ink-2); line-height: 1.5;
+    padding-left: 18px; position: relative;
+  }
+  .memo-list li::before {
+    content: "·"; position: absolute; left: 4px; top: -2px;
+    color: var(--lavender-deep); font-size: 24px; line-height: 1;
+  }
+  .memo-foot {
+    margin-top: 22px; padding-top: 18px;
+    border-top: 1px dashed var(--line-2);
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .memo-foot .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 18px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--porcelain); color: var(--ink);
+    cursor: pointer; font-family: var(--sans); font-size: 13px; font-weight: 500;
+    transition: transform .18s, background .2s;
+  }
+  .memo-foot .btn:hover { transform: translateY(-1px); background: var(--mist); }
+  .memo-foot .btn.primary { background: var(--ink); color: var(--porcelain); border-color: var(--ink); }
+
+  /* Counsel signed state */
+  body[data-counsel="signed"] .status-banner {
+    background: linear-gradient(135deg, oklch(0.95 0.022 158 / 0.7), oklch(0.94 0.024 158 / 0.5));
+    border-color: oklch(0.78 0.06 158);
+  }
+  body[data-counsel="signed"] .sb-tag { background: var(--moss-deep); }
+  body[data-counsel="signed"] .sb-dial { border-color: oklch(0.78 0.06 158); }
+  body[data-counsel="signed"] .dl-num { color: var(--moss-deep); }
+  body[data-counsel="signed"] .counsel .dot { background: var(--moss); box-shadow: 0 0 0 4px oklch(0.56 0.058 158 / 0.25); }
+  body[data-counsel="signed"] .counsel { background: var(--moss-soft); color: var(--moss-deep); border-color: oklch(0.86 0.04 158); }
+
+  .demo-stamp { position: fixed; left: 22px; bottom: 22px; z-index: 25; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: oklch(0.22 0.024 255 / 0.92); color: oklch(0.94 0.012 240); border: 1px solid oklch(0.32 0.03 250); font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; pointer-events: none; backdrop-filter: blur(10px); box-shadow: 0 10px 30px -10px oklch(0.20 0.04 255 / 0.4); }
+  .demo-stamp .gold-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px oklch(0.76 0.08 75 / 0.35); animation: demoPulse 2.4s ease-in-out infinite; }
+  @keyframes demoPulse { 50% { opacity: 0.55; transform: scale(0.82); } }
+  @media (max-width: 540px) { .demo-stamp { padding: 8px; } .demo-stamp .demo-text { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html" class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-name">Liamy<span class="brand-sub">regulatory pathway</span></span>
+  </a>
+  <nav class="crumbs"><a href="index.html">portal</a> · internal · <strong style="color: var(--ink);">regulatory</strong></nav>
+  <span class="pill">MDR · Class IIb · proposed</span>
+</header>
+
+<main class="shell">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Internal · single highest-leverage decision</div>
+      <h1>MDCG 2019-11,<br/>made <em>decisive.</em></h1>
+      <div class="counsel">
+        <span class="dot"></span>
+        Counsel sign-off · pending · Eva Lindqvist · Thu 28 May
+      </div>
+    </div>
+    <p class="lede">
+      Rule 11 governs decision-support software. We pick one of three options. Each option re-shapes
+      which of the six escalation tiers stay in scope. The selected option drives the loader's
+      <span class="mono">parse_triggers()</span> filter — switching after encoding requires reloading the
+      Memory Graph.
+    </p>
+  </div>
+
+  <!-- Option B status banner -->
+  <div class="status-banner">
+    <div class="sb-left">
+      <span class="sb-tag">Option B selected · Class IIb</span>
+      <div>
+        <strong>Counsel sign-off pending</strong> · Eva Lindqvist · meeting <em class="serif-i">Thursday 28 May</em>
+      </div>
+      <p>Switching options after the Memory Graph is encoded <strong>invalidates the graph</strong> — the loader's <span class="mono">parse_triggers()</span> filter is option-driven. Each tier's in-scope/out-scope status changes with the selection.</p>
+    </div>
+    <div class="sb-right">
+      <div class="sb-dial">
+        <span class="dl-num">B</span>
+        <span class="dl-lbl">Class IIb · 12–18 mo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Counsel memo card -->
+  <div class="memo-card">
+    <div class="memo-head">
+      <div>
+        <span class="eyebrow">Counsel memo · pre-meeting brief</span>
+        <h3>The single argument that <em class="serif-i">decides</em> Option B</h3>
+      </div>
+      <div class="memo-stamp">
+        <div class="ms-from">From · platform team</div>
+        <div class="ms-to">To · Eva Lindqvist · Lindqvist Sjöqvist · EU MDR-qualified</div>
+        <div class="ms-date">Drafted · 24 May 2026 · review window 4 days</div>
+      </div>
+    </div>
+
+    <div class="memo-body">
+      <div class="memo-block">
+        <span class="mb-num">1.</span>
+        <div>
+          <h4>What we're asking you to confirm</h4>
+          <p>That the <em class="serif-i">15-minute Tier 2 SLA</em> can be reframed in the intended-purpose statement as a <strong>clinician operational target</strong> — not a software claim — without the regulator collapsing the platform to Option A (Class III).</p>
+        </div>
+      </div>
+
+      <div class="memo-block">
+        <span class="mb-num">2.</span>
+        <div>
+          <h4>Why this matters more than any other regulatory decision</h4>
+          <p>If the reframing holds: <strong>Option B</strong> · Class IIb · 12–18 month conformity · retains 5 of 6 escalation tiers · platform ships in this product cycle.</p>
+          <p>If it doesn't: <strong>Option A</strong> · Class III · 18–30 month conformity · full notified-body audit · ships in 2028 at earliest.</p>
+        </div>
+      </div>
+
+      <div class="memo-block">
+        <span class="mb-num">3.</span>
+        <div>
+          <h4>The four artefacts you'll have in hand on Thursday</h4>
+          <ul class="memo-list">
+            <li>MDCG 2019-11 Rule 11 rev.1 — full text + our annotated reading</li>
+            <li>Per-tier matrix (six escalation tiers · per-option fate · below)</li>
+            <li>Loader pipeline `parse_triggers()` source — the if-statement that switches per option</li>
+            <li>Seven open questions, numbered (further down this page)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="memo-block">
+        <span class="mb-num">4.</span>
+        <div>
+          <h4>The hard line we won't move</h4>
+          <p><strong>No diagnosis, no prescribing without clinician co-sign.</strong> This is enforced server-side, non-bypassable, and is consistent across all three options. The MDR class debate is about <em class="serif-i">routing claims</em>, not about who decides.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="memo-foot">
+      <button class="btn" onclick="markCounsel(false)">Mark sign-off · pending</button>
+      <button class="btn primary" onclick="markCounsel(true)">Mark sign-off · captured →</button>
+    </div>
+  </div>
+
+  <!-- Framework banner -->
+  <div class="framework">
+    <span class="icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3h18v18H3z"/><path d="M9 9h6v6H9z"/></svg>
+    </span>
+    <div>
+      <h3>MDCG 2019-11 · Rule 11 rev. 1</h3>
+      <p>Software intended to provide information used to take diagnosis or therapy decisions — strictest sub-rule resulting in higher classification applies (Annex VIII §3.5).</p>
+    </div>
+    <span class="date">June 2025</span>
+  </div>
+
+  <!-- Options -->
+  <section class="options" id="options">
+    <article class="option" data-opt="A">
+      <div class="radio"></div>
+      <div class="id">Option A</div>
+      <h3>Class III</h3>
+      <span class="class">platform · class III</span>
+      <p class="tagline">Accept the strictest class. Keep everything in scope.</p>
+      <div class="group">
+        <h4>Pros</h4>
+        <ul>
+          <li>Greatest clinical scope — all triggers stay in the intended purpose.</li>
+          <li>Strongest claim: software performs emergency routing.</li>
+        </ul>
+      </div>
+      <div class="group">
+        <h4>Cons</h4>
+        <ul>
+          <li>Highest regulatory burden — full Class III conformity assessment.</li>
+          <li>Time-to-market 18–30 months typical.</li>
+          <li>QMS / post-market surveillance load is significant.</li>
+        </ul>
+      </div>
+      <p class="verdict">Reserved for a later product line once Class III infrastructure is in place.</p>
+    </article>
+
+    <article class="option recommended is-selected" data-opt="B">
+      <div class="radio"></div>
+      <div class="id">Option B</div>
+      <h3>Class IIb</h3>
+      <span class="class">platform · class IIb</span>
+      <p class="tagline">Recast emergency routing as a human decision. Keep Tier 2 as clinician SLA.</p>
+      <div class="group">
+        <h4>Pros</h4>
+        <ul>
+          <li>Retains the strongest clinical claim short of emergency routing.</li>
+          <li>Moderate burden — IIb conformity assessment.</li>
+          <li>Time-to-market roughly 12–18 months.</li>
+        </ul>
+      </div>
+      <div class="group">
+        <h4>Cons</h4>
+        <ul>
+          <li>Tier 1 must be explicitly removed from intended purpose.</li>
+          <li>Tier 2 reframing (15-min SLA as clinician target, not a software claim) requires counsel concurrence.</li>
+          <li>If counsel disagrees on Tier 2 reframing, Option B collapses to Option A.</li>
+        </ul>
+      </div>
+      <p class="verdict"><strong>Platform team recommendation.</strong> Hinges on the Tier 2 reframing.</p>
+    </article>
+
+    <article class="option" data-opt="C">
+      <div class="radio"></div>
+      <div class="id">Option C</div>
+      <h3>Class IIa</h3>
+      <span class="class">platform · class IIa</span>
+      <p class="tagline">Restrict to non-urgent guidance. Tiers 1–3 + 6 out of scope.</p>
+      <div class="group">
+        <h4>Pros</h4>
+        <ul>
+          <li>Lowest regulatory burden — IIa conformity assessment.</li>
+          <li>Fastest to launch — 6–9 months realistic.</li>
+        </ul>
+      </div>
+      <div class="group">
+        <h4>Cons</h4>
+        <ul>
+          <li>Largest narrative gap vs. promised product — guidance-only.</li>
+          <li>Loses the most defensible competitive advantage (escalation routing).</li>
+          <li>Tier 6 context-dependent escalation also lost.</li>
+        </ul>
+      </div>
+      <p class="verdict">Path of least resistance — but undersells the product to the market.</p>
+    </article>
+  </section>
+
+  <!-- Escalation matrix -->
+  <div class="matrix-card">
+    <div class="matrix-head">
+      <h3 class="matrix-title">Six escalation tiers — <em>per-option fate</em></h3>
+      <span class="eyebrow">Live · updates with selection</span>
+    </div>
+    <div class="matrix">
+      <div class="matrix-row head">
+        <span>Tier</span><span>Name · pattern</span><span>SLA · sub-rule</span><span>Proposed</span><span>Option A</span><span>Option B</span><span>Option C</span>
+      </div>
+
+      <!-- Tier 1 -->
+      <div class="matrix-row">
+        <div class="tier-id">1</div>
+        <div>
+          <div class="tier-name">Emergency-services routing</div>
+          <div class="tier-pattern">Chest pain &gt; 5 min + dyspnoea · new focal neurology · sustained SBP &gt; 180/110 + symptoms · active suicidal ideation w/ plan · anaphylaxis.</div>
+          <div class="tier-driver" style="margin-top:6px;">False negative = death / irreversible deterioration</div>
+        </div>
+        <div class="tier-cell">≤ 15 min<br/><span style="color: var(--ink-3);">Rule 11a</span></div>
+        <div class="tier-cell"><span class="state in">In · III</span></div>
+        <div class="tier-cell"><span class="state in">In · III</span></div>
+        <div class="tier-cell"><span class="state rescoped">Re-scoped</span><span class="state-class">— · human-only</span></div>
+        <div class="tier-cell"><span class="state out">Out</span></div>
+      </div>
+
+      <!-- Tier 2 — decisive -->
+      <div class="matrix-row decisive">
+        <div class="tier-id">2</div>
+        <div>
+          <div class="tier-name">Immediate clinician contact</div>
+          <div class="tier-pattern">HRT user with unilateral leg swelling (DVT) · TRT user with chest pain · hot-flash with syncope · severe headache w/ visual disturbance.</div>
+          <div class="tier-driver" style="margin-top:6px;">Plausibly death (PE, MI) or irreversible (stroke)</div>
+        </div>
+        <div class="tier-cell">15 min<br/><span style="color: var(--ink-3);">Rule 11a</span></div>
+        <div class="tier-cell"><span class="state in">In · III</span></div>
+        <div class="tier-cell"><span class="state in">In · III</span></div>
+        <div class="tier-cell"><span class="state in">In · IIb</span><span class="state-class" style="color: var(--lavender-deep);">SLA recast as clinician target</span></div>
+        <div class="tier-cell"><span class="state out">Out</span></div>
+      </div>
+
+      <!-- Tier 3 -->
+      <div class="matrix-row">
+        <div class="tier-id">3</div>
+        <div>
+          <div class="tier-name">7-day clinical contact</div>
+          <div class="tier-pattern">Breakthrough bleeding on HRT &gt; 3 cycles · haematocrit &gt; 54 % on TRT · sustained BP rise · new persistent insomnia &gt; 2 wk · HRV collapse + fatigue on TRT-init · HbA1c rise &gt; 1 % / 3 mo.</div>
+        </div>
+        <div class="tier-cell">7 days<br/><span style="color: var(--ink-3);">Rule 11a</span></div>
+        <div class="tier-cell"><span class="state in">In · IIb</span></div>
+        <div class="tier-cell"><span class="state in">In · IIb</span></div>
+        <div class="tier-cell"><span class="state in">In · IIb</span></div>
+        <div class="tier-cell"><span class="state out">Out</span></div>
+      </div>
+
+      <!-- Tier 4 -->
+      <div class="matrix-row">
+        <div class="tier-id">4</div>
+        <div>
+          <div class="tier-name">30-day review</div>
+          <div class="tier-pattern">HbA1c jump &gt; 0.5 % / 3 mo · LDL-C / ApoB rise &gt; 15 % on stable statin · TSH out-of-target on stable thyroxine · sustained mood decline.</div>
+        </div>
+        <div class="tier-cell">30 days<br/><span style="color: var(--ink-3);">Rule 11a</span></div>
+        <div class="tier-cell"><span class="state in">In · IIa</span></div>
+        <div class="tier-cell"><span class="state in">In · IIa</span></div>
+        <div class="tier-cell"><span class="state in">In · IIa</span></div>
+        <div class="tier-cell"><span class="state in">In · IIa</span></div>
+      </div>
+
+      <!-- Tier 5 -->
+      <div class="matrix-row">
+        <div class="tier-id">5</div>
+        <div>
+          <div class="tier-name">Routine nudge</div>
+          <div class="tier-pattern">Mild persistent VMS · gradual weight gain &lt; 2 kg / 6 mo · mild mood fluctuation · lipid drift &lt; 10 %.</div>
+        </div>
+        <div class="tier-cell">Next visit<br/><span style="color: var(--ink-3);">Rule 11a/11b</span></div>
+        <div class="tier-cell"><span class="state in">In · IIa</span></div>
+        <div class="tier-cell"><span class="state in">In · IIa</span></div>
+        <div class="tier-cell"><span class="state in">In · IIa</span></div>
+        <div class="tier-cell"><span class="state in">In · IIa</span></div>
+      </div>
+
+      <!-- Tier 6 -->
+      <div class="matrix-row">
+        <div class="tier-id">6</div>
+        <div>
+          <div class="tier-name">Context-dependent escalation</div>
+          <div class="tier-pattern">Benign signal in high-risk context — e.g. fatigue + 3-day HRV drop in TRT-initiated patient (thrombosis-risk window). Heterogeneous; rule-by-rule.</div>
+        </div>
+        <div class="tier-cell">48 hours<br/><span style="color: var(--ink-3);">Rule 11a</span></div>
+        <div class="tier-cell"><span class="state in">In · IIb</span></div>
+        <div class="tier-cell"><span class="state in">In · IIb</span></div>
+        <div class="tier-cell"><span class="state in">In · IIb</span></div>
+        <div class="tier-cell"><span class="state out">Out</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline diagram + code -->
+  <div class="pipeline-card">
+    <div class="pipeline-head">
+      <h3>Loader pipeline · <em class="serif-i">parse_triggers()</em></h3>
+      <span class="meta">Driven by selection · Option B encoded</span>
+    </div>
+    <div class="pipeline-diagram">
+      <div class="pipe-node"><div class="label">Source</div><div class="name">trigger_taxonomy.yml</div></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-node gate"><div class="label">Option gate</div><div class="name">B · IIb filter</div></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-node"><div class="label">Tier 1</div><div class="name">re-routed → human</div></div>
+      <span class="pipe-arrow">+</span>
+      <div class="pipe-node"><div class="label">Tiers 2–6</div><div class="name">in scope</div></div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-node"><div class="label">Sink</div><div class="name">memory_graph.encode()</div></div>
+    </div>
+    <pre class="pipe-code"><span class="com"># liamy/regulatory/parse_triggers.py — selection-driven</span>
+<span class="kw">def</span> parse_triggers(option: <span class="str">"A" | "B" | "C"</span>) -> <span class="kw">list</span>[Trigger]:
+    raw = yaml.load(<span class="str">"trigger_taxonomy.yml"</span>)
+    <span class="kw">if</span> option == <span class="str">"A"</span>:                  <span class="com"># Class III — keep everything</span>
+        <span class="kw">return</span> [Trigger(**t) <span class="kw">for</span> t <span class="kw">in</span> raw]
+    <span class="kw">if</span> option == <span class="str">"B"</span>:                  <span class="com"># Class IIb — recast Tier 1, keep T2 SLA as clinician target</span>
+        <span class="kw">return</span> [
+            Trigger(**t, sla_owner=<span class="str">"clinician"</span> <span class="kw">if</span> t[<span class="str">"tier"</span>] == <span class="num">2</span> <span class="kw">else</span> <span class="str">"system"</span>)
+            <span class="kw">for</span> t <span class="kw">in</span> raw <span class="kw">if</span> t[<span class="str">"tier"</span>] != <span class="num">1</span>
+        ]
+    <span class="kw">if</span> option == <span class="str">"C"</span>:                  <span class="com"># Class IIa — only T4, T5 stay</span>
+        <span class="kw">return</span> [Trigger(**t) <span class="kw">for</span> t <span class="kw">in</span> raw <span class="kw">if</span> t[<span class="str">"tier"</span>] <span class="kw">in</span> (<span class="num">4</span>, <span class="num">5</span>)]
+    <span class="kw">raise</span> ValueError(<span class="str">"option must be A | B | C"</span>)</pre>
+  </div>
+
+  <!-- Seven open questions -->
+  <div class="questions-card">
+    <div class="matrix-head">
+      <h3 class="matrix-title">Seven open questions <em>for counsel</em></h3>
+      <span class="eyebrow">Send to Eva · pre-Thursday</span>
+    </div>
+    <div class="q-item"><span class="q-num">i.</span><div class="q-text"><span class="q-tag">Tier 2</span>Does the "15-min SLA as clinician target, not software claim" reframing survive a regulator's intended-purpose reading?</div></div>
+    <div class="q-item"><span class="q-num">ii.</span><div class="q-text"><span class="q-tag">PMS</span>What level of post-market surveillance does Class IIb require for a software-only device that does not perform diagnosis?</div></div>
+    <div class="q-item"><span class="q-num">iii.</span><div class="q-text"><span class="q-tag">Tier 1</span>If we re-scope Tier 1 out of intended purpose, does the platform need a hard UI lockout — or is in-app copy ("call emergency services") sufficient?</div></div>
+    <div class="q-item"><span class="q-num">iv.</span><div class="q-text"><span class="q-tag">AI Act</span>Does the Article 13 transparency obligation (reasoning chain accessible) need to be machine-readable, or is the in-app human-readable panel enough?</div></div>
+    <div class="q-item"><span class="q-num">v.</span><div class="q-text"><span class="q-tag">Country</span>For multi-country deploy (SE/DE/CH/PT), do we need a separate notified body per market or one CE mark + national language packs?</div></div>
+    <div class="q-item"><span class="q-num">vi.</span><div class="q-text"><span class="q-tag">GenDG</span>Are PGx markers in the panel triggering German GenDG genetic-testing law obligations, and if so does the clinician-owned consent flow satisfy?</div></div>
+    <div class="q-item"><span class="q-num">vii.</span><div class="q-text"><span class="q-tag">Audit</span>Memory Graph immutability — do we need an append-only log with hash chain, or is Supabase row-level audit sufficient pre-Class IIb?</div></div>
+  </div>
+
+</main>
+
+<div class="demo-stamp" aria-label="Demo data — synthetic patients, not for clinical use">
+  <span class="gold-dot" aria-hidden="true"></span>
+  <span class="demo-text">Demo data · synthetic patients · not for clinical use</span>
+</div>
+
+<script>
+  document.querySelectorAll('.option').forEach(o => {
+    o.addEventListener('click', () => {
+      document.querySelectorAll('.option').forEach(x => x.classList.remove('is-selected'));
+      o.classList.add('is-selected');
+    });
+  });
+
+  // Counsel sign-off toggle (per spec — flips status everywhere on the page)
+  function markCounsel(signed) {
+    document.body.dataset.counsel = signed ? 'signed' : 'pending';
+    const counselPill = document.querySelector('.counsel');
+    if (counselPill) {
+      counselPill.innerHTML = signed
+        ? `<span class="dot"></span>Counsel sign-off · captured · Eva Lindqvist · ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
+        : `<span class="dot"></span>Counsel sign-off · pending · Eva Lindqvist · Thu 28 May`;
+    }
+    const sbTag = document.querySelector('.status-banner .sb-tag');
+    if (sbTag) sbTag.textContent = signed ? 'Option B captured · Class IIb' : 'Option B selected · Class IIb';
+    const sbStrong = document.querySelector('.status-banner strong');
+    if (sbStrong) sbStrong.textContent = signed ? 'Counsel sign-off captured' : 'Counsel sign-off pending';
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · The Memory Graph — the moat made visible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+  --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+  --ink: oklch(0.18 0.026 255); --ink-2: oklch(0.32 0.022 255); --ink-3: oklch(0.42 0.020 252); --ink-4: oklch(0.58 0.014 248);
+  --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+  --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+  --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+  --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+  --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75); --amber-deep: oklch(0.55 0.080 75);
+  --signal: oklch(0.56 0.13 25); --signal-soft: oklch(0.96 0.030 25); --signal-deep: oklch(0.40 0.13 25);
+  /* epistemic tag colors */
+  --gg: oklch(0.56 0.058 158);   /* guideline-grounded — moss */
+  --ceg: oklch(0.62 0.062 290);  /* clinician-evidence-grounded — lavender */
+  --rfp: oklch(0.63 0.075 35);   /* relevant-for-patient — clay */
+  --spc: oklch(0.76 0.080 75);   /* specialty-protocol-confirmed — amber */
+  --ome: oklch(0.56 0.13 25);    /* one-must-escalate — signal */
+  --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+  --max: 1180px;
+}
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; }
+body {
+  background:
+    radial-gradient(58% 38% at 100% -6%, oklch(0.94 0.024 290 / 0.5), transparent 65%),
+    radial-gradient(46% 32% at -4% 100%, oklch(0.94 0.022 158 / 0.35), transparent 62%),
+    var(--porcelain);
+  color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6; font-weight: 420;
+  -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+}
+body::before {
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:0.03; mix-blend-mode: multiply; z-index:1;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+a { color: inherit; text-decoration: none; }
+.serif { font-family: var(--serif); font-weight: 400; }
+.serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+
+/* Topbar */
+.topbar { display:flex; align-items:center; justify-content:space-between; padding: 18px max(22px, 3vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.85); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand-mark { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 5px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); animation: breathe 4.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: translateY(-2px) scale(1.07); } }
+.brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.028em; }
+.brand-sub { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+.crumbs { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.12em; }
+.crumbs a:hover { color: var(--ink); }
+
+.shell { max-width: var(--max); margin: 0 auto; padding: 36px max(22px, 4vw) 100px; position: relative; z-index: 2; }
+
+/* Hero */
+.hero h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(42px, 6vw, 72px); line-height: 1.0; letter-spacing: -0.030em; margin: 14px 0 0; max-width: 18ch; font-variation-settings: "opsz" 144; }
+.hero h1 em { font-style: italic; color: var(--lavender-deep); }
+.hero .lede { font-family: var(--serif); font-size: 19px; line-height: 1.55; color: var(--ink-2); margin: 24px 0 0; max-width: 65ch; font-weight: 420; }
+
+/* Why-this-matters stats */
+.why { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 36px 0; }
+@media (max-width: 760px) { .why { grid-template-columns: repeat(2, 1fr); } }
+.why-stat { padding: 20px 22px; border: 1px solid var(--line); border-radius: 14px; background: oklch(from var(--porcelain) l c h / 0.88); }
+.why-stat .v { font-family: var(--serif); font-weight: 300; font-size: 34px; line-height: 1; color: var(--ink); letter-spacing: -0.028em; font-variation-settings: "opsz" 144; }
+.why-stat .v em { font-style: italic; color: var(--lavender-deep); }
+.why-stat .l { font-family: var(--serif); font-size: 14.5px; color: var(--ink-2); margin-top: 8px; line-height: 1.4; font-weight: 420; }
+
+/* Graph canvas — SVG centerpiece */
+.graph-wrap {
+  background: oklch(from var(--porcelain) l c h / 0.95);
+  border: 1px solid var(--line); border-radius: 18px;
+  padding: 24px 26px; margin: 0 0 30px;
+}
+.graph-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.graph-head h2 { font-family: var(--serif); font-weight: 350; font-size: 26px; letter-spacing: -0.022em; margin: 0; font-variation-settings: "opsz" 144; }
+.graph-head h2 em { color: var(--lavender-deep); font-style: italic; }
+.graph-head .meta { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: 0.1em; font-weight: 600; }
+.graph-svg { width: 100%; height: auto; max-height: 580px; display: block; }
+
+/* Epistemic tag legend */
+.tags { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 18px; }
+.tag {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px; border-radius: 12px;
+  background: oklch(from var(--porcelain-2) l c h / 0.6);
+  border: 1px solid var(--line);
+}
+.tag .swatch { width: 14px; height: 14px; border-radius: 4px; margin-top: 4px; flex-shrink: 0; }
+.tag .name { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--ink); }
+.tag .desc { font-family: var(--serif); font-size: 14px; color: var(--ink-2); line-height: 1.45; margin-top: 4px; font-weight: 420; }
+
+/* Section header */
+.sec-head { margin: 48px 0 18px; }
+.sec-head h2 { font-family: var(--serif); font-weight: 350; font-size: 32px; letter-spacing: -0.024em; margin: 6px 0; font-variation-settings: "opsz" 144; }
+.sec-head h2 em { color: var(--lavender-deep); font-style: italic; }
+.sec-head p { font-family: var(--serif); font-size: 17px; color: var(--ink-2); max-width: 62ch; margin: 6px 0 0; font-weight: 420; }
+
+/* Comparison table — graph vs flat */
+.compare {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  margin: 24px 0 36px;
+}
+@media (max-width: 880px) { .compare { grid-template-columns: 1fr; } }
+.compare > div { padding: 22px 24px; border-radius: 16px; border: 1px solid var(--line); }
+.compare .flat { background: oklch(0.97 0.012 25 / 0.5); border-color: oklch(0.86 0.06 25); }
+.compare .graph { background: oklch(from var(--lavender-soft) l c h / 0.4); border-color: oklch(0.82 0.04 290); }
+.compare h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 0 0 6px; font-variation-settings: "opsz" 144; }
+.compare .flat h3 { color: var(--clay-deep); }
+.compare .graph h3 { color: var(--lavender-deep); }
+.compare .who { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 12px; font-weight: 600; }
+.compare ul { list-style: none; padding: 0; margin: 0; }
+.compare li {
+  font-family: var(--serif); font-size: 15.5px; line-height: 1.5; color: var(--ink-2);
+  padding: 8px 0 8px 22px; position: relative; font-weight: 420;
+  border-top: 1px solid var(--line);
+}
+.compare li:first-child { border-top: none; }
+.compare .flat li::before { content: "✗"; position: absolute; left: 4px; color: oklch(0.6 0.13 25); top: 8px; font-weight: 700; }
+.compare .graph li::before { content: "✓"; position: absolute; left: 4px; color: var(--moss-deep); top: 8px; font-weight: 700; }
+
+/* Sample query */
+.query {
+  background: oklch(0.16 0.025 255); color: oklch(0.92 0.02 240);
+  border-radius: 14px; padding: 22px 24px;
+  font-family: var(--mono); font-size: 13.5px; line-height: 1.6;
+  overflow-x: auto;
+}
+.query .kw { color: oklch(0.82 0.14 75); }
+.query .str { color: oklch(0.82 0.10 158); }
+.query .var { color: oklch(0.82 0.10 290); }
+.query .com { color: oklch(0.65 0.03 240); font-style: italic; }
+.query .num { color: oklch(0.85 0.08 25); }
+
+.query-result {
+  background: oklch(from var(--porcelain-2) l c h / 0.8);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 18px 22px; margin-top: 14px;
+}
+.qr-row { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 8px 0; border-top: 1px solid var(--line); font-family: var(--serif); font-size: 15.5px; font-weight: 420; }
+.qr-row:first-child { border-top: none; }
+.qr-row .k { font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.1em; text-transform: uppercase; padding-top: 3px; font-weight: 600; }
+.qr-row .v { color: var(--ink); }
+.qr-row .v em { color: var(--lavender-deep); font-weight: 500; font-style: normal; }
+
+/* 21 entities grid */
+.entities { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 20px 0; }
+.entity {
+  padding: 14px 16px; border-radius: 12px; background: oklch(from var(--porcelain) l c h / 0.95);
+  border: 1px solid var(--line);
+}
+.entity .n { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.entity .d { font-family: var(--serif); font-size: 13.5px; color: var(--ink-3); line-height: 1.4; font-weight: 420; }
+.entity.patient .n { color: var(--moss-deep); }
+.entity.ai .n { color: var(--lavender-deep); }
+.entity.clinician .n { color: var(--clay-deep); }
+.entity.system .n { color: var(--ink-2); }
+
+/* Manifesto */
+.manifesto {
+  background: oklch(from var(--lavender-soft) l c h / 0.45);
+  border: 1px solid oklch(0.85 0.04 290); border-radius: 18px;
+  padding: 40px 44px; margin: 36px 0 0; text-align: center;
+}
+.manifesto h2 {
+  font-family: var(--serif); font-weight: 350; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.024em;
+  color: var(--lavender-deep); margin: 0; line-height: 1.15; font-variation-settings: "opsz" 144;
+}
+.manifesto h2 em { font-style: italic; }
+.manifesto p { font-family: var(--serif); font-size: 17px; line-height: 1.55; color: var(--ink-2); margin: 16px auto 0; max-width: 60ch; font-weight: 420; }
+
+/* Demo badge */
+.demo-stamp {
+  position: fixed; left: 18px; bottom: 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: oklch(0.16 0.025 255); color: oklch(0.92 0.02 240);
+  padding: 8px 13px 8px 11px; border-radius: 999px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600;
+  box-shadow: 0 8px 22px -8px oklch(0.16 0.04 255 / 0.5);
+  z-index: 40;
+}
+.demo-stamp .gold { width: 8px; height: 8px; border-radius: 50%; background: oklch(0.84 0.14 78); animation: dotPulse 1.7s ease-out infinite; }
+@keyframes dotPulse { 70% { box-shadow: 0 0 0 6px oklch(0.84 0.14 78 / 0); } 100% { box-shadow: 0 0 0 0 oklch(0.84 0.14 78 / 0); } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-name">Liamy</span>
+    <span class="brand-sub">· the memory graph</span>
+  </div>
+  <nav class="crumbs">
+    <a href="index.html">← all surfaces</a>
+    &nbsp;·&nbsp;
+    <a href="inventory.html">/inventory</a>
+    &nbsp;·&nbsp;
+    <a href="europe.html">/europe</a>
+  </nav>
+</header>
+
+<main class="shell">
+
+  <section class="hero">
+    <div class="eyebrow">Confirmed moat · #2 of 6 · Bain-grade CI · 25 May 2026</div>
+    <h1>The graph that <em>remembers</em>.<br/>The moat that <em>compounds.</em></h1>
+    <p class="lede">
+      Liamy doesn&apos;t store rows in a chart. It stores <em>nodes</em>, <em>edges</em>, and the
+      <em>epistemic tag</em> that explains why each one is there. Every claim, every symptom, every
+      biomarker is connected to the others — and to a citation. Six other midlife platforms ship messaging.
+      None ship this.
+    </p>
+  </section>
+
+  <div class="why">
+    <div class="why-stat"><div class="v">21</div><div class="l">entity types in the schema</div></div>
+    <div class="why-stat"><div class="v">5</div><div class="l">epistemic tag colors on every claim</div></div>
+    <div class="why-stat"><div class="v">12<em>mo</em></div><div class="l">longitudinal time axis · day-1 onward</div></div>
+    <div class="why-stat"><div class="v">0</div><div class="l">competitors surveyed ship this</div></div>
+  </div>
+
+  <!-- THE GRAPH CENTERPIECE -->
+  <div class="graph-wrap">
+    <div class="graph-head">
+      <h2>Margaret&apos;s graph — <em>26 May 2026</em></h2>
+      <div class="meta">8 visits · 47 biomarkers · 142 wearable events · 23 episodes · 9 reasoning chains</div>
+    </div>
+    <svg class="graph-svg" viewBox="0 0 1100 580" xmlns="http://www.w3.org/2000/svg" aria-label="Memory graph visualization">
+      <!-- background grid -->
+      <defs>
+        <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+          <path d="M 50 0 L 0 0 0 50" fill="none" stroke="oklch(0.92 0.012 245)" stroke-width="0.6"/>
+        </pattern>
+        <linearGradient id="liamy-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="oklch(0.92 0.05 290)"/>
+          <stop offset="100%" stop-color="oklch(0.62 0.062 290)"/>
+        </linearGradient>
+        <radialGradient id="patient-grad" cx="40%" cy="35%">
+          <stop offset="0%" stop-color="oklch(0.95 0.03 158)"/>
+          <stop offset="100%" stop-color="oklch(0.56 0.058 158)"/>
+        </radialGradient>
+      </defs>
+      <rect width="1100" height="580" fill="url(#grid)" opacity="0.4"/>
+
+      <!-- Time axis bottom -->
+      <line x1="60" y1="540" x2="1040" y2="540" stroke="oklch(0.75 0.012 245)" stroke-width="1"/>
+      <text x="60" y="560" font-family="JetBrains Mono" font-size="10" fill="oklch(0.42 0.020 252)" letter-spacing="1">JUN&apos;25</text>
+      <text x="220" y="560" font-family="JetBrains Mono" font-size="10" fill="oklch(0.42 0.020 252)" letter-spacing="1">SEP&apos;25</text>
+      <text x="400" y="560" font-family="JetBrains Mono" font-size="10" fill="oklch(0.42 0.020 252)" letter-spacing="1">DEC&apos;25</text>
+      <text x="580" y="560" font-family="JetBrains Mono" font-size="10" fill="oklch(0.42 0.020 252)" letter-spacing="1">FEB&apos;26</text>
+      <text x="760" y="560" font-family="JetBrains Mono" font-size="10" fill="oklch(0.42 0.020 252)" letter-spacing="1">APR&apos;26</text>
+      <text x="940" y="560" font-family="JetBrains Mono" font-size="10" fill="oklch(0.42 0.020 252)" letter-spacing="1">26 MAY</text>
+
+      <!-- EDGES first, so they render under the nodes -->
+      <g stroke-linecap="round" fill="none">
+        <!-- Patient center → visits -->
+        <path d="M 560 290 L 140 130" stroke="oklch(0.56 0.058 158 / 0.35)" stroke-width="1.5"/>
+        <path d="M 560 290 L 290 130" stroke="oklch(0.56 0.058 158 / 0.35)" stroke-width="1.5"/>
+        <path d="M 560 290 L 440 130" stroke="oklch(0.56 0.058 158 / 0.35)" stroke-width="1.5"/>
+        <path d="M 560 290 L 700 130" stroke="oklch(0.56 0.058 158 / 0.35)" stroke-width="1.5"/>
+        <path d="M 560 290 L 860 130" stroke="oklch(0.56 0.058 158 / 0.35)" stroke-width="1.5"/>
+        <!-- patient → biomarkers -->
+        <path d="M 560 290 L 200 410" stroke="oklch(0.63 0.075 35 / 0.35)" stroke-width="1.5"/>
+        <path d="M 560 290 L 360 470" stroke="oklch(0.63 0.075 35 / 0.35)" stroke-width="1.5"/>
+        <path d="M 560 290 L 540 480" stroke="oklch(0.63 0.075 35 / 0.35)" stroke-width="1.5"/>
+        <path d="M 560 290 L 720 470" stroke="oklch(0.63 0.075 35 / 0.35)" stroke-width="1.5"/>
+        <path d="M 560 290 L 880 420" stroke="oklch(0.63 0.075 35 / 0.35)" stroke-width="1.5"/>
+        <!-- patient → reasoning chains / sub-protocols -->
+        <path d="M 560 290 L 970 250" stroke="oklch(0.62 0.062 290 / 0.45)" stroke-width="2"/>
+        <path d="M 560 290 L 970 320" stroke="oklch(0.62 0.062 290 / 0.45)" stroke-width="2"/>
+        <!-- crossing edges -->
+        <path d="M 200 410 Q 380 320 700 130" stroke="oklch(0.42 0.020 252 / 0.18)" stroke-width="0.8" stroke-dasharray="3 4"/>
+        <path d="M 290 130 Q 460 280 540 480" stroke="oklch(0.42 0.020 252 / 0.18)" stroke-width="0.8" stroke-dasharray="3 4"/>
+        <path d="M 440 130 Q 700 270 880 420" stroke="oklch(0.42 0.020 252 / 0.18)" stroke-width="0.8" stroke-dasharray="3 4"/>
+        <!-- 03:14 emergency event highlighted -->
+        <path d="M 560 290 L 1010 130" stroke="oklch(0.56 0.13 25 / 0.6)" stroke-width="2.4"/>
+      </g>
+
+      <!-- Visits row (top) -->
+      <g font-family="JetBrains Mono" font-size="9" fill="oklch(0.32 0.022 255)" letter-spacing="1">
+        <circle cx="140" cy="130" r="14" fill="oklch(0.94 0.022 158)" stroke="oklch(0.56 0.058 158)" stroke-width="1.5"/>
+        <text x="140" y="100" text-anchor="middle">V01·SCREEN</text>
+        <circle cx="290" cy="130" r="14" fill="oklch(0.94 0.022 158)" stroke="oklch(0.56 0.058 158)" stroke-width="1.5"/>
+        <text x="290" y="100" text-anchor="middle">V02·FIRST</text>
+        <circle cx="440" cy="130" r="14" fill="oklch(0.94 0.022 158)" stroke="oklch(0.56 0.058 158)" stroke-width="1.5"/>
+        <text x="440" y="100" text-anchor="middle">V03·INTRO MHT</text>
+        <circle cx="700" cy="130" r="14" fill="oklch(0.94 0.022 158)" stroke="oklch(0.56 0.058 158)" stroke-width="1.5"/>
+        <text x="700" y="100" text-anchor="middle">V04·DOSE ADJ</text>
+        <circle cx="860" cy="130" r="14" fill="oklch(0.94 0.022 158)" stroke="oklch(0.56 0.058 158)" stroke-width="1.5"/>
+        <text x="860" y="100" text-anchor="middle">V05·6MO REVIEW</text>
+        <!-- emergency node -->
+        <circle cx="1010" cy="130" r="14" fill="oklch(0.96 0.030 25)" stroke="oklch(0.56 0.13 25)" stroke-width="2"/>
+        <text x="1010" y="100" text-anchor="middle" fill="oklch(0.40 0.13 25)" font-weight="700">EMRG·03:14</text>
+      </g>
+
+      <!-- Biomarkers row (bottom-left) -->
+      <g font-family="JetBrains Mono" font-size="9" fill="oklch(0.45 0.080 35)" letter-spacing="1">
+        <circle cx="200" cy="410" r="11" fill="oklch(0.95 0.024 35)" stroke="oklch(0.63 0.075 35)" stroke-width="1.4"/>
+        <text x="200" y="438" text-anchor="middle">FSH·32</text>
+        <circle cx="360" cy="470" r="11" fill="oklch(0.95 0.024 35)" stroke="oklch(0.63 0.075 35)" stroke-width="1.4"/>
+        <text x="360" y="498" text-anchor="middle">LDL·142</text>
+        <circle cx="540" cy="480" r="11" fill="oklch(0.95 0.024 35)" stroke="oklch(0.63 0.075 35)" stroke-width="1.4"/>
+        <text x="540" y="508" text-anchor="middle">TSH·2.4</text>
+        <circle cx="720" cy="470" r="11" fill="oklch(0.95 0.024 35)" stroke="oklch(0.63 0.075 35)" stroke-width="1.4"/>
+        <text x="720" y="498" text-anchor="middle">E2·44</text>
+        <circle cx="880" cy="420" r="11" fill="oklch(0.95 0.024 35)" stroke="oklch(0.63 0.075 35)" stroke-width="1.4"/>
+        <text x="880" y="448" text-anchor="middle">HRV·↓18%</text>
+      </g>
+
+      <!-- Reasoning chains (right) -->
+      <g font-family="JetBrains Mono" font-size="9" fill="oklch(0.44 0.062 290)" letter-spacing="1">
+        <rect x="930" y="240" width="160" height="22" rx="6" fill="oklch(0.94 0.024 290)" stroke="oklch(0.62 0.062 290)" stroke-width="1.2"/>
+        <text x="1010" y="255" text-anchor="middle">SUB-PROT §3.1 · PERI</text>
+        <rect x="930" y="310" width="160" height="22" rx="6" fill="oklch(0.94 0.024 290)" stroke="oklch(0.62 0.062 290)" stroke-width="1.2"/>
+        <text x="1010" y="325" text-anchor="middle">SUB-PROT §7.2 · EMRG</text>
+      </g>
+
+      <!-- Patient at center -->
+      <circle cx="560" cy="290" r="42" fill="url(#patient-grad)" stroke="oklch(0.40 0.055 160)" stroke-width="2"/>
+      <text x="560" y="285" text-anchor="middle" font-family="Fraunces" font-size="14" fill="oklch(0.99 0.005 158)" font-weight="500">MARGARET</text>
+      <text x="560" y="302" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="oklch(0.94 0.04 158)" letter-spacing="1">PATIENT NODE</text>
+
+      <!-- Liamy floating top-right -->
+      <circle cx="850" cy="285" r="20" fill="url(#liamy-grad)" stroke="oklch(0.44 0.062 290)" stroke-width="1.5"/>
+      <text x="850" y="290" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="oklch(0.18 0.026 255)" font-weight="700">L</text>
+      <text x="850" y="320" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="oklch(0.44 0.062 290)" letter-spacing="1">LIAMY AGENT</text>
+    </svg>
+
+    <!-- Epistemic tag legend -->
+    <div class="tags">
+      <div class="tag"><div class="swatch" style="background:var(--gg)"></div><div><div class="name">GG · Guideline-grounded</div><div class="desc">Backed by a named clinical guideline (NAMS · BMS · IMS · ESC · Endocrine Society).</div></div></div>
+      <div class="tag"><div class="swatch" style="background:var(--ceg)"></div><div><div class="name">CEG · Clinician-evidence-grounded</div><div class="desc">Confirmed in this patient&apos;s chart by a named licensed clinician with timestamp.</div></div></div>
+      <div class="tag"><div class="swatch" style="background:var(--rfp)"></div><div><div class="name">RFP · Relevant-for-patient</div><div class="desc">Personalized signal — biomarker, wearable stream, voice-note quote, or self-report.</div></div></div>
+      <div class="tag"><div class="swatch" style="background:var(--spc)"></div><div><div class="name">SPC · Specialty-protocol-confirmed</div><div class="desc">Activated a named sub-protocol (peri §3.1, andro §4.2, emergency §7.2, etc.).</div></div></div>
+      <div class="tag"><div class="swatch" style="background:var(--ome)"></div><div><div class="name">OME · One-must-escalate</div><div class="desc">Trigger for clinician notification or ambulance dispatch — never silent.</div></div></div>
+    </div>
+  </div>
+
+  <!-- The contrast section -->
+  <div class="sec-head">
+    <div class="eyebrow">Why a graph · not a table</div>
+    <h2>Six competitors store rows.<br/><em>Liamy stores relationships.</em></h2>
+    <p>Function has lab time-series. Maven has visit history. Midi has messaging continuity. None of them can answer the question Liamy answered at 03:14.</p>
+  </div>
+
+  <div class="compare">
+    <div class="flat">
+      <h3>Flat-record architecture</h3>
+      <div class="who">What Midi · Maven · Hers · Evernow · Function · Lojum ship</div>
+      <ul>
+        <li>Symptoms in one table · biomarkers in another · visits in a third</li>
+        <li>No native &ldquo;why is this here&rdquo; field on any row</li>
+        <li>Cross-time joins require ad-hoc queries</li>
+        <li>Reasoning lives in chat history · not in structured data</li>
+        <li>Cannot ask &ldquo;what changed in the last 90 days that matters&rdquo;</li>
+        <li>Sub-protocol activations are not first-class objects</li>
+        <li>No epistemic provenance — claims and observations look identical</li>
+      </ul>
+    </div>
+    <div class="graph">
+      <h3>Liamy graph architecture</h3>
+      <div class="who">21 entity types · 24 edge types · 5 epistemic tags</div>
+      <ul>
+        <li>Symptoms · biomarkers · visits · voice notes are nodes that join freely</li>
+        <li>Every node carries a tag (GG · CEG · RFP · SPC · OME) at write-time</li>
+        <li>Cypher-native query: <span class="mono">MATCH (p:Patient)-[:HAS]→(s:Symptom {tag:&apos;OME&apos;})</span></li>
+        <li>Reasoning chains are stored as <span class="mono">ReasoningStep</span> nodes — auditable, citable</li>
+        <li>Sub-protocols are nodes too — when one fires, the trace is permanent</li>
+        <li>Time is a graph dimension, not a column — 12 months readable in one pass</li>
+        <li>Every claim is traceable to its source — guideline, clinician, patient, or sensor</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Sample query -->
+  <div class="sec-head">
+    <div class="eyebrow">What the graph lets us ask</div>
+    <h2>The query a flat-record system <em>can&apos;t answer.</em></h2>
+    <p>This is the actual Cypher Liamy ran at 03:14:05 — three milliseconds, four hops, twenty years of family history pulled forward.</p>
+  </div>
+
+  <div class="query">
+<span class="com">// Triage query · Sub-Protocol §7.2 candidate evaluation</span>
+<span class="kw">MATCH</span> (<span class="var">p</span>:Patient {id: <span class="str">&apos;margaret-weiss&apos;</span>})
+<span class="kw">OPTIONAL MATCH</span> (<span class="var">p</span>)-[:RELATIVE]->(<span class="var">r</span>:Person)-[:HAD]->(<span class="var">cv</span>:CardioEvent)
+<span class="kw">OPTIONAL MATCH</span> (<span class="var">p</span>)-[:HAS_BIOMARKER]->(<span class="var">lipid</span>:Biomarker {type: <span class="str">&apos;LDL&apos;</span>})
+<span class="kw">OPTIONAL MATCH</span> (<span class="var">p</span>)-[:WEARS]->(<span class="var">w</span>:Wearable)-[:STREAMED]->(<span class="var">vit</span>:Vitals {ts: <span class="str">&apos;2026-05-26T03:14&apos;</span>})
+<span class="kw">OPTIONAL MATCH</span> (<span class="var">p</span>)-[:IN]->(<span class="var">ms</span>:MenopauseStage)
+<span class="kw">RETURN</span>
+  <span class="var">vit</span>.hr, <span class="var">vit</span>.bp, <span class="var">vit</span>.spo2, <span class="var">vit</span>.hrv,
+  <span class="var">cv</span>.type, <span class="var">cv</span>.age, <span class="var">r</span>.relation,
+  <span class="var">lipid</span>.value, <span class="var">lipid</span>.measured_at,
+  <span class="var">ms</span>.stage, <span class="var">ms</span>.confidence_tag
+<span class="kw">LIMIT</span> <span class="num">1</span></div>
+
+  <div class="query-result">
+    <div class="qr-row"><div class="k">vitals @ 03:14</div><div class="v">HR <em>138</em> · BP <em>162/98</em> · SpO₂ <em>96</em> · HRV ↓ <em>62%</em></div></div>
+    <div class="qr-row"><div class="k">family hx</div><div class="v">father · MI · age 61 <span class="mono" style="font-size:10px; color:var(--ink-3); margin-left:8px;">tag: CEG · chart entry V02</span></div></div>
+    <div class="qr-row"><div class="k">last lipid</div><div class="v">LDL <em>142</em> mg/dL · measured 18 Mar 2026 <span class="mono" style="font-size:10px; color:var(--ink-3); margin-left:8px;">tag: RFP · Synlab Berlin</span></div></div>
+    <div class="qr-row"><div class="k">menopause stage</div><div class="v"><em>Postmenopausal</em> · confidence high <span class="mono" style="font-size:10px; color:var(--ink-3); margin-left:8px;">tag: GG · NAMS 2022</span></div></div>
+    <div class="qr-row"><div class="k">decision</div><div class="v" style="color:var(--signal-deep); font-weight:500;">→ Activate §7.2 · dispatch 112 · escalate to on-call</div></div>
+  </div>
+
+  <!-- 21 entities -->
+  <div class="sec-head">
+    <div class="eyebrow">The schema · 21 entity types</div>
+    <h2>What the graph <em>contains.</em></h2>
+    <p>Four families — patient, AI, clinician, system. Every type carries its own constraints, its own tags, its own auditability rules.</p>
+  </div>
+
+  <div class="entities">
+    <div class="entity patient"><div class="n">Patient</div><div class="d">Root identity · pseudonymous · MDR-traceable</div></div>
+    <div class="entity patient"><div class="n">Symptom</div><div class="d">Self-reported · tagged RFP</div></div>
+    <div class="entity patient"><div class="n">Biomarker</div><div class="d">Lab result · NABL/UKAS-traceable</div></div>
+    <div class="entity patient"><div class="n">Wearable</div><div class="d">Apple Health · Oura · Whoop · Garmin</div></div>
+    <div class="entity patient"><div class="n">Vitals</div><div class="d">Time-series · BP · HR · SpO₂ · HRV</div></div>
+    <div class="entity patient"><div class="n">VoiceNote</div><div class="d">Recorded · transcribed · tagged RFP</div></div>
+    <div class="entity patient"><div class="n">FamilyHx</div><div class="d">Relative + event · tagged CEG</div></div>
+    <div class="entity patient"><div class="n">MenopauseStage</div><div class="d">Pre · peri · post · GG-tagged</div></div>
+
+    <div class="entity ai"><div class="n">ReasoningStep</div><div class="d">One LLM hop · auditable · cited</div></div>
+    <div class="entity ai"><div class="n">SubProtocol</div><div class="d">§3.1 peri · §4.2 andro · §7.2 emrg</div></div>
+    <div class="entity ai"><div class="n">EpistemicTag</div><div class="d">GG · CEG · RFP · SPC · OME</div></div>
+    <div class="entity ai"><div class="n">PanelDefinition</div><div class="d">17 tests · cost-tagged · lab-tagged</div></div>
+    <div class="entity ai"><div class="n">ContextNote</div><div class="d">Personal magic · &ldquo;scared of needles&rdquo;</div></div>
+    <div class="entity ai"><div class="n">EscalationTrigger</div><div class="d">Rule-based · OME-tagged</div></div>
+
+    <div class="entity clinician"><div class="n">Clinician</div><div class="d">Licensed · MDR-named · approval gate</div></div>
+    <div class="entity clinician"><div class="n">Visit</div><div class="d">Pre · intra · post · with SOAP</div></div>
+    <div class="entity clinician"><div class="n">Approval</div><div class="d">Rx sign-off · time-stamped · auditable</div></div>
+    <div class="entity clinician"><div class="n">Prescription</div><div class="d">Pharmacy-resolved · DE/CH brand-tagged</div></div>
+
+    <div class="entity system"><div class="n">Citation</div><div class="d">Tier-1/2 source · DOI or regulator URL</div></div>
+    <div class="entity system"><div class="n">DispatchEvent</div><div class="d">Ambulance · pharmacy · lab · audit log</div></div>
+    <div class="entity system"><div class="n">ComplianceLog</div><div class="d">MDR · AI Act Art. 12 · 30-day window</div></div>
+  </div>
+
+  <!-- Manifesto -->
+  <section class="manifesto">
+    <h2>The other six store rows.<br/>Liamy stores the <em>reasons.</em></h2>
+    <p>
+      A US competitor entering DACH in H2 2026 can copy the chat UX in three weeks. They can integrate
+      Apple Health in a sprint. They cannot bootstrap a twelve-month longitudinal graph in eighteen months.
+      That is the moat. That is the window.
+    </p>
+  </section>
+
+</main>
+
+<div class="demo-stamp"><span class="gold"></span>Demo data · synthetic patients · not for clinical use</div>
+
+</body>
+</html>

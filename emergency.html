@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · 03:14 — when Liamy didn't wait</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+  --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+  --ink: oklch(0.18 0.026 255); --ink-2: oklch(0.32 0.022 255); --ink-3: oklch(0.42 0.020 252); --ink-4: oklch(0.58 0.014 248);
+  --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+  --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+  --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+  --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+  --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75); --amber-deep: oklch(0.55 0.080 75);
+  --signal: oklch(0.56 0.13 25); --signal-soft: oklch(0.96 0.030 25); --signal-deep: oklch(0.40 0.13 25);
+  --night: oklch(0.16 0.025 255);
+  --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+  --max: 1180px;
+}
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; }
+body {
+  background:
+    radial-gradient(60% 30% at 90% 0%, oklch(0.92 0.06 25 / 0.3), transparent 60%),
+    radial-gradient(50% 35% at -5% 100%, oklch(0.93 0.05 25 / 0.22), transparent 65%),
+    var(--porcelain);
+  color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6; font-weight: 420;
+  -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+}
+body::before {
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:0.03; mix-blend-mode: multiply; z-index:1;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+a { color: inherit; text-decoration: none; }
+.serif { font-family: var(--serif); font-weight: 400; }
+.serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+
+/* Topbar */
+.topbar { display:flex; align-items:center; justify-content: space-between; padding: 18px max(22px, 3vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.85); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand-mark { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 5px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); animation: breathe 4.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: translateY(-2px) scale(1.07); } }
+.brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.028em; }
+.brand-sub { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+.crumbs { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.12em; }
+.crumbs a:hover { color: var(--ink); }
+
+/* Shell */
+.shell { max-width: var(--max); margin: 0 auto; padding: 36px max(22px, 4vw) 100px; position: relative; z-index: 2; }
+
+/* Hero */
+.hero { background:
+  radial-gradient(120% 90% at 0% 0%, oklch(0.21 0.03 255), oklch(0.14 0.025 255) 100%);
+  color: var(--porcelain);
+  border-radius: 22px;
+  padding: 40px clamp(24px, 5vw, 56px) 44px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 22px 60px -22px oklch(0.16 0.04 255 / 0.5);
+  margin-bottom: 36px;
+}
+.hero::before {
+  content: ""; position: absolute; top: -40%; right: -10%; width: 480px; height: 480px;
+  background: radial-gradient(circle, oklch(0.92 0.18 25 / 0.18), transparent 60%);
+  filter: blur(10px); pointer-events: none;
+}
+.hero .eyebrow { color: oklch(0.85 0.07 25); }
+.hero h1 {
+  font-family: var(--serif); font-weight: 300;
+  font-size: clamp(40px, 6vw, 68px); line-height: 1.02; letter-spacing: -0.030em;
+  margin: 14px 0 0; max-width: 16ch; font-variation-settings: "opsz" 144;
+}
+.hero h1 em { color: oklch(0.86 0.16 25); font-style: italic; }
+.hero .lede {
+  font-family: var(--serif); font-size: 19px; line-height: 1.55; font-weight: 420;
+  color: oklch(0.88 0.020 240); max-width: 60ch; margin: 22px 0 0;
+}
+.hero-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 14px; margin: 30px 0 0; position: relative; z-index: 1;
+}
+@media (max-width: 740px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } }
+.hero-stat {
+  background: oklch(0.22 0.025 255 / 0.55);
+  border: 1px solid oklch(0.40 0.04 255 / 0.4);
+  border-radius: 14px; padding: 16px 18px;
+}
+.hero-stat .v { font-family: var(--serif); font-size: 30px; line-height: 1; font-weight: 300; color: var(--porcelain); font-variation-settings: "opsz" 144; }
+.hero-stat .v em { color: oklch(0.88 0.15 25); font-style: italic; }
+.hero-stat .l { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: oklch(0.75 0.02 240); margin-top: 8px; }
+
+/* Two columns */
+.two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; margin: 36px 0; }
+@media (max-width: 980px) { .two { grid-template-columns: 1fr; } }
+
+/* Card */
+.card {
+  background: oklch(from var(--porcelain) l c h / 0.92);
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 22px 24px;
+}
+.card h2 {
+  font-family: var(--serif); font-weight: 350; font-size: 24px; letter-spacing: -0.022em;
+  margin: 0 0 6px; font-variation-settings: "opsz" 144;
+}
+.card h2 em { color: var(--clay-deep); font-style: italic; }
+.card .sub { color: var(--ink-3); font-size: 14px; margin: 0 0 18px; font-family: var(--serif); font-weight: 420; }
+
+/* Timeline */
+.timeline { display: grid; gap: 4px; }
+.t-row {
+  display: grid; grid-template-columns: 88px 18px 1fr; gap: 12px; padding: 8px 0;
+  align-items: start;
+}
+.t-time {
+  font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink); letter-spacing: 0.05em;
+  padding-top: 3px;
+}
+.t-dot {
+  position: relative; padding-top: 6px;
+}
+.t-dot::before {
+  content: ""; display: block; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--lavender); box-shadow: 0 0 0 3px oklch(from var(--lavender) l c h / 0.18);
+  position: absolute; top: 8px; left: 4px;
+}
+.t-dot.crit::before { background: var(--signal); box-shadow: 0 0 0 4px oklch(from var(--signal) l c h / 0.22); animation: pulseCrit 1.6s ease-in-out infinite; }
+.t-dot.warm::before { background: var(--amber-deep); box-shadow: 0 0 0 3px oklch(from var(--amber) l c h / 0.22); }
+.t-dot.ok::before { background: var(--moss); }
+@keyframes pulseCrit { 50% { box-shadow: 0 0 0 8px oklch(from var(--signal) l c h / 0.08); } }
+.t-dot::after {
+  content: ""; position: absolute; top: 22px; bottom: -8px; left: 8px; width: 2px;
+  background: var(--line);
+}
+.t-row:last-child .t-dot::after { display: none; }
+.t-body {
+  font-family: var(--serif); font-size: 16px; line-height: 1.55; color: var(--ink-2); font-weight: 420;
+  padding-top: 2px;
+}
+.t-body strong { color: var(--ink); font-weight: 500; }
+.t-body .actor {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-3); margin-right: 8px; font-weight: 600;
+}
+.t-body .actor.l { color: var(--lavender-deep); }
+.t-body .actor.dr { color: var(--moss-deep); }
+.t-body .actor.dispatch { color: var(--signal-deep); }
+.t-body .actor.you { color: var(--clay-deep); }
+
+/* Vitals box */
+.vitals {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 10px; padding: 14px; margin: 8px 0 14px;
+  background: oklch(0.97 0.018 25 / 0.55); border: 1px solid oklch(0.88 0.04 25); border-radius: 12px;
+}
+.vital { text-align: center; }
+.vital .vv { font-family: var(--serif); font-weight: 350; font-size: 22px; color: var(--signal-deep); font-variation-settings: "opsz" 144; }
+.vital .vl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-top: 3px; }
+
+/* Right column: panels */
+.panel { padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: oklch(from var(--porcelain) l c h / 0.96); margin-bottom: 16px; }
+.panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.panel-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--linen) center/cover; box-shadow: inset 0 0 0 1px var(--line); }
+.panel-avatar.liamy { background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.92 0.045 285) 55%, oklch(0.72 0.07 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.78 0.06 290 / 0.4); }
+.panel-avatar.me { background-image: url('photos/margaret.png'); }
+.panel-avatar.dr-on { background: radial-gradient(circle at 40% 40%, oklch(0.85 0.04 158), oklch(0.55 0.06 160)); }
+.panel-name { font-family: var(--serif); font-size: 16px; font-weight: 450; color: var(--ink); }
+.panel-sub { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-top: 2px; font-weight: 600; }
+.panel-body { font-family: var(--serif); font-size: 15.5px; line-height: 1.55; color: var(--ink-2); font-weight: 420; }
+.panel-body strong { color: var(--ink); font-weight: 500; }
+
+/* Patient phone mockup */
+.phone {
+  background: oklch(0.18 0.022 255);
+  border-radius: 24px;
+  padding: 16px;
+  color: var(--porcelain);
+}
+.phone-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: oklch(0.75 0.02 240); margin-bottom: 14px;
+}
+.phone-bubble {
+  background: oklch(0.55 0.13 25 / 0.18);
+  border: 1px solid oklch(0.55 0.13 25 / 0.4);
+  border-radius: 14px; padding: 14px 16px;
+  font-family: var(--serif); font-size: 16px; line-height: 1.55; color: oklch(0.96 0.02 25);
+  font-weight: 420; margin-bottom: 10px;
+}
+.phone-bubble.lia {
+  background: oklch(0.36 0.07 290 / 0.4);
+  border-color: oklch(0.55 0.07 290 / 0.55);
+  color: oklch(0.94 0.04 290);
+}
+.phone-bubble strong { font-weight: 500; color: var(--porcelain); }
+.phone-action {
+  display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 0 0;
+}
+.phone-action button {
+  flex: 1; min-width: 0;
+  padding: 12px 14px; border-radius: 12px; border: none;
+  font-family: var(--sans); font-size: 14px; font-weight: 600;
+  color: var(--porcelain); cursor: pointer;
+}
+.phone-action .yes { background: oklch(0.50 0.13 25); }
+.phone-action .no { background: oklch(0.34 0.025 255); }
+
+/* Outcome strip */
+.outcome {
+  background: oklch(from var(--moss-soft) l c h / 0.5);
+  border: 1px solid oklch(0.78 0.05 158);
+  border-radius: 16px; padding: 28px 32px;
+  margin: 28px 0;
+  display: grid; grid-template-columns: 1fr 280px; gap: 24px;
+  align-items: center;
+}
+@media (max-width: 840px) { .outcome { grid-template-columns: 1fr; } }
+.outcome h3 {
+  font-family: var(--serif); font-weight: 350; font-size: 26px; letter-spacing: -0.022em;
+  margin: 6px 0; color: var(--moss-deep); font-variation-settings: "opsz" 144;
+}
+.outcome p { font-family: var(--serif); font-size: 16px; line-height: 1.55; color: var(--ink-2); margin: 0; font-weight: 420; }
+.outcome .verdict-box {
+  background: var(--porcelain); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 18px; text-align: center;
+}
+.outcome .verdict-box .vv { font-family: var(--serif); font-size: 18px; font-weight: 400; color: var(--moss-deep); }
+.outcome .verdict-box .vl { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; font-weight: 600; }
+
+/* Memory graph nodes */
+.nodes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px; margin-top: 18px;
+}
+.node {
+  padding: 16px; border-radius: 14px; border: 1px solid var(--line);
+  background: oklch(from var(--porcelain-2) l c h / 0.92);
+}
+.node-name {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--lavender-deep); font-weight: 700; margin-bottom: 4px;
+}
+.node-detail { font-family: var(--serif); font-size: 14.5px; color: var(--ink-2); line-height: 1.4; font-weight: 420; }
+
+/* Trust strip */
+.trust {
+  background: oklch(from var(--lavender-soft) l c h / 0.45);
+  border: 1px solid oklch(0.85 0.04 290);
+  border-radius: 16px; padding: 28px 32px;
+  margin: 32px 0 0;
+  text-align: center;
+}
+.trust h3 {
+  font-family: var(--serif); font-weight: 350; font-size: 26px; letter-spacing: -0.022em;
+  margin: 0 0 6px; color: var(--lavender-deep); font-variation-settings: "opsz" 144;
+}
+.trust h3 em { font-style: italic; }
+.trust p { font-family: var(--serif); font-size: 16.5px; color: var(--ink-2); margin: 6px 0 0; font-weight: 420; max-width: 60ch; margin-left: auto; margin-right: auto; }
+
+/* AI Act footer */
+.ai-footer {
+  margin: 24px 0 0; padding: 18px 22px;
+  border: 1px dashed var(--line-2); border-radius: 14px;
+  background: oklch(from var(--mist) l c h / 0.5);
+}
+.ai-footer .h { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; margin-bottom: 8px; }
+.ai-footer .g { font-family: var(--serif); font-size: 14px; line-height: 1.55; color: var(--ink-2); margin: 4px 0; padding-left: 18px; position: relative; font-weight: 420; }
+.ai-footer .g::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lavender); position: absolute; left: 4px; top: 8px; }
+
+/* Demo badge */
+.demo-stamp {
+  position: fixed; left: 18px; bottom: 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: oklch(0.16 0.025 255); color: oklch(0.92 0.02 240);
+  padding: 8px 13px 8px 11px; border-radius: 999px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600;
+  box-shadow: 0 8px 22px -8px oklch(0.16 0.04 255 / 0.5);
+  z-index: 40;
+}
+.demo-stamp .gold { width: 8px; height: 8px; border-radius: 50%; background: oklch(0.84 0.14 78); box-shadow: 0 0 0 0 oklch(0.84 0.14 78 / 0.4); animation: dotPulse 1.7s ease-out infinite; }
+@keyframes dotPulse { 70% { box-shadow: 0 0 0 6px oklch(0.84 0.14 78 / 0); } 100% { box-shadow: 0 0 0 0 oklch(0.84 0.14 78 / 0); } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-name">Liamy</span>
+    <span class="brand-sub">· emergency runbook</span>
+  </div>
+  <nav class="crumbs">
+    <a href="index.html">← all surfaces</a>
+    &nbsp;·&nbsp;
+    <a href="dashboard.html">/dashboard</a>
+    &nbsp;·&nbsp;
+    <a href="between-visits.html">/between-visits</a>
+    &nbsp;·&nbsp;
+    <a href="clinician.html">/clinician</a>
+  </nav>
+</header>
+
+<main class="shell">
+
+  <section class="hero">
+    <div class="eyebrow">Wednesday · 26 May 2026 · 03:14 CET · Berlin</div>
+    <h1>The night Liamy <em>didn&apos;t wait.</em></h1>
+    <p class="lede">
+      Margaret&apos;s chest pain woke her at 03:14. By the time she finished saying
+      the words out loud, an ambulance was already en route, the on-call covering doctor was
+      reading the handoff packet on his phone, and Dr. Voss&apos;s pager had been escalated past.
+      This is the timeline — second by second — of what an agent that is allowed to act looks like.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="v">11<em>s</em></div><div class="l">from voice note → ambulance dispatched</div></div>
+      <div class="hero-stat"><div class="v">38<em>s</em></div><div class="l">from voice note → covering MD on phone</div></div>
+      <div class="hero-stat"><div class="v">6<em>m</em></div><div class="l">ambulance ETA when dispatched</div></div>
+      <div class="hero-stat"><div class="v">0</div><div class="l">human keystrokes required</div></div>
+    </div>
+  </section>
+
+  <section class="two">
+
+    <!-- LEFT: the agent action log -->
+    <div class="card">
+      <h2>The agent action log <em>— 03:14:00 to 03:15:11</em></h2>
+      <p class="sub">Every action Liamy took. Every decision Liamy made. Every escalation that followed.</p>
+
+      <div class="vitals">
+        <div class="vital"><div class="vv">138</div><div class="vl">heart rate · bpm</div></div>
+        <div class="vital"><div class="vv">162/98</div><div class="vl">BP estimate · cuffless</div></div>
+        <div class="vital"><div class="vv">96<span style="font-size:14px">%</span></div><div class="vl">SpO₂ · Apple Watch</div></div>
+      </div>
+
+      <div class="timeline">
+        <div class="t-row">
+          <div class="t-time">03:14:02</div>
+          <div class="t-dot crit"></div>
+          <div class="t-body"><span class="actor you">Margaret</span><strong>Voice note:</strong> &ldquo;Liamy, I&apos;m awake. My chest hurts. It&apos;s like… pressure. Should I be worried?&rdquo;</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:14:04</div>
+          <div class="t-dot"></div>
+          <div class="t-body"><span class="actor l">Liamy</span>Speech → text transcript complete. NLP classification: <strong>chest pain · pressure quality</strong>. Sentiment: anxious-acute.</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:14:05</div>
+          <div class="t-dot"></div>
+          <div class="t-body"><span class="actor l">Liamy</span>Apple Watch vitals pulled (last 90s): HR 138 bpm (baseline 64), SpO₂ 96, BP estimate 162/98 (baseline 118/76). HRV ↓ 62%.</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:14:07</div>
+          <div class="t-dot warm"></div>
+          <div class="t-body"><span class="actor l">Liamy</span>Memory graph query: history of MI? <strong>No</strong>. Statin therapy? No. Family hx CAD? Yes — father MI age 61. Last lipid panel: LDL 142, HDL 48, age 57 post-menopausal.</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:14:08</div>
+          <div class="t-dot crit"></div>
+          <div class="t-body"><span class="actor l">Liamy</span>Triage decision: <strong>cannot rule out ACS at home</strong>. Post-menopausal · pressure-quality pain · tachycardia · hypertensive surge · FHx CAD. Activating <strong>Emergency Sub-Protocol §7.2</strong>.</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:14:11</div>
+          <div class="t-dot crit"></div>
+          <div class="t-body"><span class="actor dispatch">DRK Berlin</span><strong>Ambulance dispatched.</strong> DRK Rettungsdienst notified via 112 API · Margaret&apos;s address pulled from chart · ETA 6 min from Notarztwagen Wedding.</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:14:13</div>
+          <div class="t-dot"></div>
+          <div class="t-body"><span class="actor l">Liamy</span>Speech response delivered to Margaret&apos;s phone — calm voice. &ldquo;Margaret, I&apos;ve called an ambulance. They&apos;ll be there in six minutes. <strong>Stay sitting up. Don&apos;t walk to the door.</strong> I&apos;m calling your doctor right now.&rdquo;</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:14:15</div>
+          <div class="t-dot"></div>
+          <div class="t-body"><span class="actor l">Liamy</span>Page sent: <strong>Dr. Eva Voss</strong> (primary clinician) · channel: secure push + SMS fallback.</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:14:31</div>
+          <div class="t-dot warm"></div>
+          <div class="t-body"><span class="actor l">Liamy</span><strong>No response from Dr. Voss after 16 sec.</strong> On-call rotation queried: Charité Berlin overnight covering MD. Result: <strong>Dr. Marius Becker, Innere Medizin</strong>.</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:14:33</div>
+          <div class="t-dot"></div>
+          <div class="t-body"><span class="actor l">Liamy</span>Page sent: Dr. Becker · with <strong>full handoff packet</strong> pre-attached (chart summary, last 6 mo of biomarkers, current vitals, voice note transcript, sub-protocol activation trace).</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:14:46</div>
+          <div class="t-dot"></div>
+          <div class="t-body"><span class="actor dr">Dr. Becker</span>Page acknowledged. Push notification opened — handoff packet rendering on phone.</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:15:02</div>
+          <div class="t-dot ok"></div>
+          <div class="t-body"><span class="actor dr">Dr. Becker</span>Voice connection requested via Liamy bridge. <strong>Margaret&apos;s phone rings.</strong></div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:15:08</div>
+          <div class="t-dot ok"></div>
+          <div class="t-body"><span class="actor dr">Dr. Becker</span>&ldquo;Margaret? I&apos;m Dr. Becker, I&apos;m covering for Dr. Voss tonight. I have everything in front of me. Tell me what you&apos;re feeling right now.&rdquo;</div>
+        </div>
+        <div class="t-row">
+          <div class="t-time">03:15:11</div>
+          <div class="t-dot ok"></div>
+          <div class="t-body"><span class="actor dispatch">DRK Berlin</span><strong>Ambulance 4 min out.</strong> Liamy stays on the line. Dr. Becker stays on the line. Margaret is not alone.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: the three perspectives -->
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-avatar me"></div>
+          <div>
+            <div class="panel-name">What Margaret&apos;s phone showed</div>
+            <div class="panel-sub">Patient · 03:14:13 → 03:15:11</div>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="phone-head"><span>Liamy</span><span>03:14</span></div>
+          <div class="phone-bubble">Margaret — your chest pain is serious enough that I&apos;m not going to wait. <strong>I&apos;ve called an ambulance.</strong> Six minutes.</div>
+          <div class="phone-bubble lia">Stay sitting up. Don&apos;t walk to the door. I&apos;m calling your doctor right now.</div>
+          <div class="phone-bubble lia">Dr. Voss isn&apos;t answering. I&apos;m calling Dr. Becker — he&apos;s covering tonight.</div>
+          <div class="phone-bubble lia">Dr. Becker is on the line in 30 seconds. Hold tight.</div>
+          <div class="phone-action">
+            <button class="yes">Yes I&apos;m sitting up</button>
+            <button class="no">Cancel ambulance</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-avatar dr-on"></div>
+          <div>
+            <div class="panel-name">What Dr. Becker saw at 03:14:33</div>
+            <div class="panel-sub">Covering MD · Charité Berlin overnight</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <p style="margin:0 0 10px;"><strong>PUSH · LIAMY · MARGARET WEISS · F · 57 · BERLIN</strong></p>
+          <p style="margin:0 0 8px; padding:10px 12px; background:oklch(0.97 0.018 25 / 0.5); border-left:3px solid var(--signal); border-radius:6px;">
+            <strong>Active escalation · Sub-Protocol §7.2.</strong>
+            Pressure-quality chest pain · HR 138 · BP 162/98 · SpO₂ 96 · HRV ↓62%.<br/>
+            Post-menopausal F · FHx CAD (father MI age 61) · LDL 142.<br/>
+            <strong>Ambulance dispatched 03:14:11 · ETA 4 min.</strong>
+          </p>
+          <p style="margin:0;">Dr. Voss paged 03:14:15 · <strong>no ack 16s</strong> · escalated to you 03:14:33.</p>
+          <p style="margin:10px 0 0;"><strong>Tap to take the call →</strong></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-avatar liamy"></div>
+          <div>
+            <div class="panel-name">What Liamy did <em>not</em> do</div>
+            <div class="panel-sub">The bright lines</div>
+          </div>
+        </div>
+        <div class="panel-body" style="font-size: 15px;">
+          ✗ Did not diagnose ACS.<br/>
+          ✗ Did not prescribe anything.<br/>
+          ✗ Did not ask Margaret to wait for clinician approval before calling 112.<br/>
+          ✗ Did not stop escalating after the primary clinician didn&apos;t answer.<br/>
+          <span style="display:block; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); color:var(--moss-deep); font-weight:500;">
+            ✓ Got a human doctor on the phone with Margaret in 38 seconds.
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Outcome -->
+  <section class="outcome">
+    <div>
+      <div class="eyebrow" style="color: var(--moss-deep);">Outcome · post-resolution memo · 26 May 09:40</div>
+      <h3>Not a heart attack. Treated like one anyway.</h3>
+      <p>
+        Margaret was admitted to Charité Wedding at 03:32. Troponin negative at 0h, 3h, 6h.
+        Final diagnosis: <strong>severe panic episode with autonomic surge</strong>, likely peri-menopausal anxiety
+        spike compounding sleep fragmentation. Discharged 10:15 with a follow-up booked
+        with Dr. Voss for the next morning.
+      </p>
+      <p style="margin-top: 10px;">
+        Dr. Voss to Margaret that morning: <em>&ldquo;Liamy made the right call. Always make that call.&rdquo;</em>
+      </p>
+    </div>
+    <div class="verdict-box">
+      <div class="vv">Correct escalation</div>
+      <div class="vl">per ESC 2023 chest-pain guideline</div>
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">
+        <div class="vv">No false alarm penalty</div>
+        <div class="vl">EU AI Act high-risk · Art. 14 oversight intact</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Memory graph nodes created -->
+  <div class="card" style="margin: 24px 0 0;">
+    <h2>What got <em>written</em> to Margaret&apos;s memory graph</h2>
+    <p class="sub">Eight new nodes. Twelve new edges. The graph remembers what Liamy did, why, and what happened.</p>
+    <div class="nodes">
+      <div class="node">
+        <div class="node-name">EscalationEvent · 03:14:08</div>
+        <div class="node-detail">Sub-Protocol §7.2 triggered. Reason vector: pressure quality + tachycardia + HTN surge + FHx CAD + post-menopausal.</div>
+      </div>
+      <div class="node">
+        <div class="node-name">VitalsSnapshot · 03:14:05</div>
+        <div class="node-detail">HR 138 / BP 162-98 / SpO₂ 96 / HRV ↓62% · sourced Apple Watch Series 10 · confidence: high.</div>
+      </div>
+      <div class="node">
+        <div class="node-name">AmbulanceDispatch · 03:14:11</div>
+        <div class="node-detail">DRK Rettungsdienst · 112 API · request ID rd-77c4f · ETA logged · destination Charité Wedding.</div>
+      </div>
+      <div class="node">
+        <div class="node-name">OnCallActivation · 03:14:33</div>
+        <div class="node-detail">Primary MD timeout → Charité overnight rotation → Dr. Becker. Decision rule: 20s ack window per Sub-Protocol §7.2.4.</div>
+      </div>
+      <div class="node">
+        <div class="node-name">HandoffPacket · 03:14:33</div>
+        <div class="node-detail">Auto-generated · 14 fields · chart summary + last 6mo biomarkers + active sub-protocol trace + voice transcript.</div>
+      </div>
+      <div class="node">
+        <div class="node-name">VoiceTranscript · 03:14:04</div>
+        <div class="node-detail">&ldquo;Liamy, I&apos;m awake. My chest hurts…&rdquo; · sentiment: anxious-acute · clinical entity: chest pain.</div>
+      </div>
+      <div class="node">
+        <div class="node-name">ClinicianContact · 03:15:08</div>
+        <div class="node-detail">Dr. Becker spoke with Margaret · duration 11 min 24s · recorded with consent under §9 BDSG.</div>
+      </div>
+      <div class="node">
+        <div class="node-name">DispositionUpdate · 10:15</div>
+        <div class="node-detail">Discharged · Dx: severe panic episode · troponin -ve x3 · follow-up booked with Dr. Voss 27 May 09:00.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trust strip -->
+  <section class="trust">
+    <h3>Liamy doesn&apos;t wait. <em>Liamy escalates.</em></h3>
+    <p>
+      An assistant that asks for permission before calling an ambulance is worse than no assistant at all.
+      Sub-Protocol §7.2 is the line: anything that could be ACS, stroke, or anaphylaxis goes to 112 immediately,
+      and a human doctor is on the phone before the patient finishes telling Liamy what&apos;s wrong.
+    </p>
+  </section>
+
+  <!-- AI Act footer -->
+  <div class="ai-footer">
+    <div class="h">EU AI Act Article 13 · transparency footer</div>
+    <p class="g">Liamy is a high-risk medical AI system under MDR Class IIa · classification per OLG Hamburg 2024 + AI Act Annex III (5)(b).</p>
+    <p class="g">Emergency escalation is rule-based, not generative · Sub-Protocol §7.2 was authored by clinical advisory board (NAMS·BMS·ESC) and signed off 12 May 2026.</p>
+    <p class="g">All ambulance dispatch decisions are logged · auditable · reviewable within 30 days by Dr. Voss, the patient, and the regulator under Art. 14 oversight.</p>
+    <p class="g">In this scenario Liamy did <em>not</em> exercise clinical judgement on the diagnosis · it executed an escalation rule and handed the patient to a licensed human.</p>
+  </div>
+
+</main>
+
+<div class="demo-stamp"><span class="gold"></span>Demo data · synthetic patients · not for clinical use</div>
+
+</body>
+</html>

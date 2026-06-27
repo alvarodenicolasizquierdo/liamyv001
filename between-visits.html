@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · Between visits — the thread</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tour.css">
+<style>
+  :root {
+    --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+    --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+    --ink: oklch(0.18 0.026 255); --ink-2: oklch(0.32 0.022 255); --ink-3: oklch(0.42 0.020 252); --ink-4: oklch(0.58 0.014 248);
+    --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+    --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+    --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+    --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+    --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75); --amber-deep: oklch(0.55 0.080 75);
+    --signal: oklch(0.56 0.13 25); --signal-soft: oklch(0.96 0.030 25); --signal-deep: oklch(0.40 0.13 25);
+    --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+    --max: 1180px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(58% 38% at 100% -6%, oklch(0.94 0.024 290 / 0.5), transparent 65%),
+      radial-gradient(46% 32% at -4% 100%, oklch(0.94 0.022 158 / 0.35), transparent 62%),
+      var(--porcelain);
+    color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6; font-weight: 420;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.03; mix-blend-mode: multiply; z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: var(--serif); font-weight: 400; }
+  .serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+
+  /* Topbar */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px max(22px, 3vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.85); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 5px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); animation: breathe 4.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: translateY(-2px) scale(1.07); } }
+  .brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.028em; }
+  .brand-sub { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+  .crumbs { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.12em; }
+  .crumbs a:hover { color: var(--ink); }
+  .me { display: inline-flex; align-items: center; gap: 10px; padding-left: 14px; border-left: 1px solid var(--line); }
+  .me-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--linen) url("photos/margaret.png") center/cover; box-shadow: inset 0 0 0 1px var(--line); }
+  .me-name { font-family: var(--serif); font-size: 14.5px; color: var(--ink); font-weight: 450; }
+
+  /* Hero */
+  .shell { max-width: var(--max); margin: 0 auto; padding: 36px max(22px, 4vw) 100px; position: relative; z-index: 2; }
+  .page-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: end; margin-bottom: 32px; }
+  @media (max-width: 940px) { .page-head { grid-template-columns: 1fr; gap: 20px; } }
+  .page-head h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 5vw, 56px); line-height: 1.0; letter-spacing: -0.028em; margin: 14px 0 0; font-variation-settings: "opsz" 144; }
+  .page-head h1 em { font-style: italic; color: var(--lavender-deep); }
+  .page-head .lede { font-family: var(--serif); font-size: 18px; line-height: 1.55; color: var(--ink-2); margin: 0; max-width: 50ch; font-weight: 420; }
+
+  /* Stats strip */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin: 28px 0;
+  }
+  @media (max-width: 740px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    padding: 18px 20px;
+    background: oklch(from var(--porcelain) l c h / 0.8);
+    border: 1px solid var(--line); border-radius: 14px;
+    backdrop-filter: blur(8px);
+  }
+  .stat .v { font-family: var(--serif); font-weight: 300; font-size: 32px; line-height: 1; color: var(--ink); letter-spacing: -0.028em; font-variation-settings: "opsz" 144; }
+  .stat .v em { font-style: italic; color: var(--lavender-deep); }
+  .stat .l { font-family: var(--serif); font-size: 14.5px; color: var(--ink-2); margin-top: 8px; line-height: 1.45; font-weight: 420; }
+
+  /* Filter row */
+  .filters {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 14px 18px; margin: 14px 0 20px;
+    background: oklch(from var(--mist) l c h / 0.5);
+    border: 1px solid var(--line); border-radius: 14px;
+  }
+  .filters .label { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; font-weight: 600; margin-right: 4px; }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 13px; border-radius: 999px;
+    background: var(--porcelain); border: 1px solid var(--line);
+    font-family: var(--sans); font-size: 13px; font-weight: 500;
+    color: var(--ink-2); cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .filter-chip:hover { background: var(--mist); }
+  .filter-chip.is-on { background: var(--ink); color: var(--porcelain); border-color: var(--ink); }
+  .filter-chip .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .filter-chip .dot.imm { background: var(--signal); }
+  .filter-chip .dot.med { background: var(--amber); }
+  .filter-chip .dot.low { background: var(--moss); }
+  .filter-chip .dot.dr  { background: var(--lavender-deep); }
+  .filter-chip .dot.me  { background: oklch(0.62 0.08 35); }
+  .filter-count {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+    color: var(--ink-4); padding-left: 6px;
+  }
+  .filter-chip.is-on .filter-count { color: oklch(0.8 0.01 290); }
+
+  /* Thread */
+  .thread { display: grid; gap: 18px; }
+  .day-sep {
+    display: flex; align-items: center; gap: 14px;
+    margin: 14px 0 4px;
+  }
+  .day-sep::before, .day-sep::after {
+    content: ""; flex: 1; height: 1px; background: var(--line);
+  }
+  .day-sep span {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em;
+    color: var(--ink-3); text-transform: uppercase; font-weight: 600;
+  }
+
+  .msg {
+    display: grid; grid-template-columns: 44px 1fr;
+    gap: 14px; align-items: start;
+  }
+  .msg.me { grid-template-columns: 1fr 44px; }
+  .msg.me .msg-body { order: -1; }
+  .msg-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--linen) center/cover;
+    box-shadow: inset 0 0 0 1px var(--line);
+    flex-shrink: 0;
+  }
+  .msg-avatar.liamy {
+    background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.92 0.045 285) 55%, oklch(0.72 0.07 290) 100%);
+    box-shadow: inset 0 0 0 1px oklch(0.78 0.06 290 / 0.4);
+  }
+  .msg-avatar.dr { background-image: url('photos/voss.png'); }
+  .msg-avatar.me { background-image: url('photos/margaret.png'); }
+  .msg-body {
+    display: grid; gap: 6px;
+    max-width: 78%;
+  }
+  .msg.me .msg-body { justify-self: end; }
+  .msg-head {
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+    color: var(--ink-3); text-transform: uppercase; font-weight: 600;
+  }
+  .msg-head strong { color: var(--ink); font-family: var(--mono); font-weight: 700; letter-spacing: 0.1em; }
+  .msg.liamy .msg-head strong { color: var(--lavender-deep); }
+  .msg.dr .msg-head strong { color: var(--moss-deep); }
+  .msg-bubble {
+    padding: 14px 18px;
+    background: var(--porcelain);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    font-family: var(--serif); font-size: 16.5px; line-height: 1.55;
+    color: var(--ink); font-weight: 420;
+  }
+  .msg.liamy .msg-bubble { background: oklch(from var(--lavender-soft) l c h / 0.5); border-color: oklch(0.86 0.04 290); border-bottom-left-radius: 6px; }
+  .msg.dr .msg-bubble { background: oklch(from var(--moss-soft) l c h / 0.5); border-color: oklch(0.86 0.04 158); border-bottom-left-radius: 6px; }
+  .msg.me .msg-bubble {
+    background: var(--lavender-deep); color: var(--porcelain);
+    border-color: var(--lavender-deep); border-bottom-right-radius: 6px;
+  }
+  .msg-bubble em { font-style: italic; color: var(--lavender-deep); font-weight: 450; }
+  .msg.dr .msg-bubble em { color: var(--moss-deep); }
+  .msg.me .msg-bubble em { color: oklch(0.94 0.024 290); }
+
+  /* Trigger tier chip */
+  .tier-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; font-weight: 600;
+  }
+  .tier-chip .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .tier-chip.imm { background: var(--signal-soft); color: var(--signal-deep); }
+  .tier-chip.imm .dot { background: var(--signal); }
+  .tier-chip.med { background: var(--amber-soft); color: var(--amber-deep); }
+  .tier-chip.med .dot { background: var(--amber); }
+  .tier-chip.low { background: var(--moss-soft); color: var(--moss-deep); }
+  .tier-chip.low .dot { background: var(--moss); }
+
+  /* Reasoning trace (expandable) */
+  .reasoning {
+    margin-top: 8px;
+    padding: 0;
+    background: oklch(from var(--mist) l c h / 0.5);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .reasoning summary {
+    cursor: pointer; padding: 9px 14px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em;
+    color: var(--ink-2); text-transform: uppercase; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    list-style: none;
+  }
+  .reasoning summary::-webkit-details-marker { display: none; }
+  .reasoning summary::before {
+    content: "?";
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--lavender-soft); color: var(--lavender-deep);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-style: italic; font-weight: 500;
+  }
+  .reasoning[open] summary { background: var(--lavender-soft); color: var(--lavender-deep); }
+  .reasoning-body {
+    padding: 12px 16px 14px;
+    font-family: var(--serif); font-size: 14px; line-height: 1.5;
+    color: var(--ink-2); font-weight: 420;
+    border-top: 1px solid var(--line-2);
+  }
+  .reasoning-body strong { color: var(--ink); font-weight: 500; font-style: italic; }
+  .reasoning-body .nodes {
+    margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .reasoning-body .node-chip {
+    padding: 3px 9px; border-radius: 6px;
+    background: var(--porcelain); border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+    color: var(--ink-2); font-weight: 550;
+  }
+
+  /* Trigger taxonomy legend (sidebar collapsed on mobile) */
+  .legend {
+    margin-top: 36px; padding: 22px 24px;
+    background: oklch(from var(--porcelain) l c h / 0.85);
+    border: 1px solid var(--line); border-radius: 18px;
+    backdrop-filter: blur(8px);
+  }
+  .legend h3 {
+    font-family: var(--serif); font-weight: 350;
+    font-size: 22px; letter-spacing: -0.016em;
+    margin: 0 0 6px;
+  }
+  .legend h3 em { font-style: italic; color: var(--lavender-deep); }
+  .legend p {
+    font-family: var(--serif); font-size: 15px; line-height: 1.55;
+    color: var(--ink-2); margin: 0 0 16px; font-weight: 420;
+  }
+  .legend-rows { display: grid; gap: 10px; }
+  .legend-row {
+    display: grid; grid-template-columns: 110px 1fr auto; gap: 14px; align-items: start;
+    padding: 12px 14px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .legend-row strong {
+    font-family: var(--serif); font-size: 15.5px; font-weight: 500;
+    color: var(--ink); letter-spacing: -0.012em;
+  }
+  .legend-row .what {
+    font-family: var(--serif); font-size: 13.5px; color: var(--ink-2);
+    line-height: 1.45; font-weight: 420; margin-top: 4px;
+  }
+  .legend-row .sla {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+    color: var(--ink-3); text-transform: uppercase; font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Demo stamp */
+  .demo-stamp { position: fixed; left: 22px; bottom: 22px; z-index: 25; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: oklch(0.22 0.024 255 / 0.92); color: oklch(0.94 0.012 240); border: 1px solid oklch(0.32 0.03 250); font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; pointer-events: none; backdrop-filter: blur(10px); box-shadow: 0 10px 30px -10px oklch(0.20 0.04 255 / 0.4); }
+  .demo-stamp .gold-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px oklch(0.76 0.08 75 / 0.35); animation: demoPulse 2.4s ease-in-out infinite; }
+  @keyframes demoPulse { 50% { opacity: 0.55; transform: scale(0.82); } }
+  @media (max-width: 540px) { .demo-stamp .demo-text { display: none; } }
+
+  /* Hidden state for filtered-out messages */
+  .msg.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html" class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Liamy<span class="brand-sub">between visits</span></span>
+  </a>
+  <nav class="crumbs"><a href="index.html">portal</a> · patient · <strong style="color: var(--ink);">between visits</strong></nav>
+  <div class="me">
+    <div class="me-avatar" aria-hidden="true"></div>
+    <span class="me-name">Margaret · 30-day thread</span>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- Hero -->
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Continuous-care thread · 30 days</div>
+      <h1>The conversation that <em>doesn't stop</em>.</h1>
+    </div>
+    <p class="lede">
+      Liamy is here every day — not just at the visit. Each message carries why she sent it, what tier it is,
+      and which memory-graph nodes drove the decision. Dr. Voss reads everything in the background and steps
+      in when something actually changes.
+    </p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="v"><em>78</em></div><div class="l">messages in 30 days · 2.6 / day</div></div>
+    <div class="stat"><div class="v">2</div><div class="l">escalations · both auto-routed within SLA</div></div>
+    <div class="stat"><div class="v"><em>9</em> min</div><div class="l">avg Dr. Voss reply time on escalations</div></div>
+    <div class="stat"><div class="v">4.7<span style="font-size: 18px; color: var(--ink-3);">/5</span></div><div class="l">"felt heard" rating · weekly check-ins</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters" id="filters">
+    <span class="label">Filter</span>
+    <button class="filter-chip is-on" data-filter="all">All<span class="filter-count">78</span></button>
+    <button class="filter-chip" data-filter="imm"><span class="dot imm"></span>Immediate<span class="filter-count">2</span></button>
+    <button class="filter-chip" data-filter="med"><span class="dot med"></span>Medium · 7–30 d trend<span class="filter-count">14</span></button>
+    <button class="filter-chip" data-filter="low"><span class="dot low"></span>Low · routine<span class="filter-count">62</span></button>
+    <span style="width: 1px; height: 22px; background: var(--line); margin: 0 6px;"></span>
+    <button class="filter-chip" data-filter="liamy"><span class="dot dr" style="background: var(--lavender-deep);"></span>From Liamy<span class="filter-count">62</span></button>
+    <button class="filter-chip" data-filter="dr"><span class="dot" style="background: var(--moss-deep);"></span>From Dr. Voss<span class="filter-count">8</span></button>
+    <button class="filter-chip" data-filter="me"><span class="dot me"></span>From me<span class="filter-count">8</span></button>
+  </div>
+
+  <!-- Thread · representative slice of last 14 days -->
+  <div class="thread" id="thread">
+
+    <!-- Today -->
+    <div class="day-sep"><span>Today · Tuesday, May 26</span></div>
+
+    <div class="msg liamy" data-from="liamy" data-tier="low">
+      <div class="msg-avatar liamy"></div>
+      <div class="msg-body">
+        <div class="msg-head"><strong>Liamy</strong><span>7:42 AM</span><span class="tier-chip low"><span class="dot"></span>Low · morning check</span></div>
+        <div class="msg-bubble">
+          Morning, Margaret. I saw two flashes around 3 and 4 — both short, both passed. <em>"Barely noticed" is new for you</em> — three weeks ago that would've been a full wake-up.
+          <details class="reasoning">
+            <summary>Why I sent this</summary>
+            <div class="reasoning-body">
+              <strong>Trigger:</strong> Oura nightly sync detected 2 sleep interruptions w/ skin-temp +0.6 °F. Below the medium-tier threshold (3+ events). Within your acceptable-range pattern over 14 nights.
+              <div class="nodes">
+                <span class="node-chip">sleep_interruption × 2</span>
+                <span class="node-chip">skin_temp_delta +0.6</span>
+                <span class="node-chip">trajectory_improving</span>
+                <span class="node-chip">tier: low</span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Yesterday -->
+    <div class="day-sep"><span>Yesterday · Monday, May 25</span></div>
+
+    <div class="msg me" data-from="me" data-tier="low">
+      <div class="msg-avatar me"></div>
+      <div class="msg-body">
+        <div class="msg-head"><span>9:18 PM</span><strong>You</strong></div>
+        <div class="msg-bubble">Frank suggested we just sleep in separate rooms during the worst weeks. I don't want to.</div>
+      </div>
+    </div>
+
+    <div class="msg liamy" data-from="liamy" data-tier="low">
+      <div class="msg-avatar liamy"></div>
+      <div class="msg-body">
+        <div class="msg-head"><strong>Liamy</strong><span>9:21 PM</span><span class="tier-chip low"><span class="dot"></span>Low · same-evening reply</span></div>
+        <div class="msg-bubble">
+          Worth saying out loud. It's <em>not</em> a small thing. Before we pick a room layout, can we try one thing physical first? Quieter than separate rooms.
+          <details class="reasoning">
+            <summary>Why I sent this</summary>
+            <div class="reasoning-body">
+              <strong>Recognized:</strong> Emotional weight in patient note (Frank reference + "I don't want to"). Routed to gentle, non-clinical voice. Avoid pharmacology recommendation in this moment.
+              <div class="nodes">
+                <span class="node-chip">tone: validating</span>
+                <span class="node-chip">avoid: clinical pivot</span>
+                <span class="node-chip">offer: low-effort first</span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sat-Sun -->
+    <div class="day-sep"><span>Saturday · May 23 · evening</span></div>
+
+    <div class="msg liamy" data-from="liamy" data-tier="med">
+      <div class="msg-avatar liamy"></div>
+      <div class="msg-body">
+        <div class="msg-head"><strong>Liamy</strong><span>10:42 PM</span><span class="tier-chip med"><span class="dot"></span>Medium · 7-day trend</span></div>
+        <div class="msg-bubble">
+          Margaret — your Saturday at your sister's was <em>your only quiet night this week</em>. Her guest room is 63&nbsp;°F. Yours stays at 68. I'm putting that on the visit agenda for Thursday.
+          <details class="reasoning">
+            <summary>Why I sent this</summary>
+            <div class="reasoning-body">
+              <strong>Trigger:</strong> 7-night Oura comparison flagged Sat as outlier (no wake events, skin-temp delta +0.1 °F vs. weekly avg +0.4). Cross-referenced GPS check-in to sister's address.
+              <div class="nodes">
+                <span class="node-chip">environment: bedroom temp</span>
+                <span class="node-chip">outlier_night: detected</span>
+                <span class="node-chip">→ pre-visit_agenda</span>
+                <span class="node-chip">tier: medium</span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Friday -->
+    <div class="day-sep"><span>Friday · May 22</span></div>
+
+    <div class="msg liamy" data-from="liamy" data-tier="low">
+      <div class="msg-avatar liamy"></div>
+      <div class="msg-body">
+        <div class="msg-head"><strong>Liamy</strong><span>9:00 AM</span><span class="tier-chip low"><span class="dot"></span>Low · adherence</span></div>
+        <div class="msg-bubble">
+          Today's patch day. Same hip, opposite side. <em>You've got 3 left after today</em> — Liamy will set the refill nudge for next Wednesday.
+        </div>
+      </div>
+    </div>
+
+    <div class="msg me" data-from="me" data-tier="low">
+      <div class="msg-avatar me"></div>
+      <div class="msg-body">
+        <div class="msg-head"><span>9:14 AM</span><strong>You</strong></div>
+        <div class="msg-bubble">Done. The site irritation from last Wednesday is gone.</div>
+      </div>
+    </div>
+
+    <!-- Wednesday escalation -->
+    <div class="day-sep"><span>Wednesday · May 20 · early morning</span></div>
+
+    <div class="msg liamy" data-from="liamy" data-tier="imm">
+      <div class="msg-avatar liamy"></div>
+      <div class="msg-body">
+        <div class="msg-head"><strong>Liamy</strong><span>2:14 AM</span><span class="tier-chip imm"><span class="dot"></span>Immediate · auto-escalated</span></div>
+        <div class="msg-bubble">
+          Margaret — that's the fourth flash since midnight, all clustered between 1 and 3. I've routed this to Dr. Voss. <em>She'll reply within 15 minutes.</em>
+          <details class="reasoning">
+            <summary>Why I sent this</summary>
+            <div class="reasoning-body">
+              <strong>Trigger:</strong> 4 VMS events in 120 min crossed Tier-2 escalation threshold (≥ 3 events in 2 h). Auto-routed to clinician queue per MDR-IIb SLA. Patient remains in own bed; no emergency criteria met.
+              <div class="nodes">
+                <span class="node-chip">vms_cluster: 4 in 120 min</span>
+                <span class="node-chip">tier: 2 · 15-min SLA</span>
+                <span class="node-chip">routed: Dr. Voss</span>
+                <span class="node-chip">no emergency criteria</span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="msg dr" data-from="dr" data-tier="imm">
+      <div class="msg-avatar dr"></div>
+      <div class="msg-body">
+        <div class="msg-head"><strong>Dr. Voss</strong><span>2:23 AM</span><span class="tier-chip imm"><span class="dot"></span>Immediate · clinician reply</span></div>
+        <div class="msg-bubble">
+          Margaret — I've got you. I see the cluster. <em>It's distressing but not dangerous.</em> Try one cool washcloth on the back of your neck for 30 seconds, then back to bed. I want to review the patch timing with you Thursday — I'm adding 10 minutes to our visit. Try to sleep.
+        </div>
+      </div>
+    </div>
+
+    <div class="msg me" data-from="me" data-tier="imm">
+      <div class="msg-avatar me"></div>
+      <div class="msg-body">
+        <div class="msg-head"><span>2:31 AM</span><strong>You</strong></div>
+        <div class="msg-bubble">Thank you. I needed to hear that. Trying.</div>
+      </div>
+    </div>
+
+    <!-- Earlier in week -->
+    <div class="day-sep"><span>Monday · May 18</span></div>
+
+    <div class="msg liamy" data-from="liamy" data-tier="med">
+      <div class="msg-avatar liamy"></div>
+      <div class="msg-body">
+        <div class="msg-head"><strong>Liamy</strong><span>4:18 PM</span><span class="tier-chip med"><span class="dot"></span>Medium · weekly summary</span></div>
+        <div class="msg-bubble">
+          Your week, in one line: <em>sleep onset down 4 minutes, RHR stable, daytime VMS halved, nocturnal still clustering 3 nights of 7.</em> The patch is working on the day side. The night side is the conversation for Thursday.
+          <details class="reasoning">
+            <summary>Why I sent this</summary>
+            <div class="reasoning-body">
+              <strong>Trigger:</strong> Scheduled Monday-4PM weekly summary. Auto-generated from 7-day Memory Graph delta: 4 metrics moved meaningfully (≥ 0.2 σ from baseline).
+              <div class="nodes">
+                <span class="node-chip">cadence: weekly Mon-16:00</span>
+                <span class="node-chip">metrics_moved: 4</span>
+                <span class="node-chip">→ pre-visit_agenda</span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Earlier -->
+    <div class="day-sep"><span>Friday · May 16</span></div>
+
+    <div class="msg me" data-from="me" data-tier="low">
+      <div class="msg-avatar me"></div>
+      <div class="msg-body">
+        <div class="msg-head"><span>11:02 AM</span><strong>You</strong></div>
+        <div class="msg-bubble">I feel better grounded today than I have in weeks. I don't know why.</div>
+      </div>
+    </div>
+
+    <div class="msg liamy" data-from="liamy" data-tier="low">
+      <div class="msg-avatar liamy"></div>
+      <div class="msg-body">
+        <div class="msg-head"><strong>Liamy</strong><span>11:04 AM</span><span class="tier-chip low"><span class="dot"></span>Low · pinned</span></div>
+        <div class="msg-bubble">
+          <em>Pinning that.</em> When the harder days come back, I'll remind you they're not the whole story.
+        </div>
+      </div>
+    </div>
+
+    <!-- Last Wednesday -->
+    <div class="day-sep"><span>Wednesday · May 14</span></div>
+
+    <div class="msg dr" data-from="dr" data-tier="med">
+      <div class="msg-avatar dr"></div>
+      <div class="msg-body">
+        <div class="msg-head"><strong>Dr. Voss</strong><span>5:48 PM</span><span class="tier-chip med"><span class="dot"></span>Medium · co-signed plan</span></div>
+        <div class="msg-bubble">
+          Margaret — I've signed off on Liamy's suggestion to add a topical estriol for the GSM piece. Starts tomorrow, twice a week. <em>Any irritation, any unusual bleeding — tell Liamy right away.</em>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Trigger taxonomy legend -->
+  <div class="legend">
+    <h3>The <em>trigger taxonomy</em> behind every message</h3>
+    <p>Three tiers — each with a different SLA, a different routing path, and a different tone. <em>Liamy never sends a Low message at 2 a.m.</em> Spacing matters as much as content.</p>
+    <div class="legend-rows">
+      <div class="legend-row">
+        <span class="tier-chip imm"><span class="dot"></span>Immediate</span>
+        <div>
+          <strong>Auto-routed to clinician</strong>
+          <div class="what">Red-flag symptom or biomarker outside critical threshold. Patient gets reassurance message; Dr. Voss gets paged.</div>
+        </div>
+        <span class="sla">≤ 15 min SLA</span>
+      </div>
+      <div class="legend-row">
+        <span class="tier-chip med"><span class="dot"></span>Medium</span>
+        <div>
+          <strong>7–30 day trend deviation</strong>
+          <div class="what">A pattern shift Liamy noticed — rising fatigue + falling engagement, dose adherence drop, cluster of related events. Drafts a message, surfaces it to patient, copies clinician on weekly digest.</div>
+        </div>
+        <span class="sla">Queued · 24 h SLA</span>
+      </div>
+      <div class="legend-row">
+        <span class="tier-chip low"><span class="dot"></span>Low</span>
+        <div>
+          <strong>Routine continuous-care nudge</strong>
+          <div class="what">Adherence reminder, weekly summary, micronote acknowledgement, pinned-moment recall. Spaced minimum 24 hours apart so it never feels like noise.</div>
+        </div>
+        <span class="sla">≥ 24 h spacing</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="demo-stamp" aria-label="Demo data — synthetic patients, not for clinical use">
+  <span class="gold-dot" aria-hidden="true"></span>
+  <span class="demo-text">Demo data · synthetic patients · not for clinical use</span>
+</div>
+
+<script src="assets/tour.js"></script>
+<script>
+  document.querySelectorAll('#filters .filter-chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#filters .filter-chip').forEach(x => x.classList.remove('is-on'));
+      c.classList.add('is-on');
+      const f = c.dataset.filter;
+      document.querySelectorAll('#thread .msg').forEach(m => {
+        let show = true;
+        if (f === 'all') show = true;
+        else if (f === 'imm' || f === 'med' || f === 'low') show = m.dataset.tier === f;
+        else if (f === 'liamy' || f === 'dr' || f === 'me') show = m.dataset.from === f;
+        m.classList.toggle('hidden', !show);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Liamy · Onboarding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=DM+Sans:opsz,wght@9..40,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/tour.css">
+<style>
+  :root {
+    --porcelain: oklch(0.987 0.004 240); --porcelain-2: oklch(0.972 0.006 240);
+    --mist: oklch(0.948 0.008 240); --linen: oklch(0.924 0.012 245);
+    /* Readability tokens — pushed darker for 45+ */
+    --ink: oklch(0.18 0.026 255); --ink-2: oklch(0.32 0.022 255); --ink-3: oklch(0.42 0.020 252); --ink-4: oklch(0.58 0.014 248);
+    --line: oklch(0.905 0.010 245); --line-2: oklch(0.85 0.012 245);
+    --moss: oklch(0.56 0.058 158); --moss-soft: oklch(0.94 0.022 158); --moss-deep: oklch(0.40 0.055 160);
+    --lavender: oklch(0.62 0.062 290); --lavender-soft: oklch(0.94 0.024 290); --lavender-deep: oklch(0.44 0.062 290);
+    --clay: oklch(0.63 0.075 35); --clay-soft: oklch(0.95 0.024 35); --clay-deep: oklch(0.45 0.080 35);
+    --amber: oklch(0.76 0.080 75); --amber-soft: oklch(0.96 0.024 75);
+    --serif: 'Fraunces', serif; --sans: 'DM Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', monospace;
+    --max: 1180px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background:
+      radial-gradient(58% 38% at 82% -6%, oklch(0.92 0.028 290 / 0.55), transparent 62%),
+      radial-gradient(46% 32% at -4% 88%, oklch(0.92 0.022 158 / 0.45), transparent 60%),
+      var(--porcelain);
+    color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6;
+    font-weight: 420;
+    -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: 0.035; mix-blend-mode: multiply; z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; text-decoration: none; }
+  .serif { font-family: var(--serif); font-weight: 350; letter-spacing: -0.018em; }
+  .serif-i { font-family: var(--serif); font-style: italic; font-weight: 350; }
+  .mono { font-family: var(--mono); font-feature-settings: "tnum", "zero"; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+  ::selection { background: var(--lavender-soft); color: var(--ink); }
+
+  /* Top bar */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 22px max(22px, 4vw); position: sticky; top: 0; z-index: 30; background: oklch(from var(--porcelain) l c h / 0.7); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.94 0.045 285) 55%, oklch(0.78 0.06 290) 100%); box-shadow: inset 0 0 0 1px oklch(0.80 0.04 285 / 0.4), 0 0 0 5px oklch(0.94 0.024 290 / 0.6); align-self: center; transform: translateY(-2px); animation: breathe 4.6s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: translateY(-2px) scale(1.07); } }
+  .brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.028em; }
+  .brand-sub { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-left: 4px; }
+  .topbar .crumbs { font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.12em; }
+  .topbar .crumbs a:hover { color: var(--ink); }
+
+  /* Stepper */
+  .stepper {
+    max-width: var(--max); margin: 32px auto 0; padding: 0 max(22px, 4vw);
+    display: flex; align-items: center; gap: 8px; position: relative; z-index: 2;
+  }
+  .step {
+    flex: 1; display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px; border-radius: 14px;
+    background: oklch(from var(--porcelain) l c h / 0.55);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .step:hover { background: var(--mist); }
+  .step.active { background: var(--ink); color: var(--porcelain); border-color: var(--ink); }
+  .step.done { border-color: oklch(0.86 0.04 158); background: var(--moss-soft); }
+  .step-num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; opacity: 0.7; }
+  .step-label { font-family: var(--serif); font-size: 14.5px; letter-spacing: -0.01em; }
+  .step.active .step-num { color: var(--lavender-soft); }
+  .step.active .step-label { color: var(--porcelain); }
+  .step.done .step-label { color: var(--moss-deep); }
+
+  /* Main */
+  .shell { max-width: var(--max); margin: 0 auto; padding: 40px max(22px, 4vw) 100px; position: relative; z-index: 2; }
+  .canvas {
+    background: oklch(from var(--porcelain) l c h / 0.7);
+    border: 1px solid var(--line); border-radius: 28px; backdrop-filter: blur(8px);
+    box-shadow: 0 1px 0 oklch(0.85 0.012 245 / 0.5), 0 30px 80px -40px oklch(0.20 0.04 255 / 0.25);
+    overflow: hidden; min-height: 600px;
+    display: grid; grid-template-rows: 1fr auto;
+  }
+  .pane { display: none; padding: 56px max(28px, 5vw); animation: rev .55s cubic-bezier(.16,1,.3,1) both; }
+  .pane.is-active { display: block; }
+  @keyframes rev { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Step 1 — Welcome */
+  .welcome { display: grid; grid-template-columns: 1.3fr 1fr; gap: 60px; align-items: center; }
+  @media (max-width: 920px) { .welcome { grid-template-columns: 1fr; } }
+  .welcome h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 5.4vw, 64px); line-height: 1; letter-spacing: -0.03em; margin: 18px 0 24px; font-variation-settings: "opsz" 144; }
+  .welcome h1 em { font-style: italic; color: var(--lavender-deep); }
+  .welcome p { font-family: var(--serif); font-size: 19px; line-height: 1.55; color: var(--ink-2); margin: 0 0 28px; max-width: 50ch; font-weight: 420; }
+  .orb-stage { position: relative; aspect-ratio: 1; max-width: 360px; margin: 0 auto; }
+  .orb-large {
+    position: absolute; inset: 22%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.92 0.045 285) 55%, oklch(0.72 0.07 290) 100%);
+    box-shadow: inset 0 0 0 2px oklch(0.80 0.04 285 / 0.45), 0 0 0 14px oklch(0.94 0.024 290 / 0.5), 0 30px 80px -30px oklch(0.50 0.06 290 / 0.5);
+    animation: breathe-big 4.8s ease-in-out infinite;
+  }
+  .orb-ring { position: absolute; inset: 0; border: 1px solid var(--line); border-radius: 50%; animation: ring 7s linear infinite; }
+  .orb-ring.r2 { inset: 8%; opacity: 0.7; animation-duration: 9s; animation-direction: reverse; }
+  .orb-ring.r3 { inset: 14%; opacity: 0.55; }
+  @keyframes breathe-big { 50% { transform: scale(1.08); } }
+  @keyframes ring { to { transform: rotate(360deg); } }
+
+  /* Step 2 — Connect */
+  .pane h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(32px, 4vw, 44px); line-height: 1.05; letter-spacing: -0.025em; margin: 0 0 14px; font-variation-settings: "opsz" 144; }
+  .pane h2 em { font-style: italic; color: var(--lavender-deep); }
+  .pane .lede { font-family: var(--serif); font-size: 19px; line-height: 1.6; color: var(--ink-2); margin: 0 0 36px; max-width: 60ch; font-weight: 420; }
+  .connect-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 820px) { .connect-grid { grid-template-columns: repeat(2, 1fr); } }
+  .device {
+    padding: 22px 22px 18px;
+    background: var(--porcelain); border: 1px solid var(--line); border-radius: 18px;
+    display: flex; flex-direction: column; gap: 8px; cursor: pointer;
+    transition: transform .2s, border-color .25s, background .25s;
+  }
+  .device:hover { transform: translateY(-2px); border-color: var(--line-2); }
+  .device .logo { width: 38px; height: 38px; border-radius: 12px; background: var(--mist); display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--ink-2); }
+  .device.apple .logo { background: oklch(0.94 0.02 35); color: var(--clay-deep); }
+  .device.oura  .logo { background: var(--moss-soft); color: var(--moss-deep); }
+  .device.hc    .logo { background: var(--lavender-soft); color: var(--lavender-deep); }
+  .device.fitbit .logo { background: var(--amber-soft); color: var(--amber); }
+  .device .name { font-family: var(--serif); font-size: 17px; color: var(--ink); }
+  .device .state { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .device.is-on { border-color: oklch(0.78 0.06 158); background: var(--moss-soft); }
+  .device.is-on .state { color: var(--moss-deep); }
+
+  /* Step 3 — Listening */
+  .listen-stage { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+  @media (max-width: 920px) { .listen-stage { grid-template-columns: 1fr; } }
+  .listen-orb { position: relative; height: 320px; }
+  .listen-orb .o {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    border-radius: 50%; border: 1px solid oklch(0.80 0.04 285 / 0.5);
+  }
+  .listen-orb .o.o1 { width: 70px; height: 70px; background: radial-gradient(circle at 35% 30%, oklch(0.98 0.01 240), oklch(0.92 0.045 285) 55%, oklch(0.72 0.07 290) 100%); animation: breathe-big 3.8s ease-in-out infinite; box-shadow: 0 0 0 8px oklch(0.94 0.024 290 / 0.6); }
+  .listen-orb .o.o2 { width: 140px; height: 140px; border-color: oklch(0.78 0.06 290 / 0.5); animation: ripple 3.6s ease-out infinite; }
+  .listen-orb .o.o3 { width: 220px; height: 220px; border-color: oklch(0.78 0.06 290 / 0.35); animation: ripple 3.6s ease-out 1.2s infinite; }
+  .listen-orb .o.o4 { width: 300px; height: 300px; border-color: oklch(0.78 0.06 290 / 0.2); animation: ripple 3.6s ease-out 2.4s infinite; }
+  @keyframes ripple { 0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.5); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+  .facts { display: grid; gap: 12px; }
+  .fact {
+    padding: 14px 16px;
+    border-left: 2px solid var(--lavender);
+    background: oklch(from var(--lavender-soft) l c h / 0.6);
+    border-radius: 0 12px 12px 0;
+    opacity: 0; transform: translateX(-6px);
+    animation: factIn .55s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  @keyframes factIn { to { opacity: 1; transform: translateX(0); } }
+  .fact:nth-child(1) { animation-delay: .2s; }
+  .fact:nth-child(2) { animation-delay: 1.0s; }
+  .fact:nth-child(3) { animation-delay: 1.8s; }
+  .fact:nth-child(4) { animation-delay: 2.6s; }
+  .fact:nth-child(5) { animation-delay: 3.4s; }
+  .fact .mono-line { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--lavender-deep); text-transform: uppercase; font-weight: 600; }
+  .fact .what { font-family: var(--serif); font-size: 19px; color: var(--ink); margin-top: 6px; font-weight: 420; line-height: 1.45; }
+  .fact .what em { font-style: italic; color: var(--lavender-deep); font-weight: 450; }
+
+  /* Step 4 — SMS */
+  .sms { max-width: 460px; margin: 0 auto; }
+  .sms-day { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); text-align: center; margin: 18px 0 14px; font-weight: 600; }
+  .bubble {
+    max-width: 88%; padding: 14px 18px; border-radius: 20px;
+    font-family: var(--serif); font-size: 18px; line-height: 1.5; color: var(--ink); font-weight: 420;
+    margin-bottom: 10px;
+    animation: bubbleIn .5s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes bubbleIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .bubble.ai { background: var(--mist); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .bubble strong { font-family: var(--serif); font-weight: 500; font-style: italic; color: var(--lavender-deep); }
+  .bubble.me { background: var(--lavender-deep); color: var(--porcelain); margin-left: auto; border-bottom-right-radius: 6px; }
+  .seed { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--ink-2); text-transform: uppercase; margin-bottom: 8px; padding-left: 14px; font-weight: 600; }
+  .chips-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 0 16px; }
+  .chip-r { padding: 10px 16px; border-radius: 999px; background: var(--lavender-soft); color: var(--lavender-deep); font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; font-weight: 600; min-height: 36px; display: inline-flex; align-items: center; }
+
+  /* Step 5 — Memory graph */
+  .graph-stage { display: grid; grid-template-columns: 1.3fr 1fr; gap: 60px; align-items: center; }
+  @media (max-width: 920px) { .graph-stage { grid-template-columns: 1fr; } }
+  .graph-svg { width: 100%; height: auto; }
+  .ws-counter { font-family: var(--serif); font-weight: 300; font-size: 110px; line-height: 1; color: var(--ink); letter-spacing: -0.05em; font-variation-settings: "opsz" 144; }
+  .ws-counter .of { font-size: 28px; color: var(--ink-4); margin-left: 6px; }
+  .ws-label { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .ws-label .chip { padding: 4px 10px; border-radius: 999px; background: var(--moss-soft); color: var(--moss-deep); font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .ws-explain { font-family: var(--serif); font-size: 17px; line-height: 1.5; color: var(--ink-2); margin: 18px 0 0; max-width: 38ch; font-weight: 420; }
+  .ws-explain em { font-style: italic; color: var(--moss-deep); }
+
+  /* Step 6 — Doctor */
+  .doc-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 56px; align-items: start; }
+  @media (max-width: 920px) { .doc-grid { grid-template-columns: 1fr; } }
+  .doc-card {
+    padding: 28px 28px 26px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 22px;
+    display: grid; grid-template-columns: 100px 1fr; gap: 22px; align-items: center;
+  }
+  .doc-card img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; background: var(--linen); box-shadow: inset 0 0 0 1px var(--line); }
+  .doc-card h3 { font-family: var(--serif); font-weight: 420; font-size: 22px; letter-spacing: -0.014em; margin: 0; }
+  .doc-card .role { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; margin: 4px 0 10px; }
+  .doc-card .blurb { font-family: var(--serif); font-style: italic; font-size: 14.5px; color: var(--ink-2); }
+  .slots { display: grid; gap: 12px; margin-top: 16px; }
+  .slot {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center;
+    padding: 18px 22px; background: var(--porcelain); border: 1px solid var(--line); border-radius: 16px;
+    cursor: pointer; transition: transform .18s, border-color .2s, box-shadow .25s;
+  }
+  .slot:hover { transform: translateY(-1px); border-color: var(--line-2); }
+  .slot.is-best { border-color: oklch(0.78 0.06 158); background: linear-gradient(180deg, var(--moss-soft), oklch(0.97 0.012 158 / 0.7)); }
+  .slot .when { font-family: var(--serif); font-size: 22px; letter-spacing: -0.014em; color: var(--ink); font-weight: 420; }
+  .slot .when small { display: block; font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; color: var(--ink-3); text-transform: uppercase; margin-top: 4px; }
+  .slot .why { font-family: var(--serif); font-style: italic; font-size: 14.5px; color: var(--ink-2); }
+  .slot.is-best .why { color: var(--moss-deep); }
+  .slot .pick { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .slot.is-best .pick { color: var(--moss-deep); }
+  .badge-fit {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--moss); color: var(--porcelain);
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    margin-left: 8px;
+  }
+
+  /* Footer of canvas (controls) */
+  .canvas-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 22px max(28px, 5vw); border-top: 1px solid var(--line);
+    background: oklch(from var(--porcelain) l c h / 0.5);
+  }
+  .progress { display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.12em; text-transform: uppercase; }
+  .progress-bar { width: 200px; height: 4px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--lavender); border-radius: 999px; transition: width .5s cubic-bezier(.2,1,.3,1); }
+  .controls { display: flex; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--porcelain); color: var(--ink); cursor: pointer; font-family: var(--sans); font-size: 14px; font-weight: 500; transition: transform .18s, background .2s, color .2s, border-color .2s; }
+  .btn:hover { transform: translateY(-1px); background: var(--mist); }
+  .btn.primary { background: var(--ink); color: var(--porcelain); border-color: var(--ink); box-shadow: 0 1px 0 oklch(0.30 0.04 250 / 0.4), 0 14px 30px -16px oklch(0.20 0.04 255 / 0.55); }
+  .btn.primary:hover { background: oklch(from var(--ink) calc(l + 0.04) c h); }
+  .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+  .demo-stamp {
+    position: fixed; left: 22px; bottom: 22px; z-index: 25;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px 6px 10px; border-radius: 999px;
+    background: oklch(0.22 0.024 255 / 0.92); color: oklch(0.94 0.012 240);
+    border: 1px solid oklch(0.32 0.03 250);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    pointer-events: none; backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px -10px oklch(0.20 0.04 255 / 0.4);
+  }
+  .demo-stamp .gold-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px oklch(0.76 0.08 75 / 0.35); animation: demoPulse 2.4s ease-in-out infinite; }
+  @keyframes demoPulse { 50% { opacity: 0.55; transform: scale(0.82); } }
+  @media (max-width: 540px) { .demo-stamp { padding: 8px; } .demo-stamp .demo-text { display: none; } }
+
+  /* ─── Q-counter footer (SMS step) ─── */
+  .q-counter {
+    margin-top: 18px; padding: 12px 14px;
+    background: oklch(from var(--lavender-soft) l c h / 0.6);
+    border: 1px solid oklch(0.86 0.04 290);
+    border-radius: 12px;
+  }
+  .q-bar { height: 3px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .q-fill { display: block; height: 100%; background: var(--lavender-deep); border-radius: 999px; transition: width .6s cubic-bezier(.2,1,.3,1); }
+  .q-label { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-top: 8px; }
+  .q-label strong { color: var(--lavender-deep); font-weight: 500; }
+
+  /* ─── 0-forms trust strip (final step) ─── */
+  .trust-strip {
+    margin-top: 36px; padding: 28px 30px 24px;
+    background: linear-gradient(180deg, var(--moss-soft), oklch(0.97 0.012 158 / 0.6));
+    border: 1px solid oklch(0.86 0.04 158);
+    border-radius: 18px;
+  }
+  .ts-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 740px) { .ts-row { grid-template-columns: repeat(2, 1fr); } }
+  .ts-stat { text-align: center; }
+  .ts-num {
+    font-family: var(--serif); font-weight: 300; font-size: 44px;
+    line-height: 1; color: var(--moss-deep); letter-spacing: -0.03em;
+    font-variation-settings: "opsz" 144;
+  }
+  .ts-lbl { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink-2); margin-top: 6px; line-height: 1.45; }
+  .ts-line {
+    margin: 22px 0 0; padding-top: 16px; border-top: 1px dashed oklch(0.78 0.06 158);
+    font-family: var(--serif); font-size: 16px; line-height: 1.55; color: var(--ink); text-align: center; font-weight: 420;
+  }
+  .ts-line em { color: var(--moss-deep); }
+
+  /* ─── Demo control floater ─── */
+  .demo-ctrl {
+    position: fixed; right: 22px; bottom: 28px; z-index: 35;
+  }
+  .demo-ctrl-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 14px 9px 10px;
+    background: oklch(from var(--ink) l c h / 0.92);
+    color: var(--porcelain);
+    border: 1px solid oklch(0.30 0.04 250);
+    border-radius: 999px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 16px 40px -16px oklch(0.20 0.04 255 / 0.5);
+    transition: transform .2s;
+  }
+  .demo-ctrl-toggle:hover { transform: translateY(-1px); }
+  .demo-ctrl-panel {
+    position: absolute; bottom: 52px; right: 0;
+    width: 240px;
+    padding: 16px 18px;
+    background: var(--porcelain);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 30px 60px -20px oklch(0.20 0.04 255 / 0.35);
+    animation: dcUp .25s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes dcUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .dc-head { margin-bottom: 8px; }
+  .dc-steps { display: grid; gap: 4px; }
+  .dc-step {
+    display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: center;
+    padding: 7px 10px; background: transparent; border: 1px solid transparent;
+    border-radius: 8px; cursor: pointer;
+    font-family: var(--serif); font-size: 13.5px; color: var(--ink); text-align: left; font-weight: 350;
+    transition: background .2s;
+  }
+  .dc-step:hover { background: var(--mist); border-color: var(--line); }
+  .dc-step .n { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: 0.1em; }
+  .dc-sep { height: 1px; background: var(--line); margin: 12px 0; }
+  .dc-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dc-theme {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 10px; background: var(--porcelain); border: 1px solid var(--line);
+    border-radius: 999px; cursor: pointer;
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.1em; color: var(--ink-2);
+    transition: border-color .2s, background .2s;
+  }
+  .dc-theme:hover { border-color: var(--line-2); }
+  .dc-theme.is-on { background: var(--ink); color: var(--porcelain); border-color: var(--ink); }
+  .dc-theme .sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid oklch(0.50 0.02 240); }
+  .dc-foot { font-family: var(--serif); font-style: italic; font-size: 11px; color: var(--ink-3); margin: 10px 0 0; }
+
+  /* ─── Evening theme ─── */
+  body.theme-evening {
+    background:
+      radial-gradient(58% 38% at 82% -6%, oklch(0.42 0.05 290 / 0.7), transparent 62%),
+      radial-gradient(46% 32% at -4% 88%, oklch(0.38 0.04 230 / 0.6), transparent 60%),
+      oklch(0.22 0.024 255);
+    color: oklch(0.92 0.012 240);
+  }
+  body.theme-evening .canvas { background: oklch(0.28 0.025 250 / 0.7); border-color: oklch(0.40 0.03 250); }
+  body.theme-evening .topbar { background: oklch(0.22 0.024 255 / 0.7); border-bottom-color: oklch(0.35 0.03 250); }
+  body.theme-evening .brand-name { color: oklch(0.94 0.012 240); }
+  body.theme-evening .pane h2 { color: oklch(0.95 0.012 240); }
+  body.theme-evening .pane .lede,
+  body.theme-evening .welcome p { color: oklch(0.78 0.012 240); }
+  body.theme-evening .step { background: oklch(0.32 0.025 250 / 0.7); border-color: oklch(0.40 0.03 250); color: oklch(0.85 0.012 240); }
+  body.theme-evening .step.active { background: oklch(0.94 0.024 290); color: oklch(0.22 0.024 255); border-color: oklch(0.94 0.024 290); }
+  body.theme-evening .canvas-foot { background: oklch(0.24 0.025 250 / 0.5); border-top-color: oklch(0.35 0.03 250); }
+  body.theme-evening .device,
+  body.theme-evening .slot,
+  body.theme-evening .doc-card,
+  body.theme-evening .spark-card { background: oklch(0.30 0.025 250); border-color: oklch(0.40 0.03 250); color: oklch(0.92 0.012 240); }
+  body.theme-evening .bubble.ai { background: oklch(0.30 0.025 250); border-color: oklch(0.40 0.03 250); color: oklch(0.92 0.012 240); }
+  body.theme-evening .q-counter,
+  body.theme-evening .trust-strip { background: oklch(0.32 0.04 290 / 0.7); border-color: oklch(0.45 0.05 290); }
+  body.theme-evening .ts-num { color: oklch(0.85 0.05 158); }
+  body.theme-evening .ts-line { color: oklch(0.92 0.012 240); }
+  body.theme-evening .fact { background: oklch(0.30 0.04 290 / 0.6); }
+  body.theme-evening .fact .what { color: oklch(0.92 0.012 240); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html" class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-name">Liamy<span class="brand-sub">everyday better</span></span>
+  </a>
+  <nav class="crumbs"><a href="index.html">portal</a> · patient · <strong style="color: var(--ink);">onboarding</strong></nav>
+</header>
+
+<!-- Stepper -->
+<div class="stepper" id="stepper">
+  <button class="step" data-step="1"><span class="step-num">01</span><span class="step-label">Welcome</span></button>
+  <button class="step" data-step="2"><span class="step-num">02</span><span class="step-label">Connect</span></button>
+  <button class="step" data-step="3"><span class="step-num">03</span><span class="step-label">Listening</span></button>
+  <button class="step" data-step="4"><span class="step-num">04</span><span class="step-label">A few texts</span></button>
+  <button class="step" data-step="5"><span class="step-num">05</span><span class="step-label">Memory</span></button>
+  <button class="step" data-step="6"><span class="step-num">06</span><span class="step-label">Doctor</span></button>
+</div>
+
+<main class="shell">
+  <div class="canvas">
+
+    <!-- STEP 1 — Welcome + AI-presence picker (the very first question we ask) -->
+    <section class="pane is-active" data-pane="1">
+      <div class="welcome">
+        <div>
+          <div class="eyebrow">Hello, Margaret</div>
+          <h1>How are you? <span class="serif-i">Not</span> &mdash; fill this form.</h1>
+          <p>
+            Most clinics open with forty questions. We start with a sentence. While we talk,
+            I&apos;m reading the last six months of your sleep, heart-rate, and cycle data &mdash; gently,
+            in the background. By the end you won&apos;t have explained the same thing twice.
+          </p>
+
+          <!-- AI-presence picker · before anything else happens -->
+          <div style="margin: 28px 0 18px; padding: 22px 24px; background: oklch(from var(--mist) l c h / 0.55); border: 1px solid var(--line); border-radius: 14px;">
+            <div style="font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; margin-bottom: 6px;">First &mdash; one quick choice</div>
+            <h2 style="font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 0 0 6px; letter-spacing: -0.02em; font-variation-settings: 'opsz' 144;">How much <em style="color: var(--lavender-deep); font-style: italic;">AI</em> do you want here?</h2>
+            <p style="font-family: var(--serif); font-size: 14.5px; color: var(--ink-3); margin: 0 0 14px; font-weight: 420;">Pick what feels right. You can change this on the dashboard any time &mdash; <strong>even &ldquo;no AI at all&rdquo; is a real option.</strong></p>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+              <button class="ai-choice" data-target-mode="hybrid" onclick="pickAi('hybrid')" style="padding: 14px 16px; border-radius: 12px; border: 2px solid var(--lavender-deep); background: oklch(from var(--lavender-soft) l c h / 0.55); text-align: left; cursor: pointer; font-family: var(--sans);">
+                <div style="font-family: var(--serif); font-weight: 500; font-size: 16px; color: var(--ink);">Hybrid <span style="font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--lavender-deep); margin-left: 6px;">RECOMMENDED</span></div>
+                <div style="font-size: 13px; color: var(--ink-3); margin-top: 4px;">Liamy answers first · Dr. Voss steps in when it matters · the default</div>
+              </button>
+              <button class="ai-choice" data-target-mode="ai_first" onclick="pickAi('ai_first')" style="padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--porcelain); text-align: left; cursor: pointer; font-family: var(--sans);">
+                <div style="font-family: var(--serif); font-weight: 500; font-size: 16px; color: var(--ink);">AI-first</div>
+                <div style="font-size: 13px; color: var(--ink-3); margin-top: 4px;">Liamy day &amp; night · doctor reviews async · fastest replies</div>
+              </button>
+              <button class="ai-choice" data-target-mode="doctor_only" onclick="pickAi('doctor_only')" style="padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--porcelain); text-align: left; cursor: pointer; font-family: var(--sans);">
+                <div style="font-family: var(--serif); font-weight: 500; font-size: 16px; color: var(--ink);">Doctor-led</div>
+                <div style="font-size: 13px; color: var(--ink-3); margin-top: 4px;">Every reply from Dr. Voss · Liamy formats silently in the background</div>
+              </button>
+              <button class="ai-choice" data-target-mode="human_only" onclick="pickAi('human_only')" style="padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--porcelain); text-align: left; cursor: pointer; font-family: var(--sans);">
+                <div style="font-family: var(--serif); font-weight: 500; font-size: 16px; color: var(--ink);">Human-only <span style="font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--moss-deep); background: var(--moss-soft); padding: 2px 7px; border-radius: 999px; margin-left: 6px; font-weight: 700;">NO AI</span></div>
+                <div style="font-size: 13px; color: var(--ink-3); margin-top: 4px;">Plain messaging with Dr. Voss · skip the AI onboarding · book straight to her</div>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn primary" id="continueBtn" onclick="go(2)">
+            Let&apos;s begin
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="orb-stage">
+          <div class="orb-ring"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-ring r3"></div>
+          <div class="orb-large"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 — Connect wearables -->
+    <section class="pane" data-pane="2">
+      <div class="eyebrow">Step 02 · Connect</div>
+      <h2>What we <em>don&apos;t need</em> to bother you about.</h2>
+      <p class="lede">
+        Tap each device you use. We'll read six months of data — sleep, heart-rate, cycle,
+        temperature. Read-only. You can disconnect anytime.
+      </p>
+      <div class="connect-grid">
+        <button class="device apple is-on" onclick="this.classList.toggle('is-on')">
+          <span class="logo"></span>
+          <span class="name">Apple Health</span>
+          <span class="state">Connected · 184 days</span>
+        </button>
+        <button class="device oura is-on" onclick="this.classList.toggle('is-on')">
+          <span class="logo">○</span>
+          <span class="name">Oura</span>
+          <span class="state">Connected · 211 days</span>
+        </button>
+        <button class="device hc" onclick="this.classList.toggle('is-on')">
+          <span class="logo">+</span>
+          <span class="name">Health Connect</span>
+          <span class="state">Tap to connect</span>
+        </button>
+        <button class="device fitbit" onclick="this.classList.toggle('is-on')">
+          <span class="logo">⌖</span>
+          <span class="name">Fitbit</span>
+          <span class="state">Tap to connect</span>
+        </button>
+      </div>
+      <p style="margin-top: 28px; font-family: var(--serif); font-style: italic; color: var(--ink-3); font-size: 14.5px;">
+        Read-only. No data leaves your device until you sign off. GDPR + EU AI Act Article 13 transparency.
+      </p>
+    </section>
+
+    <!-- STEP 3 — Listening -->
+    <section class="pane" data-pane="3">
+      <div class="eyebrow">Step 03 · Listening</div>
+      <h2>Reading <em>six months</em> of your story.</h2>
+      <p class="lede">Quietly. While we talk. <em>I&apos;m learning so I can help you better &mdash; every day.</em> Each line below is one less question I&apos;ll have to ask you.</p>
+      <div class="listen-stage">
+        <div class="listen-orb">
+          <div class="o o4"></div>
+          <div class="o o3"></div>
+          <div class="o o2"></div>
+          <div class="o o1"></div>
+        </div>
+        <div class="facts">
+          <div class="fact"><div class="mono-line">Oura · 211 nights</div><div class="what">Sleep onset slowed by <em>14 minutes</em> over six months.</div></div>
+          <div class="fact"><div class="mono-line">Apple Health · 184 d</div><div class="what">Most common wake time: <em>3:14 a.m.</em></div></div>
+          <div class="fact"><div class="mono-line">Apple cycle log</div><div class="what">Cycle <em>shortened</em> from 28 → 22 days over four cycles.</div></div>
+          <div class="fact"><div class="mono-line">Oura · skin temp</div><div class="what">Overnight skin temperature <em>+0.4°F</em> for three weeks.</div></div>
+          <div class="fact"><div class="mono-line">RHR trend</div><div class="what">Resting heart rate <em>steady</em> at 67 bpm — reassuring.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4 — SMS thread -->
+    <section class="pane" data-pane="4">
+      <div class="eyebrow">Step 04 · A few texts</div>
+      <h2>Five gentle questions — <em>not forty.</em></h2>
+      <p class="lede">Each carries a line from what I just read. You're not starting from scratch.</p>
+      <div class="sms">
+        <div class="sms-day">Today · 7:48 AM</div>
+
+        <div class="seed">↳ seed · sleep onset slowed by 14 min over six months</div>
+        <div class="bubble ai"><strong>Margaret</strong> — your sleep takes about <em>14 minutes longer</em> to come than it did in November. Does that feel about right?</div>
+        <div class="bubble me">Yes — Saturdays are the worst.</div>
+
+        <div class="seed">↳ seed · wake time clusters at 3:14 a.m.</div>
+        <div class="bubble ai">When you wake around 3 a.m., <strong>Margaret</strong> — are you cool, or warm?</div>
+        <div class="chips-row">
+          <span class="chip-r">Warm — often a flash</span>
+          <span class="chip-r">Cool · just awake</span>
+          <span class="chip-r">Don't usually wake</span>
+        </div>
+
+        <div class="seed">↳ seed · cycle shortened 28→22d</div>
+        <div class="bubble ai">Your cycles have shortened from about 28 to 22 days. Have they felt <em>heavier</em>, or just sooner?</div>
+        <div class="bubble me">Heavier the last two.</div>
+
+        <div class="bubble ai">Good to know, <strong>Margaret</strong> — I'll bring that to Dr. Voss. <em>Two more</em> and we're done with questions.</div>
+
+        <div class="q-counter">
+          <div class="q-bar"><span class="q-fill" style="width: 60%;"></span></div>
+          <div class="q-label"><strong>Q 3 of 5</strong> · two more · text back anytime — Liamy keeps the thread</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5 — Memory graph + wellness reveal -->
+    <section class="pane" data-pane="5">
+      <div class="eyebrow">Step 05 · Memory graph</div>
+      <h2>This is what I <em>remember</em> about you.</h2>
+      <p class="lede">Not a chart — a memory. Edges connect what you said to what your body did. The number on the right is your Wellness score.</p>
+
+      <div class="graph-stage">
+        <svg class="graph-svg" viewBox="0 0 540 360" fill="none">
+          <defs>
+            <radialGradient id="centerGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="oklch(0.98 0.01 240)"/>
+              <stop offset="55%" stop-color="oklch(0.92 0.045 285)"/>
+              <stop offset="100%" stop-color="oklch(0.72 0.07 290)"/>
+            </radialGradient>
+          </defs>
+
+          <!-- edges -->
+          <g stroke="oklch(0.78 0.04 290 / 0.6)" stroke-width="0.9">
+            <line x1="270" y1="180" x2="100" y2="80"/>
+            <line x1="270" y1="180" x2="420" y2="70"/>
+            <line x1="270" y1="180" x2="470" y2="220"/>
+            <line x1="270" y1="180" x2="340" y2="320"/>
+            <line x1="270" y1="180" x2="120" y2="290"/>
+            <line x1="270" y1="180" x2="70" y2="200"/>
+            <line x1="100" y1="80" x2="420" y2="70" stroke-dasharray="2 4"/>
+            <line x1="120" y1="290" x2="340" y2="320" stroke-dasharray="2 4"/>
+            <line x1="70" y1="200" x2="100" y2="80" stroke-dasharray="2 4"/>
+            <line x1="470" y1="220" x2="420" y2="70" stroke-dasharray="2 4"/>
+          </g>
+
+          <!-- center -->
+          <circle cx="270" cy="180" r="42" fill="url(#centerGrad)" stroke="oklch(0.80 0.04 285 / 0.5)"/>
+          <text x="270" y="178" text-anchor="middle" font-family="Fraunces" font-size="14" font-style="italic" fill="oklch(0.20 0.024 255)">you</text>
+          <text x="270" y="195" text-anchor="middle" font-family="JetBrains Mono" font-size="9" letter-spacing="1.5" fill="oklch(0.38 0.020 255)" text-transform="uppercase">Margaret · 52</text>
+
+          <!-- nodes -->
+          <g font-family="Fraunces" font-size="13" fill="oklch(0.20 0.024 255)">
+            <circle cx="100" cy="80" r="22" fill="oklch(0.94 0.022 158)" stroke="oklch(0.78 0.06 158)"/>
+            <text x="100" y="84" text-anchor="middle" font-style="italic">sleep</text>
+
+            <circle cx="420" cy="70" r="22" fill="oklch(0.94 0.024 290)" stroke="oklch(0.78 0.06 290)"/>
+            <text x="420" y="74" text-anchor="middle" font-style="italic">flashes</text>
+
+            <circle cx="470" cy="220" r="22" fill="oklch(0.95 0.024 35)" stroke="oklch(0.78 0.06 35)"/>
+            <text x="470" y="224" text-anchor="middle" font-style="italic">cycle</text>
+
+            <circle cx="340" cy="320" r="22" fill="oklch(0.94 0.022 158)" stroke="oklch(0.78 0.06 158)"/>
+            <text x="340" y="324" text-anchor="middle" font-style="italic">RHR</text>
+
+            <circle cx="120" cy="290" r="22" fill="oklch(0.96 0.024 75)" stroke="oklch(0.78 0.07 75)"/>
+            <text x="120" y="294" text-anchor="middle" font-style="italic">mood</text>
+
+            <circle cx="70" cy="200" r="22" fill="oklch(0.94 0.024 290)" stroke="oklch(0.78 0.06 290)"/>
+            <text x="70" y="204" text-anchor="middle" font-style="italic">temp</text>
+          </g>
+
+          <!-- evidence labels -->
+          <g font-family="JetBrains Mono" font-size="8.5" letter-spacing="1" fill="oklch(0.56 0.015 250)" text-transform="uppercase">
+            <text x="200" y="140">SLEEP -14 MIN · 6 MO</text>
+            <text x="305" y="118">3:14 AM PEAK</text>
+            <text x="345" y="270">RHR 67 STEADY</text>
+            <text x="130" y="220">MOOD +2 · 14D</text>
+          </g>
+        </svg>
+
+        <div>
+          <div class="ws-label">
+            <span class="eyebrow" style="color: var(--moss-deep);">Wellness score</span>
+            <span class="chip">computing →</span>
+          </div>
+          <div class="ws-counter"><span id="wsNum">0</span><span class="of">/ 100</span></div>
+          <p class="ws-explain">
+            How <em>settled</em> your body is right now. A 72 means we're in a steady-but-watchful place —
+            sleep is finding its rhythm, flashes still cluster overnight, mood lifting.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 6 — Doctor match -->
+    <section class="pane" data-pane="6">
+      <div class="eyebrow">Step 06 · Meet your doctor</div>
+      <h2>One slot picked for <em>your body</em>. Two alternates.</h2>
+      <p class="lede">Liamy looks at when your sleep is deepest, when your flashes cluster, and when your clinician is free. Then proposes one slot — and shows you why.</p>
+
+      <div class="doc-grid">
+        <div class="doc-card">
+          <img src="photos/voss.png" alt="Dr. Anneli Voss" />
+          <div>
+            <h3>Dr. Anneli Voss</h3>
+            <div class="role">Menopause-trained NP · 14 yrs · Stockholm</div>
+            <p class="blurb">"I want the fourteen-day story, not the form."</p>
+          </div>
+        </div>
+
+        <div class="slots">
+          <div class="slot is-best">
+            <div class="when">Thursday · 2:40 PM<small>May 28 · 25 min</small></div>
+            <div class="why">Your afternoon energy peaks at 2 — circadian-fit. <span class="badge-fit">●  best fit</span></div>
+            <div class="pick">Pick →</div>
+          </div>
+          <div class="slot">
+            <div class="when">Wednesday · 10:15 AM<small>May 27 · 25 min</small></div>
+            <div class="why">Morning energy still climbing — a good second.</div>
+            <div class="pick">Pick →</div>
+          </div>
+          <div class="slot">
+            <div class="when">Friday · 4:50 PM<small>May 29 · 25 min</small></div>
+            <div class="why">Workable. Your evening dip starts around 5.</div>
+            <div class="pick">Pick →</div>
+          </div>
+        </div>
+
+        <!-- 0-forms trust strip -->
+        <div class="trust-strip">
+          <div class="ts-row">
+            <div class="ts-stat"><div class="ts-num">0</div><div class="ts-lbl">forms completed</div></div>
+            <div class="ts-stat"><div class="ts-num">6mo</div><div class="ts-lbl">of your data, already understood</div></div>
+            <div class="ts-stat"><div class="ts-num">5</div><div class="ts-lbl">gentle questions, all answered by text</div></div>
+            <div class="ts-stat"><div class="ts-num">~3min</div><div class="ts-lbl">of active typing</div></div>
+          </div>
+          <p class="ts-line">
+            Until your visit, Liamy keeps listening. Every night, every step.
+            You don't need to start from scratch — and <em class="serif-i">neither will Dr. Voss.</em>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Foot controls -->
+    <div class="canvas-foot">
+      <div class="progress">
+        <span id="progressLabel">Step 1 of 6</span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 16.6%;"></div></div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="btnBack" disabled onclick="go(currentStep - 1)">← Back</button>
+        <button class="btn primary" id="btnNext" onclick="go(currentStep + 1)">
+          Continue
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="demo-stamp" aria-label="Demo data — synthetic patients, not for clinical use">
+  <span class="gold-dot" aria-hidden="true"></span>
+  <span class="demo-text">Demo data · synthetic patients · not for clinical use</span>
+</div>
+
+<!-- ─── Demo control floater (bottom-right) ─── -->
+<div class="demo-ctrl" id="demoCtrl">
+  <button class="demo-ctrl-toggle" id="demoToggle" aria-expanded="false" onclick="toggleDemo()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+    <span>Demo</span>
+  </button>
+  <div class="demo-ctrl-panel" id="demoPanel" hidden>
+    <div class="dc-head">
+      <span class="eyebrow">Jump to step</span>
+    </div>
+    <div class="dc-steps">
+      <button class="dc-step" onclick="go(1); closeDemo()"><span class="n">1</span>Welcome</button>
+      <button class="dc-step" onclick="go(2); closeDemo()"><span class="n">2</span>Connect</button>
+      <button class="dc-step" onclick="go(3); closeDemo()"><span class="n">3</span>Listening</button>
+      <button class="dc-step" onclick="go(4); closeDemo()"><span class="n">4</span>A few texts</button>
+      <button class="dc-step" onclick="go(5); closeDemo()"><span class="n">5</span>Memory</button>
+      <button class="dc-step" onclick="go(6); closeDemo()"><span class="n">6</span>Doctor</button>
+    </div>
+    <div class="dc-sep"></div>
+    <div class="dc-head"><span class="eyebrow">Theme</span></div>
+    <div class="dc-themes">
+      <button class="dc-theme is-on" data-theme="daylight" onclick="setTheme('daylight')">
+        <span class="sw" style="background: oklch(0.987 0.004 240);"></span>
+        Daylight
+      </button>
+      <button class="dc-theme" data-theme="evening" onclick="setTheme('evening')">
+        <span class="sw" style="background: oklch(0.45 0.04 285);"></span>
+        Evening
+      </button>
+    </div>
+    <p class="dc-foot">Demo controls — not visible to patients.</p>
+  </div>
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 6;
+  function go(step) {
+    if (step < 1 || step > totalSteps) return;
+    currentStep = step;
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('is-active', +p.dataset.pane === step));
+    document.querySelectorAll('.step').forEach(s => {
+      const n = +s.dataset.step;
+      s.classList.toggle('active', n === step);
+      s.classList.toggle('done', n < step);
+    });
+    document.getElementById('btnBack').disabled = step === 1;
+    document.getElementById('btnNext').textContent = step === totalSteps ? 'Open my dashboard →' : 'Continue →';
+    if (step === totalSteps) {
+      // Preserve the tour query param so the dashboard tour kicks in
+      const tourParam = (window.LiamyTourParam && LiamyTourParam()) || '';
+      const suffix = tourParam ? ('?tour=' + encodeURIComponent(tourParam)) : '';
+      document.getElementById('btnNext').onclick = () => location.href = 'dashboard.html' + suffix;
+    } else {
+      document.getElementById('btnNext').onclick = () => go(currentStep + 1);
+    }
+    document.getElementById('progressLabel').textContent = `Step ${step} of ${totalSteps}`;
+    document.getElementById('progressFill').style.width = (step / totalSteps * 100) + '%';
+    if (step === 5) animateScore();
+  }
+  document.querySelectorAll('.step').forEach(s => s.addEventListener('click', () => go(+s.dataset.step)));
+
+  function animateScore() {
+    const el = document.getElementById('wsNum');
+    if (!el) return;
+    let cur = 0; const target = 72;
+    const tick = () => {
+      cur += 2;
+      if (cur >= target) { el.textContent = target; return; }
+      el.textContent = cur;
+      requestAnimationFrame(tick);
+    };
+    setTimeout(tick, 350);
+  }
+  go(1);
+
+  // ─── AI-presence picker (Step 1) ───
+  let chosenMode = 'hybrid'; // default · matches the recommended button preselected
+  function pickAi(mode) {
+    chosenMode = mode;
+    // Style every option · highlight the picked one
+    document.querySelectorAll('.ai-choice').forEach(btn => {
+      const on = btn.dataset.targetMode === mode;
+      btn.style.border = on ? '2px solid var(--lavender-deep)' : '1px solid var(--line)';
+      btn.style.background = on
+        ? (mode === 'human_only' ? 'oklch(from var(--moss-soft) l c h / 0.55)' : 'oklch(from var(--lavender-soft) l c h / 0.55)')
+        : 'var(--porcelain)';
+    });
+    // Reroute the continue CTA based on choice
+    const cont = document.getElementById('continueBtn');
+    if (mode === 'human_only') {
+      cont.innerHTML = 'Skip to booking <strong>Dr. Voss</strong> &rarr;';
+      cont.onclick = () => go(6); // skip wearables, listening, SMS, memory — go straight to "Meet your doctor"
+    } else {
+      cont.innerHTML = 'Let&apos;s begin <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+      cont.onclick = () => go(2);
+    }
+    // Persist for the dashboard to pick up (sessionStorage so refresh-safe within the session)
+    try { sessionStorage.setItem('liamy.mode', mode); } catch (e) {}
+  }
+
+  // ─── Demo control floater ───
+  function toggleDemo() {
+    const panel = document.getElementById('demoPanel');
+    const btn = document.getElementById('demoToggle');
+    const open = !panel.hidden;
+    panel.hidden = open;
+    btn.setAttribute('aria-expanded', String(!open));
+  }
+  function closeDemo() { document.getElementById('demoPanel').hidden = true; document.getElementById('demoToggle').setAttribute('aria-expanded', 'false'); }
+  function setTheme(theme) {
+    document.body.classList.toggle('theme-evening', theme === 'evening');
+    document.querySelectorAll('.dc-theme').forEach(t => t.classList.toggle('is-on', t.dataset.theme === theme));
+  }
+  // Close demo panel when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#demoCtrl')) closeDemo();
+  });
+</script>
+
+<script src="assets/tour.js"></script>
+<script>
+  // ──────── Patient onboarding tour ────────
+  const ONBOARDING_TOUR = [
+    {
+      selector: '.stepper',
+      title: 'Six gentle steps · <em>about 3 minutes</em>',
+      body: 'No 40-question form. Wearables sync first, then five soft texts, then your Memory Graph reveal.',
+      placement: 'bottom',
+    },
+    {
+      selector: '.orb-stage',
+      title: 'This is <em>Liamy</em>',
+      body: 'She listens before she asks. The orb you see here will become the face on your dashboard.',
+      placement: 'left',
+    },
+    {
+      selector: '.canvas-foot',
+      title: 'Walk through at your pace',
+      body: 'Tap <strong>Continue</strong> on each step. Wearables · listening · SMS · memory graph · doctor match. Each takes ~20 seconds.',
+      placement: 'top',
+    },
+    {
+      selector: '#btnNext',
+      title: 'Ready when you are',
+      body: 'Tap <strong>Continue</strong> to open the wearables step. After the six-step flow, your dashboard opens with the things we already don&apos;t need to ask you about.',
+      placement: 'top',
+    },
+  ];
+
+  function startOnboardingTour() {
+    LiamyTour.start(ONBOARDING_TOUR, {
+      id: 'onboarding',
+      doneLabel: 'Got it →',
+    });
+  }
+
+  // Auto-start if ?tour=patient and not previously completed
+  if (window.LiamyTourParam && LiamyTourParam() === 'patient' && !LiamyTour.wasCompleted('onboarding')) {
+    setTimeout(startOnboardingTour, 700);
+  }
+
+  // "Guide me" pill re-starts the tour anytime
+  window.addEventListener('liamy-guide-me', startOnboardingTour);
+</script>
+
+</body>
+</html>
